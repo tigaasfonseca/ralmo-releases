@@ -371,4 +371,30 @@
       }
     });
   });
+
+  // 10. Auto-resolve latest direct APK download URL
+  const apkLinks = document.querySelectorAll("[data-apk-download]");
+  if (apkLinks.length && typeof fetch === "function") {
+    fetch("https://api.github.com/repos/tigaasfonseca/ralmo-releases/releases/latest", {
+      headers: { Accept: "application/vnd.github+json" }
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((release) => {
+        if (!release || !Array.isArray(release.assets)) return;
+        const asset = release.assets.find(
+          (a) => a && typeof a.name === "string" && /^ralmo-mobile-.*\.apk$/i.test(a.name) && a.browser_download_url
+        );
+        if (!asset) return;
+        const label = release.tag_name
+          ? `Download direto do APK Android (${release.tag_name})`
+          : "Download direto do APK Android";
+        apkLinks.forEach((link) => {
+          link.setAttribute("href", asset.browser_download_url);
+          link.setAttribute("title", label);
+        });
+      })
+      .catch(() => {
+        // Silent fallback: static v0.3.0-beta APK link remains active.
+      });
+  }
 })();
