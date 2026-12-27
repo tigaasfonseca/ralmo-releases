@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Excluir Conta e Dados — Ralmo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a class="brand" href="index.html">
+        <span class="brand-dot" aria-hidden="true"></span>
+        Ralmo
+      </a>
+      <nav class="nav-links">
+        <a href="index.html">Início</a>
+        <a href="privacidade.html">Privacidade</a>
+        <a href="termos.html">Termos</a>
+        <a class="active" href="excluir-conta.html">Excluir conta</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <article class="doc-card">
+      <h1>Excluir Conta e Dados</h1>
+      <p class="doc-meta">Aplicativo: <strong>Ralmo (run.ralmo.app)</strong> · Conformidade Google Play &amp; LGPD</p>
+
+      <p>Você pode solicitar a exclusão permanente da sua conta e de todos os dados associados ao Ralmo de duas formas simples:</p>
+
+      <h2>Opção 1 — Exclusão imediata dentro do aplicativo</h2>
+      <ol>
+        <li>Abra o aplicativo <strong>Ralmo</strong> no seu celular Android.</li>
+        <li>Toque na aba <strong>Perfil</strong> (canto inferior direito).</li>
+        <li>Role até a seção <strong>Atualizações &amp; Conta</strong>.</li>
+        <li>Toque em <strong>Excluir conta</strong> e confirme em <strong>Excluir definitivamente</strong>.</li>
+      </ol>
+      <p>Todos os dados locais daquela conta (perfil fisiológico, corridas, rotas GPS, tênis e check-ins) são apagados imediatamente do aparelho.</p>
+
+      <h2>Opção 2 — Solicitação pela web / e-mail (se já desinstalou o app)</h2>
+      <ol>
+        <li>Envie um e-mail para <a href="mailto:privacidade@ralmo.run?subject=Exclusao%20de%20Conta%20Ralmo"><strong>privacidade@ralmo.run</strong></a> com o assunto <em>"Exclusão de Conta Ralmo"</em>.</li>
+        <li>Informe o mesmo <strong>e-mail cadastrado</strong> na sua conta.</li>
+        <li>Nossa equipe confirmará a titularidade e concluirá a exclusão definitiva dos servidores em nuvem (<strong>Supabase São Paulo</strong>) em até <strong>7 dias úteis</strong>.</li>
+      </ol>
+
+      <h2>Quais dados são excluídos em cascata</h2>
+      <ul>
+        <li>Credenciais e registro de conta (<code>auth.users</code>)</li>
+        <li>Perfil esportivo (<code>athlete_profiles</code>)</li>
+        <li>Histórico de corridas e pontos de rota GPS (<code>run_sessions</code> e <code>run_route_points</code>)</li>
+        <li>Tênis cadastrados e quilometragem (<code>athlete_shoes</code>)</li>
+        <li>Check-ins pós-treino (<code>post_run_checkins</code>)</li>
+        <li>Participações em grupos/clubes e contadores de uso de voz (<code>running_club_members</code> e <code>voice_usage_daily</code>)</li>
+      </ul>
+
+      <div class="highlight-box">
+        <p><strong>Importante:</strong> excluir a conta no Ralmo não cancela automaticamente assinaturas ativas cobradas pela Google Play. Para encerrar cobranças futuras, cancele sua assinatura em <em>Google Play → Pagamentos e assinaturas</em>.</p>
+      </div>
+    </article>
+  </main>
+
+  <footer>
+    <div class="container footer-row">
+      <span>© 2026 Ralmo (run.ralmo.app)</span>
+      <div class="footer-links">
+        <a href="index.html">Início</a>
+        <a href="privacidade.html">Privacidade</a>
+        <a href="termos.html">Termos de Uso</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
