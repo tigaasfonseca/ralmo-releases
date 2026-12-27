@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Painel do Atleta — Ralmo</title>
+  <meta name="description" content="Painel web do Ralmo com mapas vetoriais reais coloridos por zona cardíaca, prontidão matinal, desafios mensais e sincronização com sua conta." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13 4l-3 7h6l-4 9"/></svg>
+        </span>
+        Ralmo
+      </a>
+      <nav class="nav-links">
+        <a href="index.html">Início</a>
+        <a class="active" href="dashboard.html">Painel Web</a>
+        <a href="privacidade.html">Privacidade</a>
+        <a href="excluir-conta.html">Excluir conta</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="theme-toggle" id="themeToggle" type="button" title="Alternar tema claro/escuro" aria-label="Alternar tema">☀</button>
+        <button class="btn btn-primary btn-sm" id="authActionBtn" type="button">Entrar na conta</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container dash-shell">
+    <div class="dash-banner">
+      <div>
+        <strong id="modeBadge" style="color:var(--coral);font-size:0.86rem;letter-spacing:0.04em;text-transform:uppercase;">Modo Demonstração · Dados de Exemplo</strong>
+        <div id="modeDesc" style="color:var(--text-soft);font-size:0.86rem;">Explore mapas reais no Ibirapuera, Lagoa e Barigui — ou entre com sua conta Ralmo para ver suas corridas do S24.</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-ghost btn-sm" id="switchDemoBtn" type="button" style="display:none;">Ver Demo</button>
+        <button class="btn btn-primary btn-sm" id="bannerLoginBtn" type="button">Conectar minha conta</button>
+      </div>
+    </div>
+
+    <div class="dash-layout">
+      <!-- COLUNA ESQUERDA: Perfil do Atleta -->
+      <aside class="dash-sticky">
+        <div class="dash-card">
+          <div class="athlete-head">
+            <div class="avatar-circle" id="athleteAvatar">TF</div>
+            <h2 id="athleteName" style="font-family:var(--font-display);font-size:1.25rem;">Tiago Fonseca</h2>
+            <p id="athleteMeta" style="color:var(--muted);font-size:0.82rem;">São Paulo, SP · Plano 15K São Silvestre</p>
+          </div>
+
+          <div class="athlete-stats-3">
+            <div><strong id="statVdot">44.0</strong><span>Fôlego</span></div>
+            <div><strong id="statStreak">6 sem</strong><span>Sequência</span></div>
+            <div><strong id="statRuns">18</strong><span>Corridas</span></div>
+          </div>
+
+          <div style="margin-top:12px;">
+            <div style="display:flex;justify-content:space-between;font-size:0.82rem;">
+              <span style="color:var(--text-soft);font-weight:600;">Meta semanal</span>
+              <strong id="weekKmText" class="tnum">32,3 / 40 km</strong>
+            </div>
+            <div class="progress-track"><div class="progress-fill" id="weekKmBar" style="width:81%"></div></div>
+          </div>
+        </div>
+
+        <div class="dash-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:0.74rem;font-weight:700;color:var(--green);letter-spacing:0.06em;text-transform:uppercase;">Prontidão Matinal</span>
+            <strong class="tnum" style="font-size:1.6rem;color:var(--green);" id="readinessScore">88</strong>
+          </div>
+          <p id="readinessMsg" style="font-size:0.84rem;color:var(--text-soft);margin-top:4px;">Corpo voando! Sono 7h42 · Variab. 64 ms · Repouso 52 bpm.</p>
+        </div>
+
+        <div class="dash-card">
+          <span style="font-size:0.74rem;font-weight:700;color:var(--coral);letter-spacing:0.06em;text-transform:uppercase;">Prova Alvo</span>
+          <h3 id="targetRaceName" style="font-family:var(--font-display);font-size:1.05rem;margin-top:4px;">São Silvestre 15K</h3>
+          <p id="targetRaceMeta" style="font-size:0.82rem;color:var(--muted);">Avenida Paulista, SP · Ritmo alvo 5:05/km</p>
+        </div>
+      </aside>
+
+      <!-- COLUNA CENTRAL: Feed de Corridas com MapLibre GL JS -->
+      <section aria-label="Feed de atividades">
+        <div id="feedContainer"></div>
+      </section>
+
+      <!-- COLUNA DIREITA: Analytics, Desafios, Ranking & Provas BR -->
+      <aside class="dash-right">
+        <div class="dash-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <h3 style="font-family:var(--font-display);font-size:1rem;">Volume · 8 semanas</h3>
+            <span style="font-size:0.78rem;color:var(--coral);font-weight:700;">+14%</span>
+          </div>
+          <div class="bars-8w" id="bars8w">
+            <span style="height:38%"></span>
+            <span style="height:46%"></span>
+            <span style="height:55%"></span>
+            <span style="height:42%"></span>
+            <span style="height:68%"></span>
+            <span style="height:76%"></span>
+            <span style="height:62%"></span>
+            <span class="current" style="height:88%"></span>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:0.72rem;color:var(--muted);margin-top:6px;">
+            <span>-7 sem</span><span>Esta semana</span>
+          </div>
+        </div>
+
+        <div class="dash-card">
+          <h3 style="font-family:var(--font-display);font-size:1rem;margin-bottom:10px;">Desafios do Mês</h3>
+          <div style="margin-bottom:12px;">
+            <div style="display:flex;justify-content:space-between;font-size:0.82rem;">
+              <span>Meta 50 km no Mês</span>
+              <strong class="tnum" style="color:var(--green)">52/50 km</strong>
+            </div>
+            <div class="progress-track"><div class="progress-fill green" style="width:100%"></div></div>
+          </div>
+          <div style="margin-bottom:12px;">
+            <div style="display:flex;justify-content:space-between;font-size:0.82rem;">
+              <span>Rei da Disciplina (80%+)</span>
+              <strong class="tnum" style="color:var(--coral)">3/4 treinos</strong>
+            </div>
+            <div class="progress-track"><div class="progress-fill" style="width:75%"></div></div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:0.82rem;">
+              <span>Explorador de Subidas</span>
+              <strong class="tnum" style="color:var(--coral)">240/300 m</strong>
+            </div>
+            <div class="progress-track"><div class="progress-fill" style="width:80%"></div></div>
+          </div>
+        </div>
+
+        <div class="dash-card">
+          <h3 style="font-family:var(--font-display);font-size:1rem;margin-bottom:4px;">Ranking do Grupo</h3>
+          <p id="clubMeta" style="font-size:0.76rem;color:var(--muted);margin-bottom:6px;">Corre Ibirapuera · Semana atual</p>
+          <div id="clubRanking">
+            <div class="rank-row me"><span>#1 Tiago (você)</span><span class="tnum">32,3 km</span></div>
+            <div class="rank-row"><span>#2 Camila Rocha</span><span class="tnum">28,4 km</span></div>
+            <div class="rank-row"><span>#3 Rafael Mendes</span><span class="tnum">22,1 km</span></div>
+            <div class="rank-row"><span>#4 Juliana Alves</span><span class="tnum">16,8 km</span></div>
+          </div>
+        </div>
+
+        <div class="dash-card">
+          <h3 style="font-family:var(--font-display);font-size:1rem;margin-bottom:4px;">Próximas Provas BR</h3>
+          <div class="race-mini">
+            <div><strong style="font-size:0.86rem;">Meia de SP</strong><div style="font-size:0.74rem;color:var(--muted);">Abril · São Paulo, SP</div></div>
+            <span class="eco-pill" style="color:var(--coral)">21K</span>
+          </div>
+          <div class="race-mini">
+            <div><strong style="font-size:0.86rem;">Maratona do Rio</strong><div style="font-size:0.74rem;color:var(--muted);">Junho · Rio de Janeiro, RJ</div></div>
+            <span class="eco-pill" style="color:var(--coral)">42K</span>
+          </div>
+          <div class="race-mini">
+            <div><strong style="font-size:0.86rem;">Volta da Pampulha</strong><div style="font-size:0.74rem;color:var(--muted);">Dezembro · BH, MG</div></div>
+            <span class="eco-pill" style="color:var(--coral)">18K</span>
+          </div>
+          <div class="race-mini">
+            <div><strong style="font-size:0.86rem;">São Silvestre</strong><div style="font-size:0.74rem;color:var(--muted);">31/Dez · São Paulo, SP</div></div>
+            <span class="eco-pill" style="color:var(--coral)">15K</span>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- Modal Login Real Supabase -->
+  <div class="modal-backdrop" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <h2 id="authModalTitle" style="font-family:var(--font-display);font-size:1.3rem;">Entrar no Ralmo Web</h2>
+        <button id="closeModalBtn" type="button" style="background:none;border:none;color:var(--muted);font-size:1.4rem;cursor:pointer;">×</button>
+      </div>
+      <p style="font-size:0.86rem;color:var(--text-soft);margin-bottom:16px;">Use o mesmo e-mail e senha do aplicativo Android para carregar suas corridas salvas na nuvem (São Paulo).</p>
+      <form id="loginForm">
+        <div class="field">
+          <label for="loginEmail">E-mail</label>
+          <input id="loginEmail" type="email" required placeholder="seu@email.com" />
+        </div>
+        <div class="field">
+          <label for="loginPassword">Senha</label>
+          <input id="loginPassword" type="password" required minlength="6" placeholder="••••••••" />
+        </div>
+        <p id="loginError" style="color:var(--red);font-size:0.82rem;margin-bottom:10px;display:none;"></p>
+        <button class="btn btn-primary" style="width:100%;" id="loginSubmitBtn" type="submit">Entrar e carregar corridas</button>
+      </form>
+    </div>
+  </div>
+
+  <footer>
+    <div class="container footer-inner">
+      <span>© 2026 Ralmo · Tigaas.Dev (run.ralmo.app)</span>
+      <div class="footer-links">
+        <a href="index.html">Início</a>
+        <a href="privacidade.html">Privacidade</a>
+        <a href="termos.html">Termos de Uso</a>
+        <a href="excluir-conta.html">Excluir Conta</a>
+        <a href="mailto:tigaasfonseca@gmail.com">tigaasfonseca@gmail.com</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+  <script src="dashboard.js"></script>
+</body>
+</html>
