@@ -4,20 +4,36 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Painel do Atleta — Ralmo</title>
-  <meta name="description" content="Painel web do Ralmo com mapas vetoriais reais coloridos por zona cardíaca, prontidão matinal, desafios mensais e sincronização com sua conta." />
+  <meta name="description" content="Painel web do Ralmo com mapas vetoriais MapLibre coloridos por zona cardíaca, prontidão Whoop-style, gráfico semanal interativo e sincronização com o Supabase." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
   <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+  <svg class="svg-sprite" aria-hidden="true">
+    <defs>
+      <symbol id="ralmo-mark" viewBox="0 0 28 28">
+        <path d="M4 24L11 4H16L9 24H4Z" fill="#FF4A26"/>
+        <path d="M12 24L17 10C18.2 6.8 20.6 5 24 5V9.5C22.2 9.5 21.1 10.4 20.5 12L16.3 24H12Z" fill="currentColor"/>
+        <path d="M16.5 16H24L22.5 20H15L16.5 16Z" fill="#FF4A26"/>
+      </symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></symbol>
+      <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+      <symbol id="i-crosshair" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></symbol>
+      <symbol id="i-volume" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></symbol>
+      <symbol id="i-flag" viewBox="0 0 24 24"><path d="M4 21V4m0 0h11l-2 4 2 4H4"/></symbol>
+    </defs>
+  </svg>
+
   <header class="navbar">
     <div class="container nav-inner">
       <a class="brand" href="index.html">
-        <span class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13 4l-3 7h6l-4 9"/></svg>
-        </span>
+        <span class="brand-mark" aria-hidden="true"><svg><use href="#ralmo-mark"/></svg></span>
         Ralmo
       </a>
       <nav class="nav-links">
@@ -27,180 +43,194 @@
         <a href="excluir-conta.html">Excluir conta</a>
       </nav>
       <div class="nav-actions">
-        <button class="theme-toggle" id="themeToggle" type="button" title="Alternar tema claro/escuro" aria-label="Alternar tema">☀</button>
-        <button class="btn btn-primary btn-sm" id="authActionBtn" type="button">Entrar na conta</button>
+        <button class="icon-btn" id="themeToggle" type="button" aria-label="Alternar tema">
+          <svg class="ico" id="themeIcon"><use href="#i-sun"/></svg>
+        </button>
+        <button class="btn btn-coral btn-sm" id="authActionBtn" type="button">Entrar na conta</button>
+        <button class="icon-btn mobile-menu-btn" id="mobileMenuBtn" type="button" aria-label="Abrir menu">
+          <svg class="ico"><use href="#i-menu"/></svg>
+        </button>
       </div>
     </div>
   </header>
 
-  <main class="container dash-shell">
-    <div class="dash-banner">
-      <div>
-        <strong id="modeBadge" style="color:var(--coral);font-size:0.86rem;letter-spacing:0.04em;text-transform:uppercase;">Modo Demonstração · Dados de Exemplo</strong>
-        <div id="modeDesc" style="color:var(--text-soft);font-size:0.86rem;">Explore mapas reais no Ibirapuera, Lagoa e Barigui — ou entre com sua conta Ralmo para ver suas corridas do S24.</div>
+  <div class="mobile-drawer" id="mobileDrawer">
+    <a href="index.html">Início</a>
+    <a href="dashboard.html">Painel Web</a>
+    <a href="privacidade.html">Privacidade</a>
+    <a href="excluir-conta.html">Excluir conta</a>
+  </div>
+
+  <main class="container dash-page">
+    <!-- Athlete Command Header (Strava + Whoop) -->
+    <section class="cmd-header" aria-label="Resumo do atleta">
+      <div class="cmd-athlete">
+        <div class="cmd-avatar" id="athleteAvatar">TF</div>
+        <div>
+          <div class="cmd-name-row">
+            <h1 class="cmd-name" id="athleteName">Tiago Fonseca</h1>
+            <span class="status-chip" id="modeChip">Modo Demo</span>
+            <button class="btn btn-outline btn-sm" id="switchDemoBtn" type="button" hidden>Ver Demo</button>
+          </div>
+          <p class="cmd-sub" id="athleteMeta">São Paulo, SP · Plano 15K São Silvestre · Entre para ver suas corridas reais da nuvem</p>
+        </div>
       </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button class="btn btn-ghost btn-sm" id="switchDemoBtn" type="button" style="display:none;">Ver Demo</button>
-        <button class="btn btn-primary btn-sm" id="bannerLoginBtn" type="button">Conectar minha conta</button>
+
+      <div class="kpi-strip">
+        <div class="kpi-cell"><span>Prontidão</span><strong class="is-volt" id="kpiReadiness">88%</strong></div>
+        <div class="kpi-cell"><span>Semana</span><strong class="is-coral" id="kpiWeekKm">32,3 / 40</strong></div>
+        <div class="kpi-cell"><span>Sequência</span><strong id="kpiStreak">6 sem</strong></div>
+        <div class="kpi-cell"><span>Fôlego</span><strong id="kpiVdot">44.0</strong></div>
       </div>
-    </div>
+    </section>
 
     <div class="dash-layout">
-      <!-- COLUNA ESQUERDA: Perfil do Atleta -->
+      <!-- ESQUERDA: Prontidão Whoop + Meta + Prova Alvo -->
       <aside class="dash-sticky">
         <div class="dash-card">
-          <div class="athlete-head">
-            <div class="avatar-circle" id="athleteAvatar">TF</div>
-            <h2 id="athleteName" style="font-family:var(--font-display);font-size:1.25rem;">Tiago Fonseca</h2>
-            <p id="athleteMeta" style="color:var(--muted);font-size:0.82rem;">São Paulo, SP · Plano 15K São Silvestre</p>
+          <div class="dash-card-title">
+            <h3>Prontidão Matinal</h3>
+            <span class="meta">HOJE</span>
           </div>
-
-          <div class="athlete-stats-3">
-            <div><strong id="statVdot">44.0</strong><span>Fôlego</span></div>
-            <div><strong id="statStreak">6 sem</strong><span>Sequência</span></div>
-            <div><strong id="statRuns">18</strong><span>Corridas</span></div>
+          <div class="gauge-wrap">
+            <svg class="gauge-svg" viewBox="0 0 140 104" aria-label="Medidor de prontidão matinal">
+              <path class="gauge-track" d="M 20 90 A 52 52 0 1 1 120 90" />
+              <path class="gauge-arc" id="readinessArc" d="M 20 90 A 52 52 0 1 1 120 90" stroke-dasharray="228" stroke-dashoffset="27" />
+              <text class="gauge-val" x="70" y="66" id="readinessScore">88</text>
+              <text class="gauge-lbl" x="70" y="84">CORPO VOANDO</text>
+            </svg>
           </div>
-
-          <div style="margin-top:12px;">
-            <div style="display:flex;justify-content:space-between;font-size:0.82rem;">
-              <span style="color:var(--text-soft);font-weight:600;">Meta semanal</span>
-              <strong id="weekKmText" class="tnum">32,3 / 40 km</strong>
-            </div>
-            <div class="progress-track"><div class="progress-fill" id="weekKmBar" style="width:81%"></div></div>
+          <div class="bio-grid">
+            <div class="bio-cell"><span>Sono</span><strong>7h42</strong></div>
+            <div class="bio-cell"><span>VFC</span><strong>64 ms</strong></div>
+            <div class="bio-cell"><span>Repouso</span><strong>52 bpm</strong></div>
           </div>
         </div>
 
         <div class="dash-card">
-          <div style="display:flex;justify-content:space-between;align-items:center;">
-            <span style="font-size:0.74rem;font-weight:700;color:var(--green);letter-spacing:0.06em;text-transform:uppercase;">Prontidão Matinal</span>
-            <strong class="tnum" style="font-size:1.6rem;color:var(--green);" id="readinessScore">88</strong>
+          <div class="dash-card-title">
+            <h3>Meta Semanal</h3>
+            <span class="meta mono" id="weekPctText">81%</span>
           </div>
-          <p id="readinessMsg" style="font-size:0.84rem;color:var(--text-soft);margin-top:4px;">Corpo voando! Sono 7h42 · Variab. 64 ms · Repouso 52 bpm.</p>
+          <div class="bar-row-lbl">
+            <span>Volume acumulado</span>
+            <strong id="weekKmText">32,3 / 40 km</strong>
+          </div>
+          <div class="progress-track"><div class="progress-fill" id="weekKmBar"></div></div>
         </div>
 
         <div class="dash-card">
-          <span style="font-size:0.74rem;font-weight:700;color:var(--coral);letter-spacing:0.06em;text-transform:uppercase;">Prova Alvo</span>
-          <h3 id="targetRaceName" style="font-family:var(--font-display);font-size:1.05rem;margin-top:4px;">São Silvestre 15K</h3>
-          <p id="targetRaceMeta" style="font-size:0.82rem;color:var(--muted);">Avenida Paulista, SP · Ritmo alvo 5:05/km</p>
+          <div class="dash-card-title">
+            <h3>Prova Alvo</h3>
+            <svg class="ico ico-sm" style="color:var(--coral)"><use href="#i-flag"/></svg>
+          </div>
+          <div id="targetRaceName" class="activity-athlete">São Silvestre 15K</div>
+          <p id="targetRaceMeta" class="cmd-sub">Av. Paulista, SP · Ritmo alvo 05:05/km</p>
         </div>
       </aside>
 
-      <!-- COLUNA CENTRAL: Feed de Corridas com MapLibre GL JS -->
+      <!-- CENTRO: Toolbar + Feed com MapLibre Lazy-Init -->
       <section aria-label="Feed de atividades">
+        <div class="feed-toolbar">
+          <div class="filter-chips" role="tablist" aria-label="Filtrar corridas">
+            <button class="chip-btn active" type="button" data-filter="all">Todas</button>
+            <button class="chip-btn" type="button" data-filter="z2">Z2 Base</button>
+            <button class="chip-btn" type="button" data-filter="tempo">Tempo</button>
+            <button class="chip-btn" type="button" data-filter="long">10 km+</button>
+          </div>
+          <div class="toolbar-right">
+            <label class="search-box">
+              <svg class="ico ico-sm"><use href="#i-search"/></svg>
+              <input type="search" id="feedSearch" placeholder="Buscar corrida..." />
+            </label>
+            <select class="sort-select" id="feedSort" aria-label="Ordenar corridas">
+              <option value="recent">Recentes</option>
+              <option value="distance">Maior distância</option>
+              <option value="pace">Mais rápidas</option>
+            </select>
+          </div>
+        </div>
+        <div class="feed-count" id="feedCount">3 atividades · 32,3 km</div>
         <div id="feedContainer"></div>
       </section>
 
-      <!-- COLUNA DIREITA: Analytics, Desafios, Ranking & Provas BR -->
+      <!-- DIREITA: Gráfico SVG 8 Semanas + Desafios + Grupo + Provas BR -->
       <aside class="dash-right">
         <div class="dash-card">
-          <div style="display:flex;justify-content:space-between;align-items:center;">
-            <h3 style="font-family:var(--font-display);font-size:1rem;">Volume · 8 semanas</h3>
-            <span style="font-size:0.78rem;color:var(--coral);font-weight:700;">+14%</span>
+          <div class="dash-card-title">
+            <h3>Volume · 8 Semanas</h3>
+            <span class="meta mono" id="volDelta">+14%</span>
           </div>
-          <div class="bars-8w" id="bars8w">
-            <span style="height:38%"></span>
-            <span style="height:46%"></span>
-            <span style="height:55%"></span>
-            <span style="height:42%"></span>
-            <span style="height:68%"></span>
-            <span style="height:76%"></span>
-            <span style="height:62%"></span>
-            <span class="current" style="height:88%"></span>
-          </div>
-          <div style="display:flex;justify-content:space-between;font-size:0.72rem;color:var(--muted);margin-top:6px;">
-            <span>-7 sem</span><span>Esta semana</span>
+          <div class="vol-chart-wrap">
+            <div class="chart-tooltip" id="volTooltip"></div>
+            <svg class="vol-svg" id="volumeSvg" viewBox="0 0 280 140" aria-label="Gráfico de volume semanal"></svg>
           </div>
         </div>
 
         <div class="dash-card">
-          <h3 style="font-family:var(--font-display);font-size:1rem;margin-bottom:10px;">Desafios do Mês</h3>
-          <div style="margin-bottom:12px;">
-            <div style="display:flex;justify-content:space-between;font-size:0.82rem;">
-              <span>Meta 50 km no Mês</span>
-              <strong class="tnum" style="color:var(--green)">52/50 km</strong>
-            </div>
-            <div class="progress-track"><div class="progress-fill green" style="width:100%"></div></div>
+          <div class="dash-card-title">
+            <h3>Desafios do Mês</h3>
+            <span class="meta">DEZ</span>
           </div>
-          <div style="margin-bottom:12px;">
-            <div style="display:flex;justify-content:space-between;font-size:0.82rem;">
-              <span>Rei da Disciplina (80%+)</span>
-              <strong class="tnum" style="color:var(--coral)">3/4 treinos</strong>
-            </div>
-            <div class="progress-track"><div class="progress-fill" style="width:75%"></div></div>
-          </div>
-          <div>
-            <div style="display:flex;justify-content:space-between;font-size:0.82rem;">
-              <span>Explorador de Subidas</span>
-              <strong class="tnum" style="color:var(--coral)">240/300 m</strong>
-            </div>
-            <div class="progress-track"><div class="progress-fill" style="width:80%"></div></div>
-          </div>
+          <div class="bar-row-lbl"><span>Meta 50 km no mês</span><strong id="ch50">52/50 km</strong></div>
+          <div class="progress-track"><div class="progress-fill green" id="ch50Bar"></div></div>
+          <div class="bar-row-lbl"><span>Rei da Disciplina</span><strong id="chDisc">3/4</strong></div>
+          <div class="progress-track"><div class="progress-fill" id="chDiscBar"></div></div>
+          <div class="bar-row-lbl"><span>Explorador de Subidas</span><strong id="chElev">240/300 m</strong></div>
+          <div class="progress-track"><div class="progress-fill" id="chElevBar"></div></div>
         </div>
 
         <div class="dash-card">
-          <h3 style="font-family:var(--font-display);font-size:1rem;margin-bottom:4px;">Ranking do Grupo</h3>
-          <p id="clubMeta" style="font-size:0.76rem;color:var(--muted);margin-bottom:6px;">Corre Ibirapuera · Semana atual</p>
-          <div id="clubRanking">
-            <div class="rank-row me"><span>#1 Tiago (você)</span><span class="tnum">32,3 km</span></div>
-            <div class="rank-row"><span>#2 Camila Rocha</span><span class="tnum">28,4 km</span></div>
-            <div class="rank-row"><span>#3 Rafael Mendes</span><span class="tnum">22,1 km</span></div>
-            <div class="rank-row"><span>#4 Juliana Alves</span><span class="tnum">16,8 km</span></div>
+          <div class="dash-card-title">
+            <h3>Ranking do Grupo</h3>
+            <span class="meta">SEMANA</span>
           </div>
+          <div class="rank-row me"><span>#1 Tiago (você)</span><span class="mono">32,3 km</span></div>
+          <div class="rank-row"><span>#2 Camila Rocha</span><span class="mono">28,4 km</span></div>
+          <div class="rank-row"><span>#3 Rafael Mendes</span><span class="mono">22,1 km</span></div>
+          <div class="rank-row"><span>#4 Juliana Alves</span><span class="mono">16,8 km</span></div>
         </div>
 
         <div class="dash-card">
-          <h3 style="font-family:var(--font-display);font-size:1rem;margin-bottom:4px;">Próximas Provas BR</h3>
-          <div class="race-mini">
-            <div><strong style="font-size:0.86rem;">Meia de SP</strong><div style="font-size:0.74rem;color:var(--muted);">Abril · São Paulo, SP</div></div>
-            <span class="eco-pill" style="color:var(--coral)">21K</span>
+          <div class="dash-card-title">
+            <h3>Provas Brasileiras</h3>
+            <span class="meta">2027</span>
           </div>
-          <div class="race-mini">
-            <div><strong style="font-size:0.86rem;">Maratona do Rio</strong><div style="font-size:0.74rem;color:var(--muted);">Junho · Rio de Janeiro, RJ</div></div>
-            <span class="eco-pill" style="color:var(--coral)">42K</span>
-          </div>
-          <div class="race-mini">
-            <div><strong style="font-size:0.86rem;">Volta da Pampulha</strong><div style="font-size:0.74rem;color:var(--muted);">Dezembro · BH, MG</div></div>
-            <span class="eco-pill" style="color:var(--coral)">18K</span>
-          </div>
-          <div class="race-mini">
-            <div><strong style="font-size:0.86rem;">São Silvestre</strong><div style="font-size:0.74rem;color:var(--muted);">31/Dez · São Paulo, SP</div></div>
-            <span class="eco-pill" style="color:var(--coral)">15K</span>
-          </div>
+          <div class="race-mini"><div><strong>Meia de SP</strong><div class="activity-date">Abr · São Paulo, SP</div></div><span class="race-dist">21K</span></div>
+          <div class="race-mini"><div><strong>Maratona do Rio</strong><div class="activity-date">Jun · Rio de Janeiro, RJ</div></div><span class="race-dist">42K</span></div>
+          <div class="race-mini"><div><strong>Volta da Pampulha</strong><div class="activity-date">Dez · Belo Horizonte, MG</div></div><span class="race-dist">18K</span></div>
+          <div class="race-mini"><div><strong>São Silvestre</strong><div class="activity-date">31/Dez · São Paulo, SP</div></div><span class="race-dist">15K</span></div>
         </div>
       </aside>
     </div>
   </main>
 
-  <!-- Modal Login Real Supabase -->
+  <!-- Modal Login Supabase Real -->
   <div class="modal-backdrop" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
     <div class="modal-card">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-        <h2 id="authModalTitle" style="font-family:var(--font-display);font-size:1.3rem;">Entrar no Ralmo Web</h2>
-        <button id="closeModalBtn" type="button" style="background:none;border:none;color:var(--muted);font-size:1.4rem;cursor:pointer;">×</button>
+      <div class="modal-head">
+        <h2 id="authModalTitle">Entrar no Ralmo</h2>
+        <button class="icon-btn" id="closeModalBtn" type="button" aria-label="Fechar">
+          <svg class="ico"><use href="#i-x"/></svg>
+        </button>
       </div>
-      <p style="font-size:0.86rem;color:var(--text-soft);margin-bottom:16px;">Use o mesmo e-mail e senha do aplicativo Android para carregar suas corridas salvas na nuvem (São Paulo).</p>
+      <p class="cmd-sub">Use o mesmo e-mail e senha do aplicativo Android para carregar suas corridas reais salvas na nuvem em São Paulo.</p>
       <form id="loginForm">
-        <div class="field">
-          <label for="loginEmail">E-mail</label>
-          <input id="loginEmail" type="email" required placeholder="seu@email.com" />
-        </div>
-        <div class="field">
-          <label for="loginPassword">Senha</label>
-          <input id="loginPassword" type="password" required minlength="6" placeholder="••••••••" />
-        </div>
-        <p id="loginError" style="color:var(--red);font-size:0.82rem;margin-bottom:10px;display:none;"></p>
-        <button class="btn btn-primary" style="width:100%;" id="loginSubmitBtn" type="submit">Entrar e carregar corridas</button>
+        <div class="field"><label for="loginEmail">E-mail</label><input id="loginEmail" type="email" required placeholder="seu@email.com" /></div>
+        <div class="field"><label for="loginPassword">Senha</label><input id="loginPassword" type="password" required minlength="6" placeholder="••••••••" /></div>
+        <p class="form-err" id="loginError"></p>
+        <button class="btn btn-coral btn-full" id="loginSubmitBtn" type="submit">Entrar e sincronizar</button>
       </form>
     </div>
   </div>
 
   <footer>
     <div class="container footer-inner">
-      <span>© 2026 Ralmo · Tigaas.Dev (run.ralmo.app)</span>
+      <span class="mono">© 2026 RALMO · TIGAAS.DEV · RUN.RALMO.APP</span>
       <div class="footer-links">
         <a href="index.html">Início</a>
         <a href="privacidade.html">Privacidade</a>
-        <a href="termos.html">Termos de Uso</a>
+        <a href="termos.html">Termos</a>
         <a href="excluir-conta.html">Excluir Conta</a>
         <a href="mailto:tigaasfonseca@gmail.com">tigaasfonseca@gmail.com</a>
       </div>

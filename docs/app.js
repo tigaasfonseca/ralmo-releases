@@ -1,50 +1,188 @@
-// Ralmo Flagship Landing Page Interactions
+// Ralmo Editorial Web Interactions — 60fps Slideshow, Web Audio Visualizer, Reveal & Spotlight
 (function () {
-  // 1. Tema claro / escuro persistente
+  const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const root = document.documentElement;
-  const toggleBtn = document.getElementById("themeToggle");
-  const savedTheme = localStorage.getItem("ralmo_web_theme");
-  if (savedTheme === "light") {
-    root.setAttribute("data-theme", "light");
-    if (toggleBtn) toggleBtn.textContent = "🌙";
-  }
-  toggleBtn?.addEventListener("click", () => {
-    const isLight = root.getAttribute("data-theme") === "light";
-    if (isLight) {
-      root.removeAttribute("data-theme");
-      localStorage.setItem("ralmo_web_theme", "dark");
-      toggleBtn.textContent = "☀";
-    } else {
-      root.setAttribute("data-theme", "light");
-      localStorage.setItem("ralmo_web_theme", "light");
-      toggleBtn.textContent = "🌙";
+
+  // 1. Navbar scroll state (transparent over hero -> solid after scroll)
+  const navbar = document.getElementById("topNavbar");
+  const updateNav = () => {
+    if (!navbar) return;
+    if (window.scrollY > 48) {
+      navbar.classList.remove("navbar--over-hero");
+    } else if (document.getElementById("heroWrap")) {
+      navbar.classList.add("navbar--over-hero");
     }
+  };
+  window.addEventListener("scroll", updateNav, { passive: true });
+  updateNav();
+
+  // 2. Theme toggle with SVG icon swap + subtle rotation
+  const themeBtn = document.getElementById("themeToggle");
+  const themeIcon = document.getElementById("themeIcon");
+  const setThemeUi = (isLight) => {
+    if (isLight) {
+      root.setAttribute("data-theme", "light");
+      themeIcon?.querySelector("use")?.setAttribute("href", "#i-moon");
+    } else {
+      root.removeAttribute("data-theme");
+      themeIcon?.querySelector("use")?.setAttribute("href", "#i-sun");
+    }
+  };
+  setThemeUi(localStorage.getItem("ralmo_web_theme") === "light");
+  themeBtn?.addEventListener("click", () => {
+    const nextLight = root.getAttribute("data-theme") !== "light";
+    localStorage.setItem("ralmo_web_theme", nextLight ? "light" : "dark");
+    setThemeUi(nextLight);
+    themeBtn.classList.add("is-rotated");
+    setTimeout(() => themeBtn.classList.remove("is-rotated"), 360);
   });
 
-  // 2. Telemetria animada sutil no hero (S24 + Watch7)
-  const heroPace = document.getElementById("heroPace");
-  const heroHr = document.getElementById("heroHr");
-  const heroDist = document.getElementById("heroDist");
-  const watchHr = document.getElementById("watchHr");
-  const watchPace = document.getElementById("watchPace");
-  const frames = [
-    { pace: "4:52", hr: 146, dist: "7,42 km" },
-    { pace: "4:50", hr: 147, dist: "7,44 km" },
-    { pace: "4:54", hr: 145, dist: "7,45 km" },
-    { pace: "4:51", hr: 146, dist: "7,47 km" }
-  ];
-  let idx = 0;
-  setInterval(() => {
-    idx = (idx + 1) % frames.length;
-    const f = frames[idx];
-    if (heroPace) heroPace.textContent = f.pace;
-    if (heroHr) heroHr.textContent = `${f.hr} bpm`;
-    if (heroDist) heroDist.textContent = f.dist;
-    if (watchHr) watchHr.textContent = String(f.hr);
-    if (watchPace) watchPace.textContent = `${f.pace}/km`;
-  }, 2400);
+  // 3. Mobile Drawer
+  const menuBtn = document.getElementById("mobileMenuBtn");
+  const drawer = document.getElementById("mobileDrawer");
+  menuBtn?.addEventListener("click", () => {
+    const open = drawer.classList.toggle("open");
+    menuBtn.querySelector("use")?.setAttribute("href", open ? "#i-x" : "#i-menu");
+  });
+  drawer?.querySelectorAll("a").forEach((a) =>
+    a.addEventListener("click", () => {
+      drawer.classList.remove("open");
+      menuBtn?.querySelector("use")?.setAttribute("href", "#i-menu");
+    })
+  );
 
-  // 3. Estúdio de Voz Real (áudios .m4a de estúdio do Ralmo!)
+  // 4. Hero Cinematic Slideshow (crossfade + Ken Burns + progress bar)
+  const SCENES = [
+    { meta: "IBIRAPUERA, SP · 06:14 · Z2 BASE", zone: "Z2 · NO CONTROLE", clock: "00:34:18", pace: "04:52", hr: "146 BPM", cue: "Clara: “Paciência impecável em Z2. Ombros soltos até o km 8.”" },
+    { meta: "ORLA DO RIO, RJ · 06:42 · LONGÃO", zone: "Z2 · RESISTÊNCIA", clock: "01:12:04", pace: "05:08", hr: "142 BPM", cue: "Lucas: “Ritmo constante na orla. Lembra da hidratação agora.”" },
+    { meta: "PAULISTA, SP · 18:25 · LIMIAR Z4", zone: "Z4 · FIRME", clock: "00:26:50", pace: "04:19", hr: "168 BPM", cue: "Clara: “Quase lá! Faltam 90 segundos pra fechar o bloco forte.”" },
+    { meta: "PISTA NOTURNA · 20:10 · TIRO Z5", zone: "Z5 · RECUPERAÇÃO", clock: "00:19:40", pace: "03:54", hr: "178 BPM", cue: "Lucas: “Tiro entregue! Respira fundo e caminha 60 segundos.”" }
+  ];
+
+  const heroWrap = document.getElementById("heroWrap");
+  const slides = Array.from(document.querySelectorAll(".hero-slide"));
+  const sceneTabs = Array.from(document.querySelectorAll(".scene-tab"));
+  const SLIDE_MS = 7000;
+  let activeScene = 0;
+  let slideTimer = null;
+
+  function applyScene(idx) {
+    activeScene = ((idx % SCENES.length) + SCENES.length) % SCENES.length;
+    slides.forEach((s, i) => s.classList.toggle("is-active", i === activeScene));
+    sceneTabs.forEach((t, i) => {
+      const isAct = i === activeScene;
+      t.classList.toggle("is-active", isAct);
+      t.setAttribute("aria-selected", String(isAct));
+      if (isAct) {
+        const bar = t.querySelector(".scene-bar i");
+        if (bar) {
+          bar.style.animation = "none";
+          void bar.offsetWidth;
+          bar.style.animation = "";
+        }
+      }
+    });
+    const d = SCENES[activeScene];
+    const meta = document.getElementById("heroSceneMeta");
+    const zone = document.getElementById("hudZone");
+    const clock = document.getElementById("hudClock");
+    const pace = document.getElementById("hudPace");
+    const hr = document.getElementById("hudHr");
+    const cue = document.getElementById("hudCue");
+    if (meta) meta.textContent = d.meta;
+    if (zone) zone.textContent = d.zone;
+    if (clock) clock.textContent = d.clock;
+    if (pace) pace.innerHTML = `${d.pace}<span>/KM</span>`;
+    if (hr) hr.textContent = d.hr;
+    if (cue) cue.textContent = d.cue;
+  }
+
+  function startAutoSlide() {
+    if (prefersReduced || !slides.length) return;
+    stopAutoSlide();
+    slideTimer = setInterval(() => applyScene(activeScene + 1), SLIDE_MS);
+  }
+  function stopAutoSlide() {
+    if (slideTimer) clearInterval(slideTimer);
+    slideTimer = null;
+  }
+
+  sceneTabs.forEach((tab) => {
+    tab.addEventListener("click", () => {
+      applyScene(Number(tab.dataset.scene));
+      startAutoSlide();
+    });
+  });
+
+  const dockBar = document.querySelector(".hero-dock-bar");
+  dockBar?.addEventListener("pointerenter", () => { heroWrap?.classList.add("is-paused"); stopAutoSlide(); });
+  dockBar?.addEventListener("pointerleave", () => { heroWrap?.classList.remove("is-paused"); startAutoSlide(); });
+  document.addEventListener("visibilitychange", () => (document.hidden ? stopAutoSlide() : startAutoSlide()));
+  startAutoSlide();
+
+  // 5. Scroll Reveal (IntersectionObserver) + Count-Up Numbers
+  const revealEls = document.querySelectorAll("[data-reveal]");
+  const countEls = document.querySelectorAll("[data-count]");
+  const animateCount = (el) => {
+    const target = Number(el.dataset.count || 0);
+    const suffix = el.dataset.suffix || "";
+    if (prefersReduced) { el.textContent = target + suffix; return; }
+    const start = performance.now();
+    const dur = 950;
+    const step = (now) => {
+      const t = Math.min(1, (now - start) / dur);
+      const eased = 1 - Math.pow(2, -10 * t);
+      el.textContent = Math.round(target * eased) + suffix;
+      if (t < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  };
+
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add("is-visible");
+          entry.target.querySelectorAll?.("[data-count]").forEach(animateCount);
+          io.unobserve(entry.target);
+        });
+      },
+      { threshold: 0.14, rootMargin: "0px 0px -36px 0px" }
+    );
+    revealEls.forEach((el) => io.observe(el));
+  } else {
+    revealEls.forEach((el) => el.classList.add("is-visible"));
+    countEls.forEach(animateCount);
+  }
+
+  // 6. Subtle Cursor Spotlight on Cards (fine pointer only)
+  if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+    document.querySelectorAll(".spotlight-card").forEach((card) => {
+      let raf = 0;
+      card.addEventListener("pointermove", (e) => {
+        cancelAnimationFrame(raf);
+        raf = requestAnimationFrame(() => {
+          const r = card.getBoundingClientRect();
+          card.style.setProperty("--mx", `${e.clientX - r.left}px`);
+          card.style.setProperty("--my", `${e.clientY - r.top}px`);
+        });
+      });
+    });
+  }
+
+  // 7. Gentle Parallax on Interstitial Photo
+  const pImg = document.getElementById("parallaxImg");
+  if (pImg && !prefersReduced) {
+    window.addEventListener("scroll", () => {
+      const r = pImg.parentElement.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > window.innerHeight) return;
+      const pct = (r.top / window.innerHeight) * 24;
+      pImg.style.transform = `translate3d(0, ${pct}px, 0)`;
+    }, { passive: true });
+  }
+
+  // 8. Voice Studio — Real Web Audio API AnalyserNode + HiDPI Canvas
   const QUOTES = {
     sp: "“Bora, campeão! Ritmo firme na Z2, solta o ombro e confia no treino!”",
     rj: "“Manda ver, parceiro! Tá voando baixo, mas mantém a respiração tranquila na boa!”",
@@ -52,60 +190,143 @@
     rs: "“Bah, que disciplina tri boa! Mantém o ritmo constante que o resultado vem.”",
     ba: "“Isso aí, massa demais! Ritmo leve, energia boa e sorriso no rosto até o fim.”",
     ne: "“Arrochado no controle, visse? Segura o passo firme que hoje o treino tá lindo!”",
-    hot_start: "“Ei, saiu forte demais logo na largada! Tira um pouquinho o pé pra sobrar energia até o final.”"
+    hot_start: "“Ei, saiu forte demais logo na largada! Tira um pouquinho o pé pra sobrar energia até o final.”",
+    praise: "“Paciência impecável! Você segurou direitinho na Z2 — é assim que se constrói evolução real.”"
   };
+  const ACCENT_NAMES = { sp: "Paulista", rj: "Carioca", mg: "Mineiro", rs: "Gaúcho", ba: "Baiano", ne: "Nordestino" };
 
   let persona = "clara";
   let accent = "sp";
-  let currentAudio = null;
+  let activeCue = null;
 
-  const waveBars = document.getElementById("waveBars");
+  const audioEl = document.getElementById("voiceAudio");
+  const canvas = document.getElementById("voiceCanvas");
+  const ctx2d = canvas?.getContext("2d");
   const playerLabel = document.getElementById("playerLabel");
+  const playerTime = document.getElementById("playerTime");
   const playerQuote = document.getElementById("playerQuote");
   const playBtn = document.getElementById("playVoiceBtn");
-  const hotStartBtn = document.getElementById("playHotStartBtn");
+  const playIcon = document.getElementById("playVoiceIcon");
+  const playText = document.getElementById("playVoiceText");
 
-  const accentNames = {
-    sp: "Paulista",
-    rj: "Carioca",
-    mg: "Mineiro",
-    rs: "Gaúcho",
-    ba: "Baiano",
-    ne: "Nordestino"
+  let audioCtx = null;
+  let analyser = null;
+  let freqData = null;
+  let vizRaf = 0;
+
+  function ensureAudioGraph() {
+    if (!audioEl || audioCtx) return;
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    audioCtx = new AudioCtx();
+    const src = audioCtx.createMediaElementSource(audioEl);
+    analyser = audioCtx.createAnalyser();
+    analyser.fftSize = 128;
+    analyser.smoothingTimeConstant = 0.82;
+    src.connect(analyser);
+    analyser.connect(audioCtx.destination);
+    freqData = new Uint8Array(analyser.frequencyBinCount);
+  }
+
+  function resizeCanvas() {
+    if (!canvas) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = canvas.clientWidth || 420;
+    const h = 96;
+    canvas.width = w * dpr;
+    canvas.height = h * dpr;
+    ctx2d?.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function drawBars(values) {
+    if (!canvas || !ctx2d) return;
+    const w = canvas.clientWidth || 420;
+    const h = 96;
+    ctx2d.clearRect(0, 0, w, h);
+    const count = 32;
+    const gap = 5;
+    const barW = (w - gap * (count - 1)) / count;
+    const mid = h / 2;
+    for (let i = 0; i < count; i++) {
+      const v = values ? values[i] / 255 : 0.08 + 0.04 * Math.sin(i * 0.7);
+      const barH = Math.max(4, v * (h - 14));
+      ctx2d.fillStyle = values && v > 0.25 ? "#ff4a26" : "rgba(255, 74, 38, 0.36)";
+      const x = i * (barW + gap);
+      const y = mid - barH / 2;
+      ctx2d.fillRect(x, y, barW, barH);
+    }
+  }
+
+  function renderLoop() {
+    if (!audioEl || audioEl.paused || audioEl.ended) {
+      drawBars(null);
+      return;
+    }
+    if (analyser && freqData) {
+      analyser.getByteFrequencyData(freqData);
+      drawBars(freqData);
+    }
+    vizRaf = requestAnimationFrame(renderLoop);
+  }
+
+  const fmtTime = (s) => {
+    if (!Number.isFinite(s)) return "0:00";
+    const m = Math.floor(s / 60);
+    const sec = Math.floor(s % 60).toString().padStart(2, "0");
+    return `${m}:${sec}`;
   };
 
-  function updateVoiceUi(isCue) {
-    const pName = persona === "clara" ? "Clara" : "Lucas";
-    if (playerLabel) {
-      playerLabel.textContent = isCue
-        ? `${pName} · Alerta de Largada Rápida`
-        : `${pName} · Sotaque ${accentNames[accent]}`;
-    }
-    if (playerQuote) {
-      playerQuote.textContent = isCue ? QUOTES.hot_start : QUOTES[accent];
+  function updateVoiceUi() {
+    if (activeCue === "hot_start") {
+      if (playerLabel) playerLabel.textContent = "Clara · Alerta de Largada Rápida";
+      if (playerQuote) playerQuote.textContent = QUOTES.hot_start;
+    } else if (activeCue === "praise") {
+      if (playerLabel) playerLabel.textContent = "Clara · Elogio de Paciência Z2";
+      if (playerQuote) playerQuote.textContent = QUOTES.praise;
+    } else {
+      const name = persona === "clara" ? "Clara" : "Lucas";
+      if (playerLabel) playerLabel.textContent = `${name} · Sotaque ${ACCENT_NAMES[accent]}`;
+      if (playerQuote) playerQuote.textContent = QUOTES[accent];
     }
   }
 
-  function playClip(path, isCue) {
-    if (currentAudio) {
-      currentAudio.pause();
-      currentAudio.currentTime = 0;
-    }
-    updateVoiceUi(isCue);
-    const audio = new Audio(path);
-    currentAudio = audio;
-    waveBars?.classList.add("playing");
-    audio.onended = () => waveBars?.classList.remove("playing");
-    audio.onerror = () => waveBars?.classList.remove("playing");
-    audio.play().catch(() => waveBars?.classList.remove("playing"));
+  function setPlayBtnState(playing) {
+    playIcon?.querySelector("use")?.setAttribute("href", playing ? "#i-pause" : "#i-play");
+    if (playText) playText.textContent = playing ? "Pausar" : "Ouvir amostra";
   }
+
+  function playTrack(path, cueKey) {
+    if (!audioEl) return;
+    activeCue = cueKey || null;
+    updateVoiceUi();
+    ensureAudioGraph();
+    if (audioCtx?.state === "suspended") audioCtx.resume().catch(() => {});
+    audioEl.src = path;
+    audioEl.currentTime = 0;
+    audioEl.play().then(() => {
+      setPlayBtnState(true);
+      cancelAnimationFrame(vizRaf);
+      renderLoop();
+    }).catch(() => setPlayBtnState(false));
+  }
+
+  audioEl?.addEventListener("timeupdate", () => {
+    if (playerTime) playerTime.textContent = `${fmtTime(audioEl.currentTime)} / ${fmtTime(audioEl.duration)}`;
+  });
+  audioEl?.addEventListener("ended", () => { setPlayBtnState(false); drawBars(null); });
+  audioEl?.addEventListener("pause", () => setPlayBtnState(false));
+
+  resizeCanvas();
+  drawBars(null);
+  window.addEventListener("resize", () => { resizeCanvas(); drawBars(null); });
 
   document.querySelectorAll(".persona-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
       document.querySelectorAll(".persona-btn").forEach((b) => b.classList.remove("active"));
       btn.classList.add("active");
       persona = btn.dataset.persona;
-      updateVoiceUi(false);
+      activeCue = null;
+      updateVoiceUi();
     });
   });
 
@@ -114,19 +335,27 @@
       document.querySelectorAll(".accent-btn").forEach((b) => b.classList.remove("active"));
       btn.classList.add("active");
       accent = btn.dataset.accent;
-      playClip(`audio/${persona}/accent_${accent}.m4a`, false);
+      playTrack(`audio/${persona}/accent_${accent}.m4a`, null);
     });
   });
 
   playBtn?.addEventListener("click", () => {
-    playClip(`audio/${persona}/accent_${accent}.m4a`, false);
+    if (!audioEl) return;
+    if (!audioEl.paused && audioEl.src) {
+      audioEl.pause();
+    } else if (activeCue === "hot_start") {
+      playTrack("audio/clara/cue_hot_start.m4a", "hot_start");
+    } else if (activeCue === "praise") {
+      playTrack("audio/clara/cue_patience_praise.m4a", "praise");
+    } else {
+      playTrack(`audio/${persona}/accent_${accent}.m4a`, null);
+    }
   });
 
-  hotStartBtn?.addEventListener("click", () => {
-    playClip(`audio/clara/cue_hot_start.m4a`, true);
-  });
+  document.getElementById("playHotStartBtn")?.addEventListener("click", () => playTrack("audio/clara/cue_hot_start.m4a", "hot_start"));
+  document.getElementById("playPraiseBtn")?.addEventListener("click", () => playTrack("audio/clara/cue_patience_praise.m4a", "praise"));
 
-  // 4. Switch de cobrança Anual <-> Mensal
+  // 9. Pricing Switch
   const proPrice = document.getElementById("proPrice");
   const proSub = document.getElementById("proSub");
   document.querySelectorAll(".billing-btn").forEach((btn) => {
@@ -134,10 +363,10 @@
       document.querySelectorAll(".billing-btn").forEach((b) => b.classList.remove("active"));
       btn.classList.add("active");
       if (btn.dataset.plan === "annual") {
-        if (proPrice) proPrice.innerHTML = 'R$ 12,49<span style="font-size:1rem;color:var(--muted);font-weight:600">/mês</span>';
+        if (proPrice) proPrice.innerHTML = 'R$ 12,49<small>/mês</small>';
         if (proSub) proSub.textContent = "Cobrado R$ 149,90/ano · Cancele quando quiser na Google Play.";
       } else {
-        if (proPrice) proPrice.innerHTML = 'R$ 19,90<span style="font-size:1rem;color:var(--muted);font-weight:600">/mês</span>';
+        if (proPrice) proPrice.innerHTML = 'R$ 19,90<small>/mês</small>';
         if (proSub) proSub.textContent = "Sem fidelidade · Cancele quando quiser na Google Play.";
       }
     });

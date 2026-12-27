@@ -6,18 +6,14 @@
   <title>Política de Privacidade — Ralmo</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+  <svg class="svg-sprite" aria-hidden="true"><defs><symbol id="ralmo-mark" viewBox="0 0 28 28"><path d="M4 24L11 4H16L9 24H4Z" fill="#FF4A26"/><path d="M12 24L17 10C18.2 6.8 20.6 5 24 5V9.5C22.2 9.5 21.1 10.4 20.5 12L16.3 24H12Z" fill="currentColor"/><path d="M16.5 16H24L22.5 20H15L16.5 16Z" fill="#FF4A26"/></symbol></defs></svg>
   <header class="navbar">
     <div class="container nav-inner">
-      <a class="brand" href="index.html">
-        <span class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13 4l-3 7h6l-4 9"/></svg>
-        </span>
-        Ralmo
-      </a>
+      <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"><svg><use href="#ralmo-mark"/></svg></span>Ralmo</a>
       <nav class="nav-links">
         <a href="index.html">Início</a>
         <a href="dashboard.html">Painel Web</a>
@@ -25,75 +21,35 @@
         <a href="termos.html">Termos</a>
         <a href="excluir-conta.html">Excluir conta</a>
       </nav>
-      <div class="nav-actions">
-        <a class="btn btn-primary btn-sm" href="dashboard.html">Abrir Painel</a>
-      </div>
+      <div class="nav-actions"><a class="btn btn-coral btn-sm" href="dashboard.html">Abrir Painel</a></div>
     </div>
   </header>
-
-  <main class="container">
+  <main class="container doc-page">
     <article class="doc-card">
       <h1>Política de Privacidade</h1>
-      <p class="doc-meta">Aplicativo: <strong>Ralmo (run.ralmo.app)</strong> · Última atualização: 27 de dezembro de 2026</p>
-
-      <div class="highlight-box">
-        <p><strong>Resumo direto:</strong> seus dados de corrida e saúde pertencem a você. Nunca vendemos dados pessoais ou biométricos, não exibimos anúncios e seguimos integralmente a <strong>LGPD (Lei 13.709/2018)</strong> e a política <strong>Limited Use do Google Health Connect</strong>.</p>
-      </div>
-
+      <p class="doc-meta">RALMO (RUN.RALMO.APP) · ATUALIZADA EM 27 DE DEZEMBRO DE 2026</p>
+      <div class="highlight-box"><p><strong>Resumo direto:</strong> seus dados de corrida e saúde pertencem a você. Nunca vendemos dados pessoais ou biométricos, não exibimos anúncios e seguimos integralmente a <strong>LGPD (Lei 13.709/2018)</strong> e a política <strong>Limited Use do Google Health Connect</strong>.</p></div>
       <h2>1. Dados coletados e finalidade</h2>
-      <p>Coletamos apenas o mínimo necessário para entregar o treinamento personalizado e o histórico esportivo:</p>
       <ul>
-        <li><strong>Localização GPS (em uso/segundo plano durante a corrida):</strong> cálculo de distância, ritmo, altimetria e geração do mapa da rota.</li>
-        <li><strong>Frequência cardíaca e cadência:</strong> classificação de zonas de esforço, alertas do Guardião em tempo real e cálculo de carga semanal.</li>
-        <li><strong>Dados do Google Health Connect (opcionais e com consentimento explícito):</strong>
-          <ul>
-            <li>Leitura e gravação de sessões de exercício e distância (para importar treinos de outros apps/relógios e salvar suas corridas).</li>
-            <li>Leitura de <strong>sono</strong>, <strong>variabilidade da frequência cardíaca (HRV)</strong> e <strong>frequência cardíaca de repouso</strong> (exclusivamente para calcular sua prontidão matinal e adaptar treinos pesados quando necessário).</li>
-            <li>Gravação de rota, velocidade e passos gerados durante sua corrida no Ralmo (sem leitura desnecessária desses registros).</li>
-          </ul>
-        </li>
-        <li><strong>Dados de conta e perfil esportivo:</strong> nome, e-mail (quando você cria uma conta), idade, peso, altura, nível de corrida e check-in pós-treino (esforço percebido e dor relatada).</li>
+        <li><strong>Localização GPS (durante a corrida):</strong> distância, ritmo, altimetria e mapa da rota.</li>
+        <li><strong>Frequência cardíaca e cadência:</strong> zonas de esforço, alertas em tempo real e carga semanal.</li>
+        <li><strong>Google Health Connect (opcional):</strong> leitura/gravação de exercícios e distância; leitura de <strong>sono</strong>, <strong>HRV</strong> e <strong>FC de repouso</strong> para prontidão matinal; gravação de rota, velocidade e passos gerados no Ralmo.</li>
+        <li><strong>Conta e perfil esportivo:</strong> nome, e-mail, idade, peso, altura, nível e check-in pós-treino.</li>
       </ul>
-
       <h2>2. Onde seus dados ficam armazenados</h2>
       <ul>
-        <li><strong>Armazenamento local primeiro:</strong> todas as suas corridas e configurações são salvas localmente no banco SQLite privado do aplicativo no seu dispositivo.</li>
-        <li><strong>Backup opcional em nuvem:</strong> ao entrar com uma conta autenticada e sincronizar, seus dados de perfil, sessões e grupos são armazenados em servidores <strong>Supabase (PostgreSQL) hospedados na região São Paulo (sa-east-1)</strong>, protegidos por criptografia em trânsito (HTTPS/TLS) e isolamento estrito por usuário (Row Level Security).</li>
-        <li><strong>Voz neural dinâmica (opcional):</strong> frases dinâmicas enviadas ao proxy autenticado de voz são processadas apenas para retornar o áudio motivacional do treinador e não são vendidas ou usadas para publicidade.</li>
+        <li><strong>Local primeiro:</strong> SQLite privado no seu aparelho (com <code>allowBackup="false"</code>).</li>
+        <li><strong>Nuvem opcional:</strong> Supabase PostgreSQL em <strong>São Paulo (sa-east-1)</strong> com HTTPS/TLS e RLS estrito por usuário.</li>
+        <li><strong>Voz neural dinâmica (opcional):</strong> processada via proxy autenticado apenas para gerar áudio motivacional.</li>
       </ul>
-
-      <h2>3. Conformidade com o Google Health Connect (Limited Use)</h2>
-      <p>O uso e a transferência de informações recebidas do Google Health Connect pelo Ralmo obedecem à <a href="https://support.google.com/googleplay/android-developer/answer/12991134" target="_blank" rel="noopener">Política de Dados de Usuário do Health Connect</a>, incluindo os requisitos de <strong>Uso Limitado</strong>:</p>
-      <ul>
-        <li>Os dados de saúde nunca são utilizados para publicidade direcionada, venda a terceiros ou avaliação de crédito/seguros.</li>
-        <li>Você pode conceder ou revogar cada permissão individualmente a qualquer momento nas configurações do Android / Health Connect.</li>
-      </ul>
-
-      <h2>4. Direitos do titular (LGPD — Art. 5º II, Art. 11 e Art. 18)</h2>
-      <p>Você tem direito a acessar, corrigir, exportar e excluir definitivamente seus dados:</p>
-      <ul>
-        <li><strong>Portabilidade:</strong> exporte qualquer corrida nos formatos abertos <strong>.FIT 2.0</strong> e <strong>.GPX 1.1</strong> diretamente na tela de detalhes da corrida.</li>
-        <li><strong>Exclusão definitiva:</strong> veja instruções completas na página <a href="excluir-conta.html">Excluir Conta e Dados</a>.</li>
-      </ul>
-
-      <h2>5. Segurança e retenção</h2>
-      <p>Senhas no modo offline são protegidas com hash PBKDF2 com salt aleatório. O backup automático irrestrito do Android (<code>allowBackup</code>) está desativado. Os dados são mantidos enquanto sua conta estiver ativa e removidos definitivamente após solicitação de exclusão.</p>
-
-      <h2>6. Contato do Encarregado (DPO)</h2>
-      <p>Dúvidas, solicitações LGPD ou pedidos de exclusão podem ser enviados para: <a href="mailto:tigaasfonseca@gmail.com"><strong>tigaasfonseca@gmail.com</strong></a>.</p>
+      <h2>3. Conformidade Google Health Connect (Limited Use)</h2>
+      <p>O uso e a transferência de informações recebidas do Google Health Connect obedecem à <a href="https://support.google.com/googleplay/android-developer/answer/12991134" target="_blank" rel="noopener">Política de Dados de Usuário do Health Connect</a>, incluindo requisitos de <strong>Uso Limitado</strong>.</p>
+      <h2>4. Direitos do titular (LGPD)</h2>
+      <p>Exporte qualquer corrida em <strong>.FIT 2.0</strong> ou <strong>.GPX 1.1</strong> e solicite exclusão definitiva em <a href="excluir-conta.html">Excluir Conta e Dados</a>.</p>
+      <h2>5. Contato do Encarregado (DPO)</h2>
+      <p><a href="mailto:tigaasfonseca@gmail.com"><strong>tigaasfonseca@gmail.com</strong></a></p>
     </article>
   </main>
-
-  <footer>
-    <div class="container footer-inner">
-      <span>© 2026 Ralmo · Tigaas.Dev (run.ralmo.app)</span>
-      <div class="footer-links">
-        <a href="index.html">Início</a>
-        <a href="dashboard.html">Painel Web</a>
-        <a href="termos.html">Termos de Uso</a>
-        <a href="excluir-conta.html">Excluir Conta</a>
-      </div>
-    </div>
-  </footer>
+  <footer><div class="container footer-inner"><span class="mono">© 2026 RALMO · TIGAAS.DEV</span><div class="footer-links"><a href="index.html">Início</a><a href="dashboard.html">Painel Web</a><a href="termos.html">Termos</a><a href="excluir-conta.html">Excluir Conta</a></div></div></footer>
 </body>
 </html>
