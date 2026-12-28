@@ -394,7 +394,90 @@
         });
       })
       .catch(() => {
-        // Silent fallback: static v0.3.0-beta APK link remains active.
+        // Silent fallback: static APK link remains active.
       });
   }
+
+  // 11. Google Play Closed-Testing Waitlist Modal (public.beta_waitlist)
+  const wlModal = document.getElementById("waitlistModal");
+  const wlForm = document.getElementById("waitlistForm");
+  const wlAlert = document.getElementById("waitlistAlert");
+  const wlSubmitBtn = document.getElementById("waitlistSubmitBtn");
+
+  const openWaitlist = () => {
+    if (wlAlert) {
+      wlAlert.hidden = true;
+      wlAlert.textContent = "";
+      wlAlert.className = "auth-alert";
+    }
+    wlModal?.classList.add("open");
+    setTimeout(() => document.getElementById("wlName")?.focus(), 80);
+  };
+  const closeWaitlist = () => wlModal?.classList.remove("open");
+
+  document.querySelectorAll("[data-open-waitlist]").forEach((btn) => {
+    btn.addEventListener("click", openWaitlist);
+  });
+  document.getElementById("closeWaitlistBtn")?.addEventListener("click", closeWaitlist);
+  wlModal?.addEventListener("click", (e) => {
+    if (e.target === wlModal) closeWaitlist();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && wlModal?.classList.contains("open")) closeWaitlist();
+  });
+
+  wlForm?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!wlAlert || !wlSubmitBtn) return;
+    wlAlert.hidden = true;
+    const fullName = (document.getElementById("wlName")?.value || "").trim();
+    const gmail = (document.getElementById("wlGmail")?.value || "").trim().toLowerCase();
+    const runnerLevel = document.getElementById("wlLevel")?.value || "BEGINNER";
+    const watchModel = (document.getElementById("wlWatch")?.value || "").trim() || null;
+
+    if (fullName.length < 2 || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(gmail)) {
+      wlAlert.className = "auth-alert is-error";
+      wlAlert.textContent = "Informe seu nome completo e um e-mail válido.";
+      wlAlert.hidden = false;
+      return;
+    }
+
+    wlSubmitBtn.disabled = true;
+    wlSubmitBtn.textContent = "Salvando vaga...";
+    try {
+      const resp = await fetch("https://deokorcpgmqhewqlraiu.supabase.co/rest/v1/beta_waitlist", {
+        method: "POST",
+        headers: {
+          apikey: "sb_publishable_NYEpc9sZaIXRX14_tidgew_wML8sw9e",
+          "Content-Type": "application/json",
+          Prefer: "return=minimal"
+        },
+        body: JSON.stringify({
+          full_name: fullName,
+          gmail,
+          runner_level: runnerLevel,
+          watch_model: watchModel
+        })
+      });
+      if (resp.status === 201 || resp.status === 200 || resp.status === 204) {
+        wlAlert.className = "auth-alert is-success";
+        wlAlert.textContent = "Vaga garantida! Assim que liberarmos o Teste Fechado na Google Play, você recebe o convite no seu Gmail.";
+        wlAlert.hidden = false;
+        wlForm.reset();
+      } else if (resp.status === 409) {
+        wlAlert.className = "auth-alert is-success";
+        wlAlert.textContent = "Esse Gmail já está na lista oficial de testadores! Em breve você recebe o convite.";
+        wlAlert.hidden = false;
+      } else {
+        throw new Error("Não foi possível salvar agora. Tente novamente em instantes.");
+      }
+    } catch (err) {
+      wlAlert.className = "auth-alert is-error";
+      wlAlert.textContent = err.message || "Falha de conexão. Tente novamente.";
+      wlAlert.hidden = false;
+    } finally {
+      wlSubmitBtn.disabled = false;
+      wlSubmitBtn.textContent = "Garantir minha vaga";
+    }
+  });
 })();
