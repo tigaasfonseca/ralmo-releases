@@ -10,6 +10,30 @@
   const escapeHtml = (str) =>
     String(str ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
+  function isSafeAvatarUrl(url) {
+    if (!url || typeof url !== "string") return false;
+    try {
+      const u = new URL(url);
+      if (u.protocol !== "https:") return false;
+      const allowedHosts = new Set([
+        "deokorcpgmqhewqlraiu.supabase.co",
+        "lh3.googleusercontent.com",
+        "platform-lookaside.fbsbx.com",
+        "graph.facebook.com"
+      ]);
+      if (!allowedHosts.has(u.hostname)) return false;
+      if (
+        u.hostname === "deokorcpgmqhewqlraiu.supabase.co" &&
+        !u.pathname.startsWith("/storage/v1/object/public/avatars/")
+      ) {
+        return false;
+      }
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
   const DEMO_WEEKS = [
     { label: "S-7", km: 18.4, runs: 3 },
     { label: "S-6", km: 22.0, runs: 3 },
@@ -227,7 +251,8 @@
         const bh = 24 + norm * 60;
         const x = i * slotW + 10;
         const bw = slotW - 20;
-        return `<rect class="split-pt" data-run="${runId}" data-info="${s.km} · Ritmo ${s.pace}/km · Plano ${s.gap} · ${s.hr} bpm"
+        const infoText = `${s.km} · Ritmo ${s.pace}/km · Plano ${s.gap} · ${s.hr} bpm`;
+        return `<rect class="split-pt" data-run="${escapeHtml(runId)}" data-info="${escapeHtml(infoText)}"
           x="${x.toFixed(1)}" y="${(h - bh - 14).toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}"
           fill="rgba(255,74,38,0.28)" stroke="#ff4a26" stroke-width="1"/>
           <text x="${(x + bw / 2).toFixed(1)}" y="100" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="var(--muted)">${escapeHtml(s.km)}</text>`;
@@ -383,7 +408,7 @@
       <article class="activity-card">
         <div class="activity-head">
           <div class="activity-meta">
-            <div class="activity-avatar">${run.avatarUrl ? `<img src="${escapeHtml(run.avatarUrl)}" alt="" />` : escapeHtml(run.initials)}</div>
+            <div class="activity-avatar">${isSafeAvatarUrl(run.avatarUrl) ? `<img src="${escapeHtml(run.avatarUrl)}" alt="" />` : escapeHtml(run.initials)}</div>
             <div>
               <div class="activity-athlete">${escapeHtml(run.athlete)}</div>
               <div class="activity-date">${escapeHtml(run.dateLabel)}</div>
@@ -653,11 +678,11 @@
       if (!headerAvatarEl) return;
       headerAvatarEl.classList.add("is-editable");
       headerAvatarEl.setAttribute("title", "Clique para trocar sua foto de perfil");
-      headerAvatarEl.innerHTML = (url ? `<img src="${escapeHtml(url)}" alt="Foto de perfil" />` : escapeHtml(initials)) +
+      headerAvatarEl.innerHTML = (isSafeAvatarUrl(url) ? `<img src="${escapeHtml(url)}" alt="Foto de perfil" />` : escapeHtml(initials)) +
         `<span class="avatar-cam-hint" aria-hidden="true">Foto</span>`;
     };
     renderHeaderAvatar(activeAvatarUrl);
-    document.getElementById("athleteMeta").textContent = `${session.user.email} · Sincronizado com nuvem São Paulo`;
+    document.getElementById("athleteMeta").textContent = `${session.user.email} · Sincronizado na nuvem (Brasil)`;
 
     const avatarInput = document.getElementById("avatarFileInput");
     if (headerAvatarEl && avatarInput && !headerAvatarEl.dataset.avatarBound) {

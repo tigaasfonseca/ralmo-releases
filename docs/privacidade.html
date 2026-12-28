@@ -4,11 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Política de Privacidade — Ralmo</title>
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://ralmo.com.br; media-src 'self' blob:; connect-src 'self' https://deokorcpgmqhewqlraiu.supabase.co https://api.github.com; object-src 'none'; base-uri 'self'; form-action 'self'" />
+  <link rel="canonical" href="https://ralmo.com.br/privacidade.html" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' rx='6' fill='%2306070a'/%3E%3Cpath d='M4 24L11 4H16L9 24H4Z' fill='%23FF4A26'/%3E%3Cpath d='M12 24L17 10C18.2 6.8 20.6 5 24 5V9.5C22.2 9.5 21.1 10.4 20.5 12L16.3 24H12Z' fill='%23ffffff'/%3E%3Cpath d='M16.5 16H24L22.5 20H15L16.5 16Z' fill='%23FF4A26'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
-  <script>(function(){try{if(localStorage.getItem("ralmo_web_theme")==="light"){document.documentElement.setAttribute("data-theme","light");}}catch(e){}})();</script>
+  <script src="theme-init.js"></script>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -29,30 +32,30 @@
   <main class="container doc-page">
     <article class="doc-card">
       <h1>Política de Privacidade</h1>
-      <p class="doc-meta">RALMO (RUN.RALMO.APP) · ATUALIZADA EM 27 DE DEZEMBRO DE 2026</p>
-      <div class="highlight-box"><p><strong>Resumo direto:</strong> seus dados de corrida e saúde pertencem a você. Nunca vendemos dados pessoais ou biométricos, não exibimos anúncios e seguimos integralmente a <strong>LGPD (Lei 13.709/2018)</strong> e a política <strong>Limited Use do Google Health Connect</strong>.</p></div>
+      <p class="doc-meta">RALMO · ANDROID, WEAR OS E PAINEL WEB · ATUALIZADA EM 28 DE DEZEMBRO DE 2026</p>
+      <div class="highlight-box"><p><strong>Resumo direto:</strong> seus dados de corrida e saúde pertencem a você. Nunca vendemos dados pessoais ou biométricos, não exibimos anúncios e seguimos integralmente a <strong>LGPD (Lei 13.709/2018)</strong> e a política de <strong>Uso Limitado (Limited Use) do Google Health Connect</strong>.</p></div>
       <h2>1. Dados coletados e finalidade</h2>
       <ul>
-        <li><strong>Localização GPS (durante a corrida):</strong> distância, ritmo, altimetria e mapa da rota.</li>
-        <li><strong>Frequência cardíaca e cadência:</strong> zonas de esforço, alertas em tempo real e carga semanal.</li>
-        <li><strong>Google Health Connect (opcional):</strong> leitura/gravação de exercícios e distância; leitura de <strong>sono</strong>, <strong>HRV</strong> e <strong>FC de repouso</strong> para prontidão matinal; gravação de rota, velocidade e passos gerados no Ralmo.</li>
-        <li><strong>Conta e perfil esportivo:</strong> nome, e-mail, idade, peso, altura, nível e check-in pós-treino.</li>
+        <li><strong>Localização GPS (durante a corrida):</strong> calcular distância, ritmo, altimetria e desenhar o mapa da sua rota.</li>
+        <li><strong>Frequência cardíaca e cadência:</strong> identificar zonas de esforço, acionar alertas de proteção em tempo real e acompanhar sua carga semanal.</li>
+        <li><strong>Google Health Connect (opcional):</strong> leitura de exercícios, distância, frequência cardíaca, <strong>sono</strong>, <strong>variabilidade da frequência cardíaca</strong> e <strong>frequência cardíaca de repouso</strong> para calcular sua prontidão matinal; gravação de exercícios, distância, frequência cardíaca, rota do treino, velocidade e passos gerados no Ralmo.</li>
+        <li><strong>Conta, perfil e lista de testes:</strong> nome, e-mail, foto de perfil opcional, medidas físicas (idade, peso e altura), nível de corrida, tênis cadastrados, check-in pós-treino e — apenas quando você se inscreve — dados voluntários da lista de testes beta (nome, Gmail e modelo de relógio).</li>
       </ul>
-      <h2>2. Onde seus dados ficam armazenados</h2>
+      <h2>2. Onde seus dados ficam protegidos</h2>
       <ul>
-        <li><strong>Local primeiro:</strong> SQLite privado no seu aparelho (com <code>allowBackup="false"</code>).</li>
-        <li><strong>Nuvem opcional:</strong> Supabase PostgreSQL em <strong>São Paulo (sa-east-1)</strong> com HTTPS/TLS e RLS estrito por usuário.</li>
-        <li><strong>Voz neural dinâmica (opcional):</strong> processada via proxy autenticado apenas para gerar áudio motivacional.</li>
+        <li><strong>No seu aparelho primeiro:</strong> armazenamento privado no próprio dispositivo, protegido contra backups automáticos externos.</li>
+        <li><strong>Na nuvem (opcional):</strong> servidores seguros localizados no Brasil (São Paulo), com dados criptografados em trânsito e acesso restrito exclusivamente à sua conta.</li>
+        <li><strong>Voz do treinador (opcional):</strong> quando você ativa a voz dinâmica, apenas o texto curto da orientação é processado em servidor seguro do Ralmo para gerar o áudio na hora, sem venda nem compartilhamento com terceiros.</li>
       </ul>
-      <h2>3. Conformidade Google Health Connect (Limited Use)</h2>
-      <p>O uso e a transferência de informações recebidas do Google Health Connect obedecem à <a href="https://support.google.com/googleplay/android-developer/answer/12991134" target="_blank" rel="noopener">Política de Dados de Usuário do Health Connect</a>, incluindo requisitos de <strong>Uso Limitado</strong>.</p>
-      <h2>4. Direitos do titular (LGPD)</h2>
-      <p>Exporte qualquer corrida em <strong>.FIT 2.0</strong> ou <strong>.GPX 1.1</strong> e solicite exclusão definitiva em <a href="excluir-conta.html">Excluir Conta e Dados</a>.</p>
-      <h2>5. Contato do Encarregado (DPO)</h2>
-      <p><a href="mailto:tigaasfonseca@gmail.com"><strong>tigaasfonseca@gmail.com</strong></a></p>
+      <h2>3. Conformidade Google Health Connect (Uso Limitado)</h2>
+      <p>O uso e a transferência de informações recebidas do Google Health Connect obedecem à <a href="https://support.google.com/googleplay/android-developer/answer/12991134" target="_blank" rel="noopener noreferrer">Política de Dados de Usuário do Health Connect</a>, incluindo todos os requisitos de <strong>Uso Limitado (Limited Use)</strong>. Nunca vendemos esses dados, não os usamos para anúncios e você pode revogar qualquer permissão a qualquer momento nas configurações do Health Connect.</p>
+      <h2>4. Seus direitos pela LGPD</h2>
+      <p>Você tem direito a acessar, corrigir, exportar seus treinos em <strong>.FIT 2.0</strong> ou <strong>.GPX 1.1</strong>, revogar consentimentos e solicitar a exclusão definitiva da sua conta e dados em <a href="excluir-conta.html">Excluir Conta e Dados</a>.</p>
+      <h2>5. Contato e Encarregado de Dados (DPO)</h2>
+      <p>Responsável: <strong>Tigaas.Dev</strong> · E-mail: <a href="mailto:tigaasfonseca@gmail.com"><strong>tigaasfonseca@gmail.com</strong></a></p>
     </article>
   </main>
-  <footer><div class="container footer-inner"><span class="mono">© 2026 RALMO · TIGAAS.DEV</span><div class="footer-links"><a href="index.html">Início</a><a href="dashboard.html">Painel Web</a><a href="termos.html">Termos</a><a href="excluir-conta.html">Excluir Conta</a></div></div></footer>
+  <footer><div class="container footer-inner"><span class="mono">© 2026 RALMO · RALMO.COM.BR · TIGAAS.DEV</span><div class="footer-links"><a href="index.html">Início</a><a href="dashboard.html">Painel Web</a><a href="termos.html">Termos</a><a href="excluir-conta.html">Excluir Conta</a></div></div></footer>
   <script src="theme.js"></script>
 </body>
 </html>

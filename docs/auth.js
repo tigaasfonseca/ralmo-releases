@@ -66,7 +66,7 @@
     try {
       return new URL("dashboard.html", window.location.href).href;
     } catch {
-      return "https://tigaasfonseca.github.io/ralmo-releases/dashboard.html";
+      return "https://ralmo.com.br/dashboard.html";
     }
   }
 

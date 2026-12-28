@@ -4,11 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Excluir Conta e Dados — Ralmo</title>
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://ralmo.com.br; media-src 'self' blob:; connect-src 'self' https://deokorcpgmqhewqlraiu.supabase.co https://api.github.com; object-src 'none'; base-uri 'self'; form-action 'self'" />
+  <link rel="canonical" href="https://ralmo.com.br/excluir-conta.html" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' rx='6' fill='%2306070a'/%3E%3Cpath d='M4 24L11 4H16L9 24H4Z' fill='%23FF4A26'/%3E%3Cpath d='M12 24L17 10C18.2 6.8 20.6 5 24 5V9.5C22.2 9.5 21.1 10.4 20.5 12L16.3 24H12Z' fill='%23ffffff'/%3E%3Cpath d='M16.5 16H24L22.5 20H15L16.5 16Z' fill='%23FF4A26'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
-  <script>(function(){try{if(localStorage.getItem("ralmo_web_theme")==="light"){document.documentElement.setAttribute("data-theme","light");}}catch(e){}})();</script>
+  <script src="theme-init.js"></script>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -29,21 +32,27 @@
   <main class="container doc-page">
     <article class="doc-card">
       <h1>Excluir Conta e Dados</h1>
-      <p class="doc-meta">RALMO (RUN.RALMO.APP) · CONFORMIDADE GOOGLE PLAY &amp; LGPD</p>
+      <p class="doc-meta">RALMO · ANDROID, WEAR OS E PAINEL WEB · CONFORMIDADE GOOGLE PLAY &amp; LGPD</p>
       <h2>Opção 1 — Exclusão imediata no aplicativo</h2>
       <ol>
         <li>Abra o <strong>Ralmo</strong> → aba <strong>Perfil</strong> → seção <strong>Atualizações &amp; Conta</strong>.</li>
         <li>Toque em <strong>Excluir conta</strong> e confirme em <strong>Excluir definitivamente</strong>.</li>
       </ol>
-      <h2>Opção 2 — Solicitação pela web / e-mail</h2>
+      <h2>Opção 2 — Solicitação pela web ou e-mail</h2>
       <ol>
-        <li>Envie e-mail para <a href="mailto:tigaasfonseca@gmail.com?subject=Exclusao%20de%20Conta%20Ralmo"><strong>tigaasfonseca@gmail.com</strong></a> com o assunto <em>"Exclusão de Conta Ralmo"</em> informando seu e-mail cadastrado.</li>
-        <li>A exclusão definitiva em nuvem (<strong>Supabase São Paulo</strong>) ocorre em até <strong>7 dias úteis</strong>.</li>
+        <li>Envie um e-mail para <a href="mailto:tigaasfonseca@gmail.com?subject=Exclusao%20de%20Conta%20Ralmo"><strong>tigaasfonseca@gmail.com</strong></a> com o assunto <em>"Exclusão de Conta Ralmo"</em> informando o e-mail cadastrado.</li>
+        <li>A exclusão definitiva em nossos servidores na nuvem no Brasil ocorre em até <strong>7 dias úteis</strong>.</li>
       </ol>
-      <h2>Dados excluídos em cascata</h2>
+      <h2>Quais dados são excluídos permanentemente</h2>
       <ul>
-        <li><code>auth.users</code>, <code>athlete_profiles</code>, <code>run_sessions</code>, <code>run_route_points</code>, <code>athlete_shoes</code>, <code>post_run_checkins</code>, <code>running_club_members</code> e <code>voice_usage_daily</code>.</li>
+        <li>Conta de acesso e foto de perfil;</li>
+        <li>Perfil esportivo, metas e preferências;</li>
+        <li>Histórico de corridas, rotas GPS e métricas de esforço;</li>
+        <li>Tênis cadastrados e check-ins pós-treino;</li>
+        <li>Participação em grupos de corrida;</li>
+        <li>Registros de uso da voz do treinador e eventual inscrição na lista de testes.</li>
       </ul>
+      <p><strong>Retenção de dados:</strong> após a exclusão, nenhum dado pessoal ou de corrida permanece ativo nos servidores do Ralmo. Eventuais registros fiscais e financeiros de assinatura ficam sob gestão exclusiva da Google Play.</p>
       <div class="highlight-box"><p><strong>Importante:</strong> excluir a conta não cancela assinaturas ativas na Google Play. Cancele em <em>Google Play → Pagamentos e assinaturas</em>.</p></div>
       <div id="selfDeleteSection" hidden style="margin-top:20px;padding-top:16px;border-top:1px solid var(--line);">
         <h2>Exclusão imediata da conta logada</h2>
@@ -53,38 +62,9 @@
       </div>
     </article>
   </main>
-  <footer><div class="container footer-inner"><span class="mono">© 2026 RALMO · TIGAAS.DEV</span><div class="footer-links"><a href="index.html">Início</a><a href="dashboard.html">Painel Web</a><a href="privacidade.html">Privacidade</a><a href="termos.html">Termos</a></div></div></footer>
+  <footer><div class="container footer-inner"><span class="mono">© 2026 RALMO · RALMO.COM.BR · TIGAAS.DEV</span><div class="footer-links"><a href="index.html">Início</a><a href="dashboard.html">Painel Web</a><a href="privacidade.html">Privacidade</a><a href="termos.html">Termos</a></div></div></footer>
   <script src="theme.js"></script>
   <script src="auth.js"></script>
-  <script>
-    (async function () {
-      const session = window.RalmoAuth ? await window.RalmoAuth.getValidSession() : null;
-      const box = document.getElementById("selfDeleteSection");
-      const info = document.getElementById("selfDeleteInfo");
-      const btn = document.getElementById("selfDeleteBtn");
-      const fb = document.getElementById("selfDeleteFeedback");
-      if (!session || !box || !btn) return;
-      box.hidden = false;
-      info.textContent = "Você está conectado como " + (session.user?.email || "atleta") + ". Ao confirmar, sua conta e todos os dados na nuvem serão removidos imediatamente.";
-      btn.addEventListener("click", async () => {
-        if (!window.confirm("Tem certeza que deseja excluir sua conta Ralmo definitivamente? Essa ação não pode ser desfeita.")) return;
-        btn.disabled = true;
-        btn.textContent = "Excluindo...";
-        try {
-          await window.RalmoAuth.deleteCloudAccount();
-          fb.className = "auth-alert is-success";
-          fb.textContent = "Conta e dados excluídos definitivamente da nuvem.";
-          fb.hidden = false;
-          btn.hidden = true;
-        } catch (err) {
-          fb.className = "auth-alert is-error";
-          fb.textContent = err.message || "Falha ao excluir conta.";
-          fb.hidden = false;
-          btn.disabled = false;
-          btn.textContent = "Excluir minha conta na nuvem agora";
-        }
-      });
-    })();
-  </script>
+  <script src="excluir-conta-page.js"></script>
 </body>
 </html>

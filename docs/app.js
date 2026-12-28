@@ -373,7 +373,12 @@
       .then((release) => {
         if (!release || !Array.isArray(release.assets)) return;
         const asset = release.assets.find(
-          (a) => a && typeof a.name === "string" && /^ralmo-mobile-.*\.apk$/i.test(a.name) && a.browser_download_url
+          (a) =>
+            a &&
+            typeof a.name === "string" &&
+            /^ralmo-mobile-.*\.apk$/i.test(a.name) &&
+            typeof a.browser_download_url === "string" &&
+            a.browser_download_url.startsWith("https://github.com/tigaasfonseca/ralmo-releases/releases/download/")
         );
         if (!asset) return;
         const label = release.tag_name
@@ -457,8 +462,9 @@
         wlForm.reset();
       } else if (resp.status === 409) {
         wlAlert.className = "auth-alert is-success";
-        wlAlert.textContent = "Esse Gmail já está na lista oficial de testadores! Em breve você recebe o convite.";
+        wlAlert.textContent = "Vaga garantida! Assim que liberarmos o Teste Fechado na Google Play, você recebe o convite no seu Gmail.";
         wlAlert.hidden = false;
+        wlForm.reset();
       } else {
         throw new Error("Não foi possível salvar agora. Tente novamente em instantes.");
       }

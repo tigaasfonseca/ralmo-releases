@@ -7,15 +7,18 @@
   <meta name="description" content="Entre ou crie sua conta gratuita no Ralmo para sincronizar corridas, mapas vetoriais e evolução entre Android, Wear OS e Painel Web." />
   <meta property="og:title" content="Entrar — Ralmo" />
   <meta property="og:description" content="Acesse sua conta única do Ralmo para ver corridas, mapas e evolução." />
-  <meta property="og:image" content="https://tigaasfonseca.github.io/ralmo-releases/img/hero-02-coast.jpg" />
-  <meta property="og:url" content="https://tigaasfonseca.github.io/ralmo-releases/entrar.html" />
+  <meta property="og:image" content="https://ralmo.com.br/img/hero-02-coast.jpg" />
+  <meta property="og:url" content="https://ralmo.com.br/entrar.html" />
   <meta property="og:type" content="website" />
   <meta name="twitter:card" content="summary_large_image" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://ralmo.com.br; media-src 'self' blob:; connect-src 'self' https://deokorcpgmqhewqlraiu.supabase.co https://api.github.com; object-src 'none'; base-uri 'self'; form-action 'self'" />
+  <link rel="canonical" href="https://ralmo.com.br/entrar.html" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' rx='6' fill='%2306070a'/%3E%3Cpath d='M4 24L11 4H16L9 24H4Z' fill='%23FF4A26'/%3E%3Cpath d='M12 24L17 10C18.2 6.8 20.6 5 24 5V9.5C22.2 9.5 21.1 10.4 20.5 12L16.3 24H12Z' fill='%23ffffff'/%3E%3Cpath d='M16.5 16H24L22.5 20H15L16.5 16Z' fill='%23FF4A26'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
-  <script>(function(){try{if(localStorage.getItem("ralmo_web_theme")==="light"){document.documentElement.setAttribute("data-theme","light");}}catch(e){}})();</script>
+  <script src="theme-init.js"></script>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body class="auth-page">
@@ -59,7 +62,7 @@
         <button class="icon-btn" id="themeToggle" type="button" aria-label="Alternar tema">
           <svg class="ico" id="themeIcon"><use href="#i-sun"/></svg>
         </button>
-        <a class="btn btn-outline btn-sm" data-apk-download href="https://github.com/tigaasfonseca/ralmo-releases/releases/download/v1.0.0-rc3/ralmo-mobile-v1.0.0-rc3.apk" download title="Download direto do APK Android (v1.0.0-rc3)">
+        <a class="btn btn-outline btn-sm" data-apk-download href="https://github.com/tigaasfonseca/ralmo-releases/releases/download/v1.0.0-rc4/ralmo-mobile-v1.0.0-rc4.apk" download title="Download direto do APK Android (v1.0.0-rc4)">
           <svg class="ico ico-sm"><use href="#i-download"/></svg>
           Baixar APK
         </a>
@@ -75,7 +78,7 @@
     <a href="index.html#engenharia">Recursos</a>
     <a href="index.html#planos">Planos</a>
     <a href="dashboard.html">Painel Web</a>
-    <a data-apk-download href="https://github.com/tigaasfonseca/ralmo-releases/releases/download/v0.3.1-beta/ralmo-mobile-v0.3.1-beta.apk" download>Baixar APK Android</a>
+    <a data-apk-download href="https://github.com/tigaasfonseca/ralmo-releases/releases/download/v1.0.0-rc4/ralmo-mobile-v1.0.0-rc4.apk" download>Baixar APK Android</a>
   </div>
 
   <!-- Palco Editorial 3 Colunas (nível Strava: foto | cartão branco puro | foto + telemetria) -->
@@ -230,7 +233,7 @@
           Ralmo
         </a>
         <p>Treinador brasileiro de corrida para Android, Galaxy Watch / Wear OS e Web.</p>
-        <a class="btn btn-outline btn-sm" data-apk-download href="https://github.com/tigaasfonseca/ralmo-releases/releases/download/v1.0.0-rc3/ralmo-mobile-v1.0.0-rc3.apk" download>
+        <a class="btn btn-outline btn-sm" data-apk-download href="https://github.com/tigaasfonseca/ralmo-releases/releases/download/v1.0.0-rc4/ralmo-mobile-v1.0.0-rc4.apk" download>
           <svg class="ico ico-sm"><use href="#i-download"/></svg>
           Baixar APK Android
         </a>
@@ -262,56 +265,6 @@
 
   <script src="theme.js"></script>
   <script src="auth.js"></script>
-  <script>
-    (async function () {
-      // Mobile drawer
-      const menuBtn = document.getElementById("mobileMenuBtn");
-      const drawer = document.getElementById("mobileDrawer");
-      menuBtn?.addEventListener("click", () => {
-        const open = drawer.classList.toggle("open");
-        menuBtn.querySelector("use")?.setAttribute("href", open ? "#i-x" : "#i-menu");
-      });
-
-      // Handle magic-link / recovery hash redirect if present
-      if (window.RalmoAuth) {
-        const fromHash = await window.RalmoAuth.consumeHashSession();
-        if (fromHash) {
-          window.location.href = "dashboard.html";
-          return;
-        }
-        const existing = await window.RalmoAuth.getValidSession();
-        if (existing && sessionStorage.getItem("ralmo_pending_recovery") !== "1") {
-          window.location.replace("dashboard.html");
-          return;
-        }
-        const params = new URLSearchParams(window.location.search);
-        const initialMode = params.get("modo") === "criar" ? "signup" : "signin";
-        window.RalmoAuth.mountAuthWidget(document.getElementById("fullAuthWidget"), {
-          initialMode,
-          onSuccess: () => {
-            window.location.href = "dashboard.html";
-          }
-        });
-      }
-
-      // Auto-resolve latest direct APK download URL
-      const apkLinks = document.querySelectorAll("[data-apk-download]");
-      if (apkLinks.length && typeof fetch === "function") {
-        fetch("https://api.github.com/repos/tigaasfonseca/ralmo-releases/releases/latest", {
-          headers: { Accept: "application/vnd.github+json" }
-        })
-          .then((res) => (res.ok ? res.json() : null))
-          .then((release) => {
-            const asset = release?.assets?.find((a) => /^ralmo-mobile-.*\.apk$/i.test(a.name || "") && a.browser_download_url);
-            if (!asset) return;
-            apkLinks.forEach((l) => {
-              l.setAttribute("href", asset.browser_download_url);
-              l.setAttribute("title", `Download direto do APK Android (${release.tag_name || "beta"})`);
-            });
-          })
-          .catch(() => {});
-      }
-    })();
-  </script>
+  <script src="entrar-page.js"></script>
 </body>
 </html>
