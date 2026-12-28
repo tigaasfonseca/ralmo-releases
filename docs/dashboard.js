@@ -130,29 +130,19 @@
   const activeMaps = new Map();
   let mapObserver = null;
 
-  // Theme
-  const root = document.documentElement;
-  const themeBtn = document.getElementById("themeToggle");
-  const themeIcon = document.getElementById("themeIcon");
-  let isLight = localStorage.getItem("ralmo_web_theme") === "light";
-  const syncThemeUi = () => {
-    if (isLight) {
-      root.setAttribute("data-theme", "light");
-      themeIcon?.querySelector("use")?.setAttribute("href", "#i-moon");
-    } else {
-      root.removeAttribute("data-theme");
-      themeIcon?.querySelector("use")?.setAttribute("href", "#i-sun");
-    }
-  };
-  syncThemeUi();
-  themeBtn?.addEventListener("click", () => {
-    isLight = !isLight;
-    localStorage.setItem("ralmo_web_theme", isLight ? "light" : "dark");
-    syncThemeUi();
+  // Theme (managed by site/theme.js with cross-tab sync)
+  let isLight = window.RalmoTheme ? window.RalmoTheme.isLight() : localStorage.getItem("ralmo_web_theme") === "light";
+  let themeSwapSeq = 0;
+  window.addEventListener("ralmo:themechange", (e) => {
+    isLight = Boolean(e.detail?.isLight);
+    const seq = ++themeSwapSeq;
     const targetStyle = isLight ? STYLE_LIGHT : STYLE_DARK;
     activeMaps.forEach(({ map, run }) => {
       map.setStyle(targetStyle);
-      map.once("style.load", () => addRouteLayers(map, run));
+      map.once("style.load", () => {
+        if (seq !== themeSwapSeq) return;
+        addRouteLayers(map, run);
+      });
     });
   });
 
@@ -258,11 +248,11 @@
         const x = i * slotW + slotW / 2;
         const normHr = (s.hr - minHr) / Math.max(1, maxHr - minHr);
         const y = h - 18 - normHr * 66;
-        return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.5" fill="#1ee884" stroke="#06070a" stroke-width="1.5"/>`;
+        return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.5" fill="var(--volt)" stroke="var(--surface)" stroke-width="1.5"/>`;
       })
       .join("");
 
-    return `<svg class="dual-chart-svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">${bars}<polyline points="${linePts}" fill="none" stroke="#1ee884" stroke-width="2"/>${dots}</svg>`;
+    return `<svg class="dual-chart-svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">${bars}<polyline points="${linePts}" fill="none" stroke="var(--volt)" stroke-width="2"/>${dots}</svg>`;
   }
 
   // MapLibre GeoJSON Builder
@@ -299,7 +289,7 @@
       map.addLayer({
         id: "route-halo", type: "line", source: "route",
         layout: { "line-cap": "round", "line-join": "round" },
-        paint: { "line-color": isLight ? "#fff" : "#06070a", "line-width": 8.5, "line-opacity": 0.55 }
+        paint: { "line-color": isLight ? "rgba(10,12,16,0.34)" : "#06070a", "line-width": isLight ? 7.5 : 8.5, "line-opacity": isLight ? 0.65 : 0.55 }
       });
     }
     if (!map.getLayer("route-line")) {

@@ -16,6 +16,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
   <link rel="preload" as="image" href="img/hero-runner.jpg" fetchpriority="high" />
+  <script>(function(){try{if(localStorage.getItem("ralmo_web_theme")==="light"){document.documentElement.setAttribute("data-theme","light");}}catch(e){}})();</script>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -204,11 +205,11 @@
               <svg viewBox="0 0 520 112" preserveAspectRatio="xMidYMid meet" aria-label="Curva de batimento cardíaco controlada pelo guardião">
                 <line x1="0" y1="54" x2="520" y2="54" stroke="#ff4a26" stroke-width="1.2" stroke-dasharray="5 5"/>
                 <text x="6" y="47" font-family="JetBrains Mono" font-size="10" fill="#ff4a26">TETO Z2 · 148 BPM</text>
-                <path d="M0 92 L55 78 L98 30 L138 22 L175 26 L214 58 L268 62 L340 60 L415 62 L470 59 L520 61" fill="none" stroke="#0a0c10" stroke-width="2.4" stroke-linejoin="round"/>
+                <path class="gv-curve" d="M0 92 L55 78 L98 30 L138 22 L175 26 L214 58 L268 62 L340 60 L415 62 L470 59 L520 61" fill="none" stroke-width="2.4" stroke-linejoin="round"/>
                 <circle cx="138" cy="22" r="5" fill="#ff4a26"/>
-                <rect x="148" y="8" width="150" height="22" rx="2" fill="#0a0c10"/>
-                <text x="156" y="22" font-family="JetBrains Mono" font-size="9.5" fill="#fff">ALERTA · PAUSA 60S</text>
-                <circle cx="340" cy="60" r="4.5" fill="#0d9d57"/>
+                <rect class="gv-badge-bg" x="148" y="8" width="150" height="22" rx="2"/>
+                <text class="gv-badge-txt" x="156" y="22" font-family="JetBrains Mono" font-size="9.5">ALERTA · PAUSA 60S</text>
+                <circle class="gv-ok" cx="340" cy="60" r="4.5"/>
               </svg>
               <div class="guardian-legend">
                 <span>00:00 LARGADA</span>
@@ -227,15 +228,15 @@
             </div>
             <div class="route-viz">
               <svg viewBox="0 0 320 128" fill="none" aria-label="Traçado colorido por zona cardíaca">
-                <g stroke="rgba(255,255,255,0.06)" stroke-width="1">
+                <g class="rv-grid" stroke-width="1">
                   <path d="M0 32H320M0 64H320M0 96H320M80 0V128M160 0V128M240 0V128"/>
                 </g>
                 <path d="M22 102 C56 102, 74 34, 128 38 C178 42, 184 96, 232 76 C264 62, 274 26, 298 26" stroke="#5cb6ff" stroke-width="5" stroke-linecap="round" stroke-dasharray="62 340"/>
                 <path d="M22 102 C56 102, 74 34, 128 38 C178 42, 184 96, 232 76 C264 62, 274 26, 298 26" stroke="#1ee884" stroke-width="5" stroke-linecap="round" stroke-dasharray="110 340" stroke-dashoffset="-62"/>
                 <path d="M22 102 C56 102, 74 34, 128 38 C178 42, 184 96, 232 76 C264 62, 274 26, 298 26" stroke="#f5c84c" stroke-width="5" stroke-linecap="round" stroke-dasharray="74 340" stroke-dashoffset="-172"/>
                 <path d="M22 102 C56 102, 74 34, 128 38 C178 42, 184 96, 232 76 C264 62, 274 26, 298 26" stroke="#ff4a26" stroke-width="5" stroke-linecap="round" stroke-dasharray="110 340" stroke-dashoffset="-246"/>
-                <circle cx="22" cy="102" r="5.5" fill="#1ee884" stroke="#fff" stroke-width="2"/>
-                <circle cx="298" cy="26" r="6" fill="#ff4a26" stroke="#fff" stroke-width="2"/>
+                <circle class="rv-dot" cx="22" cy="102" r="5.5" fill="#1ee884" stroke-width="2"/>
+                <circle class="rv-dot" cx="298" cy="26" r="6" fill="#ff4a26" stroke-width="2"/>
               </svg>
             </div>
           </article>
@@ -320,13 +321,13 @@
               <span class="time mono" id="playerTime">0:00 / 0:00</span>
             </div>
             <canvas class="voice-canvas" id="voiceCanvas" height="96" aria-label="Visualizador de frequência da voz"></canvas>
-            <p class="console-quote" id="playerQuote">“Bora, campeão! Ritmo firme na Z2, solta o ombro e confia no treino!”</p>
+            <p class="console-quote" id="playerQuote">“Boa, tô gostando de ver! Ritmo bem redondinho e coração tranquilo, segue firme que hoje o treino vai render demais.”</p>
             <div class="console-foot">
               <button class="btn btn-coral btn-sm" id="playVoiceBtn" type="button">
                 <svg class="ico ico-sm" id="playVoiceIcon"><use href="#i-play"/></svg>
                 <span id="playVoiceText">Ouvir amostra</span>
               </button>
-              <span class="mono" style="font-size:0.7rem;color:#7e879b;">50 CLIPES .M4A · OFFLINE</span>
+              <span class="mono console-meta">50 CLIPES .M4A · OFFLINE</span>
             </div>
             <audio id="voiceAudio" preload="none"></audio>
           </div>
@@ -432,7 +433,7 @@
                   <li><svg class="ico ico-sm"><use href="#i-check"/></svg> Exportação aberta .FIT 2.0 e .GPX 1.1</li>
                 </ul>
               </div>
-              <button class="btn btn-outline-ink btn-full" type="button" data-open-waitlist>Quero testar na Google Play</button>
+              <button class="btn btn-outline btn-full" type="button" data-open-waitlist>Quero testar na Google Play</button>
             </article>
 
             <article class="price-card featured spotlight-card">
@@ -475,7 +476,7 @@
 
   <!-- Modal Lista Oficial de Testadores Google Play -->
   <div class="modal-backdrop" id="waitlistModal" role="dialog" aria-modal="true" aria-labelledby="waitlistTitle">
-    <div class="modal-card auth-modal-panel" style="max-width:460px;padding:30px 28px;border:1px solid rgba(15,23,42,0.12);">
+    <div class="modal-card auth-modal-panel" style="max-width:460px;padding:30px 28px;border:1px solid var(--line-strong);">
       <div class="auth-modal-head">
         <span class="auth-kicker">Teste Fechado · Google Play</span>
         <button class="auth-close-btn" id="closeWaitlistBtn" type="button" aria-label="Fechar">
@@ -501,7 +502,7 @@
         <div class="auth-field">
           <label for="wlLevel">Nível atual</label>
           <div class="auth-input-wrap">
-            <select id="wlLevel" style="width:100%;height:44px;padding:0 12px;border:1px solid #d0d5dd;border-radius:2px;background:#fff;color:#0f172a;font-family:var(--font-body);font-size:0.92rem;">
+            <select id="wlLevel">
               <option value="BEGINNER">Iniciante (0 a 5 km)</option>
               <option value="INTERMEDIATE">Intermediário (5 a 10 km)</option>
               <option value="ADVANCED">Avançado (10 km, 21K ou 42K)</option>
@@ -522,6 +523,7 @@
     </div>
   </div>
 
+  <script src="theme.js"></script>
   <script src="auth.js"></script>
   <script src="app.js"></script>
 </body>

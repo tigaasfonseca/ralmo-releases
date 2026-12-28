@@ -16,26 +16,7 @@
   window.addEventListener("scroll", updateNav, { passive: true });
   updateNav();
 
-  // 2. Theme toggle with SVG icon swap + subtle rotation
-  const themeBtn = document.getElementById("themeToggle");
-  const themeIcon = document.getElementById("themeIcon");
-  const setThemeUi = (isLight) => {
-    if (isLight) {
-      root.setAttribute("data-theme", "light");
-      themeIcon?.querySelector("use")?.setAttribute("href", "#i-moon");
-    } else {
-      root.removeAttribute("data-theme");
-      themeIcon?.querySelector("use")?.setAttribute("href", "#i-sun");
-    }
-  };
-  setThemeUi(localStorage.getItem("ralmo_web_theme") === "light");
-  themeBtn?.addEventListener("click", () => {
-    const nextLight = root.getAttribute("data-theme") !== "light";
-    localStorage.setItem("ralmo_web_theme", nextLight ? "light" : "dark");
-    setThemeUi(nextLight);
-    themeBtn.classList.add("is-rotated");
-    setTimeout(() => themeBtn.classList.remove("is-rotated"), 360);
-  });
+  // 2. Theme handled globally by site/theme.js
 
   // 3. Mobile Drawer
   const menuBtn = document.getElementById("mobileMenuBtn");
@@ -184,14 +165,24 @@
 
   // 8. Voice Studio — Real Web Audio API AnalyserNode + HiDPI Canvas
   const QUOTES = {
-    sp: "“Bora, campeão! Ritmo firme na Z2, solta o ombro e confia no treino!”",
-    rj: "“Manda ver, parceiro! Tá voando baixo, mas mantém a respiração tranquila na boa!”",
-    mg: "“Vai devagarinho, uai! Hoje o foco é curtir a rodagem e guardar perna pro final.”",
-    rs: "“Bah, que disciplina tri boa! Mantém o ritmo constante que o resultado vem.”",
-    ba: "“Isso aí, massa demais! Ritmo leve, energia boa e sorriso no rosto até o fim.”",
-    ne: "“Arrochado no controle, visse? Segura o passo firme que hoje o treino tá lindo!”",
-    hot_start: "“Ei, saiu forte demais logo na largada! Tira um pouquinho o pé pra sobrar energia até o final.”",
-    praise: "“Paciência impecável! Você segurou direitinho na Z2 — é assim que se constrói evolução real.”"
+    clara: {
+      sp: "“Boa, tô gostando de ver! Ritmo bem redondinho e coração tranquilo, segue firme que hoje o treino vai render demais.”",
+      rj: "“Que beleza de corrida, viu? Mantém os ombros soltos, respiração calma na boa e aproveita cada passo desse treino hoje.”",
+      mg: "“Vai devagarim, sem pressa nenhuma! O importante hoje é curtir a passada macia e guardar energia pro final, viu?”",
+      rs: "“Bah, que disciplina bonita de ver! Postura alinhada, respiração constante e cabeça firme no teu objetivo de hoje.”",
+      ba: "“Que energia boa nesse treino! Solta o sorriso, mantém a passada leve e deixa o ritmo fluir bonito até o fim.”",
+      ne: "“Tá bonito demais de acompanhar, visse? Mantém essa cadência firme e o coração bem tranquilo que o resultado vem certo.”"
+    },
+    lucas: {
+      sp: "“É isso aí, mandou bem demais! Passada firme, batimento no controle e cabeça no treino — bora fechar esse bloco no capricho.”",
+      rj: "“Aí sim, parceiro! Tá encaixando um ritmo bonito demais, mantém a respiração leve e segue constante até o final.”",
+      mg: "“Vai na manha, uai, sem pressa! Hoje o segredo é manter a passada macia, o coração tranquilo e sobrar perna lá na frente.”",
+      rs: "“Bah, tchê, que baita constância! Postura firme, passada parelha e foco total — é assim que se constrói evolução de verdade.”",
+      ba: "“Massa demais esse ritmo! Solta o corpo, mantém a vibe boa e deixa a passada fluir com calma que hoje tá show.”",
+      ne: "“Arretado demais, visse? Segura essa cadência constante e o coração controlado que hoje você vai sair inteiro desse treino.”"
+    },
+    hot_start: "“Opa... calma na largada. Você saiu forte demais pro começo. Segura um pouquinho agora pra sobrar energia até o final.”",
+    praise: "“Isso aí, disciplina impecável! Segurando o ritmo certinho você evolui mais rápido e sem risco de lesão.”"
   };
   const ACCENT_NAMES = { sp: "Paulista", rj: "Carioca", mg: "Mineiro", rs: "Gaúcho", ba: "Baiano", ne: "Nordestino" };
 
@@ -286,7 +277,7 @@
     } else {
       const name = persona === "clara" ? "Clara" : "Lucas";
       if (playerLabel) playerLabel.textContent = `${name} · Sotaque ${ACCENT_NAMES[accent]}`;
-      if (playerQuote) playerQuote.textContent = QUOTES[accent];
+      if (playerQuote) playerQuote.textContent = QUOTES[persona]?.[accent] || QUOTES.clara.sp;
     }
   }
 

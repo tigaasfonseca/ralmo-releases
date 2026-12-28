@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR" data-theme="light">
+<html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -15,6 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script>(function(){try{if(localStorage.getItem("ralmo_web_theme")==="light"){document.documentElement.setAttribute("data-theme","light");}}catch(e){}})();</script>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body class="auth-page">
@@ -37,6 +38,8 @@
       <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m0 0-4-4m4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></symbol>
       <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
       <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></symbol>
     </defs>
   </svg>
 
@@ -53,7 +56,10 @@
         <a href="dashboard.html">Painel Web</a>
       </nav>
       <div class="nav-actions">
-        <a class="btn btn-outline-ink btn-sm" data-apk-download href="https://github.com/tigaasfonseca/ralmo-releases/releases/download/v0.3.1-beta/ralmo-mobile-v0.3.1-beta.apk" download title="Download direto do APK Android (v0.3.1-beta)">
+        <button class="icon-btn" id="themeToggle" type="button" aria-label="Alternar tema">
+          <svg class="ico" id="themeIcon"><use href="#i-sun"/></svg>
+        </button>
+        <a class="btn btn-outline btn-sm" data-apk-download href="https://github.com/tigaasfonseca/ralmo-releases/releases/download/v1.0.0-rc3/ralmo-mobile-v1.0.0-rc3.apk" download title="Download direto do APK Android (v1.0.0-rc3)">
           <svg class="ico ico-sm"><use href="#i-download"/></svg>
           Baixar APK
         </a>
@@ -224,7 +230,7 @@
           Ralmo
         </a>
         <p>Treinador brasileiro de corrida para Android, Galaxy Watch / Wear OS e Web.</p>
-        <a class="btn btn-outline-ink btn-sm" data-apk-download href="https://github.com/tigaasfonseca/ralmo-releases/releases/download/v0.3.1-beta/ralmo-mobile-v0.3.1-beta.apk" download>
+        <a class="btn btn-outline btn-sm" data-apk-download href="https://github.com/tigaasfonseca/ralmo-releases/releases/download/v1.0.0-rc3/ralmo-mobile-v1.0.0-rc3.apk" download>
           <svg class="ico ico-sm"><use href="#i-download"/></svg>
           Baixar APK Android
         </a>
@@ -248,12 +254,13 @@
         <div>
           <h4>Suporte</h4>
           <a href="mailto:tigaasfonseca@gmail.com">tigaasfonseca@gmail.com</a>
-          <span class="mono" style="font-size:0.72rem;color:#667085;">© 2026 Tigaas.Dev</span>
+          <span class="mono" style="font-size:0.72rem;color:var(--muted);">© 2026 Tigaas.Dev</span>
         </div>
       </div>
     </div>
   </footer>
 
+  <script src="theme.js"></script>
   <script src="auth.js"></script>
   <script>
     (async function () {
