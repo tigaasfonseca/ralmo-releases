@@ -2723,3 +2723,132 @@ footer {
 .ass-qr-modal { max-width: 440px; width: 100%; padding: 26px; display: grid; gap: 12px; text-align: center; }
 .ass-qr-big { width: 220px; height: 220px; margin: 0 auto; padding: 10px; background: #fff; border-radius: 12px; border: 1px solid var(--line-strong); }
 .ass-qr-code-big { font-size: 1.5rem; font-weight: 800; letter-spacing: 0.12em; color: var(--coral-text); }
+
+/* Ralmo Assessorias Fase 3: Calendário Semanal, Financeiro Pix & Gestão de Turmas */
+.ass-cal-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.ass-cal-controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.ass-cal-select {
+  border: 1px solid var(--line-strong);
+  background: var(--bg);
+  color: var(--ink);
+  padding: 7px 10px;
+  font-size: 0.82rem;
+  font-family: inherit;
+  border-radius: 8px;
+}
+.ass-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(150px, 1fr));
+  gap: 10px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+.ass-cal-col {
+  border: 1px solid var(--line);
+  background: var(--bg);
+  padding: 10px;
+  min-height: 220px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-radius: 10px;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+.ass-cal-col.is-today { border-color: var(--coral); }
+.ass-cal-col.is-dragover {
+  border-color: var(--coral);
+  border-style: dashed;
+  background: rgba(255, 74, 38, 0.08);
+}
+.ass-cal-col-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 6px;
+}
+.ass-cal-day { font-family: var(--font-mono); font-size: 0.72rem; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+.ass-cal-date { font-family: var(--font-mono); font-size: 0.84rem; font-weight: 700; color: var(--ink); }
+.ass-cal-empty { font-size: 0.74rem; color: var(--muted); text-align: center; margin: auto 0; padding: 12px 4px; }
+.ass-cal-card {
+  border: 1px solid var(--line-strong);
+  border-left: 4px solid var(--coral);
+  background: var(--panel, var(--bg));
+  padding: 8px 9px;
+  border-radius: 8px;
+  cursor: grab;
+  display: grid;
+  gap: 4px;
+}
+.ass-cal-card:active { cursor: grabbing; }
+.ass-cal-card-title { font-size: 0.78rem; font-weight: 700; color: var(--ink); line-height: 1.25; }
+.ass-cal-card-meta { font-size: 0.68rem; color: var(--muted); font-family: var(--font-mono); }
+.ass-cal-card-actions { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 2px; }
+.ass-cal-mini-btn {
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 0.64rem;
+  font-family: var(--font-mono);
+  padding: 2px 6px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+.ass-cal-mini-btn:hover { border-color: var(--coral); color: var(--coral-text); }
+.ass-cal-mini-btn.is-danger:hover { border-color: #ef4444; color: #ef4444; }
+
+.ass-fin-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+.ass-fin-kpi {
+  border: 1px solid var(--line);
+  background: var(--panel, var(--bg));
+  padding: 14px 16px;
+  border-radius: 10px;
+}
+.ass-fin-kpi span { display: block; font-family: var(--font-mono); font-size: 0.66rem; text-transform: uppercase; color: var(--muted); }
+.ass-fin-kpi strong { display: block; font-family: var(--font-mono); font-size: 1.3rem; margin-top: 4px; color: var(--ink); }
+.ass-fin-kpi strong.is-volt { color: var(--volt, #16a34a); }
+.ass-fin-kpi strong.is-coral { color: #ef4444; }
+.ass-fin-actions-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.ass-fin-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  border-radius: 10px;
+}
+.ass-fin-row-meta { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+.ass-fin-row-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+
+.ass-squad-inline {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  border-radius: 8px;
+}
+.ass-squad-label { font-family: var(--font-mono); font-size: 0.72rem; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+
+@media (max-width: 1120px) {
+  .ass-cal-grid { grid-template-columns: repeat(7, minmax(170px, 1fr)); }
+}
+@media (max-width: 640px) {
+  .ass-fin-kpis { grid-template-columns: repeat(2, 1fr); }
+}

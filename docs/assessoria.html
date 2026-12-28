@@ -172,6 +172,8 @@
         </button>
         <button class="ass-tab" type="button" role="tab" data-tab="health" aria-selected="false">Saúde &amp; Atestados</button>
         <button class="ass-tab" type="button" role="tab" data-tab="events" aria-selected="false">Eventos &amp; Tenda</button>
+        <button class="ass-tab" type="button" role="tab" data-tab="calendar" aria-selected="false">Calendário</button>
+        <button class="ass-tab" type="button" role="tab" data-tab="finance" aria-selected="false">Financeiro Pix</button>
         <button class="ass-tab" type="button" role="tab" data-tab="settings" aria-selected="false">Convite, Marca &amp; Planos</button>
       </nav>
 
@@ -373,7 +375,89 @@
         </div>
       </section>
 
-      <!-- ABA 6: Convite, Marca White-Label & Planos -->
+      <!-- ABA 6: Calendário Semanal de Treinos (Drag & Drop) -->
+      <section class="ass-panel" id="panel-calendar" role="tabpanel" hidden>
+        <div class="ass-card">
+          <div class="ass-cal-toolbar">
+            <div>
+              <span class="mono ass-kicker">Planejamento Semanal · Arraste entre dias</span>
+              <h2 class="ass-card-title" id="calRangeLabel">Semana atual</h2>
+            </div>
+            <div class="ass-cal-controls">
+              <select id="calSquadFilter" class="ass-cal-select" aria-label="Filtrar turma no calendário">
+                <option value="all">Todas as turmas</option>
+                <option value="Iniciantes">Iniciantes</option>
+                <option value="5K">5K</option>
+                <option value="10K">10K</option>
+                <option value="21K">21K</option>
+                <option value="42K">42K</option>
+                <option value="Geral">Geral</option>
+              </select>
+              <button class="btn btn-outline btn-sm" id="calPrevWeek" type="button">← Anterior</button>
+              <button class="btn btn-outline btn-sm" id="calTodayWeek" type="button">Hoje</button>
+              <button class="btn btn-outline btn-sm" id="calNextWeek" type="button">Próxima →</button>
+            </div>
+          </div>
+          <div class="ass-cal-grid" id="calendarGrid"></div>
+          <p class="ass-hint" style="margin-top:10px;">Arraste qualquer treino para outro dia da semana ou use os atalhos <strong>-1d</strong>, <strong>+1d</strong> e <strong>+7d</strong> (clonar para a próxima semana).</p>
+        </div>
+      </section>
+
+      <!-- ABA 7: Financeiro Pix & Mensalidades -->
+      <section class="ass-panel" id="panel-finance" role="tabpanel" hidden>
+        <div class="ass-fin-kpis" id="financeKpis"></div>
+        <div class="ass-builder-grid" style="margin-top:14px;">
+          <form class="ass-card" id="pixConfigForm">
+            <span class="mono ass-kicker">Pix Copia e Cola · Padrão BACEN EMV</span>
+            <h2 class="ass-card-title">Chave Pix &amp; Lote Mensal</h2>
+            <p class="ass-muted">Os códigos gerados seguem o padrão oficial <strong>BACEN EMV + CRC16</strong>. Você envia pelo WhatsApp e o aluno também vê a mensalidade direto no app Ralmo.</p>
+            <label class="ass-field">
+              <span>Chave Pix (CPF, CNPJ, e-mail, telefone ou aleatória)</span>
+              <input id="pixKey" type="text" maxlength="120" placeholder="ex.: 11999990000 ou pix@suaassessoria.com.br" />
+            </label>
+            <div class="ass-field-row">
+              <label class="ass-field">
+                <span>Recebedor (até 25 chars)</span>
+                <input id="pixBeneficiary" type="text" maxlength="40" placeholder="Nome da assessoria" />
+              </label>
+              <label class="ass-field">
+                <span>Cidade (até 15 chars)</span>
+                <input id="pixCity" type="text" maxlength="30" placeholder="SAO PAULO" />
+              </label>
+            </div>
+            <div class="ass-field-row">
+              <label class="ass-field">
+                <span>Mensalidade padrão (R$)</span>
+                <input id="pixDefaultFee" type="number" min="1" step="0.01" value="150.00" />
+              </label>
+              <label class="ass-field">
+                <span>Dia de vencimento</span>
+                <input id="pixDueDay" type="number" min="1" max="28" value="10" />
+              </label>
+            </div>
+            <label class="ass-field">
+              <span>Mês de referência para gerar</span>
+              <input id="pixMonth" type="month" />
+            </label>
+            <div class="ass-fin-actions-row">
+              <button class="btn btn-outline btn-sm" id="savePixConfigBtn" type="button">Salvar Pix</button>
+              <button class="btn btn-coral btn-sm" id="generateInvoicesBtn" type="submit">Gerar cobranças do mês</button>
+            </div>
+          </form>
+
+          <div class="ass-card">
+            <div class="ass-card-head">
+              <div>
+                <span class="mono ass-kicker">Controle de Mensalidades</span>
+                <h2 class="ass-card-title">Cobranças dos Alunos</h2>
+              </div>
+            </div>
+            <div class="ass-roster-list" id="invoicesList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ABA 8: Convite, Marca White-Label & Planos -->
       <section class="ass-panel" id="panel-settings" role="tabpanel" hidden>
         <div class="ass-settings-grid">
           <div class="ass-card">
@@ -479,6 +563,18 @@
         <span class="ass-light-pill" id="athleteModalLight">No ritmo</span>
       </div>
       <div class="ass-modal-kpis" id="athleteModalKpis"></div>
+      <div class="ass-squad-inline">
+        <label class="ass-squad-label" for="athleteModalSquadSelect">Turma do aluno</label>
+        <select id="athleteModalSquadSelect" class="ass-cal-select">
+          <option value="Geral">Geral</option>
+          <option value="Iniciantes">Iniciantes</option>
+          <option value="5K">5K</option>
+          <option value="10K">10K</option>
+          <option value="21K">21K</option>
+          <option value="42K">42K</option>
+        </select>
+        <button class="btn btn-outline btn-sm" id="athleteModalSaveSquadBtn" type="button">Salvar turma</button>
+      </div>
       <div class="ass-load-box" id="athleteModalLoadBox">
         <div class="ass-load-head">
           <span class="mono ass-kicker">Carga Fisiológica · 42 dias (CTL / ATL / TSB / ACWR)</span>

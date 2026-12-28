@@ -286,6 +286,10 @@
     inbox: [],
     health: [],
     events: [],
+    workouts: [],
+    invoices: [],
+    calWeekOffset: 0,
+    calSquadFilter: "all",
     activeTab: "roster",
     squadFilter: "Todos",
     searchQuery: "",
@@ -439,6 +443,24 @@
       { id: "de1", title: "Longão da Equipe · Ibirapuera", event_type: "longao", event_date: formatTodayIso(5), start_time_label: "06:30", location_name: "Portão 7 · Parque Ibirapuera", tent_notes: "Hidratação, melzinho e guarda-volumes.", checkin_code: "EVT-IBI72K", going_count: 14, checked_in_count: 0 },
       { id: "de2", title: "Tenda Oficial · São Silvestre", event_type: "prova", event_date: "2026-12-31", start_time_label: "06:00", location_name: "Av. Paulista · Alt. MASP", tent_notes: "Foto oficial da equipe às 06:45.", checkin_code: "EVT-SS26SP", going_count: 22, checked_in_count: 5 }
     ];
+    state.workouts = [
+      { id: "dw1", athlete_user_id: "d1", athlete_name: "Camila Rocha", squad_label: "21K", scheduled_date: formatTodayIso(0), title: "Tiros 6×1000m (Z4)", primary_zone: "Z4", estimated_km: 8.5, status: "scheduled" },
+      { id: "dw2", athlete_user_id: "d2", athlete_name: "Rafael Mendes", squad_label: "10K", scheduled_date: formatTodayIso(1), title: "Limiar 20' (Z4)", primary_zone: "Z4", estimated_km: 9.0, status: "scheduled" },
+      { id: "dw3", athlete_user_id: "d3", athlete_name: "Juliana Alves", squad_label: "5K", scheduled_date: formatTodayIso(1), title: "Rodagem Base Z2", primary_zone: "Z2", estimated_km: 5.5, status: "scheduled" },
+      { id: "dw4", athlete_user_id: "d4", athlete_name: "Bruno Carvalho", squad_label: "42K", scheduled_date: formatTodayIso(2), title: "Progressivo 14 km", primary_zone: "Z3", estimated_km: 14.0, status: "scheduled" },
+      { id: "dw5", athlete_user_id: "d5", athlete_name: "Larissa Souza", squad_label: "Iniciantes", scheduled_date: formatTodayIso(3), title: "Caminhada + Trote 30'", primary_zone: "Z2", estimated_km: 3.8, status: "scheduled" },
+      { id: "dw6", athlete_user_id: "d4", athlete_name: "Bruno Carvalho", squad_label: "42K", scheduled_date: formatTodayIso(5), title: "Longão 24 km (Maratona)", primary_zone: "Z2", estimated_km: 24.0, status: "scheduled" }
+    ];
+    const demoMonth = currentMonthIso();
+    const demoPix = buildPixBrCode({ key: "pix@ibirapuerarun.com.br", beneficiary: "IBIRAPUERA RUN CLUB", city: "SAO PAULO", amountReais: 150, txid: `RALMO${demoMonth.replace("-", "")}` });
+    state.assessoria.branding.pix = { key: "pix@ibirapuerarun.com.br", beneficiary: "IBIRAPUERA RUN CLUB", city: "SAO PAULO", defaultFee: 150, dueDay: 10 };
+    state.invoices = [
+      { id: "di1", athlete_user_id: "d1", athlete_name: "Camila Rocha", reference_month: demoMonth, amount_cents: 15000, due_date: `${demoMonth}-10`, status: "paid", pix_payload: demoPix },
+      { id: "di2", athlete_user_id: "d2", athlete_name: "Rafael Mendes", reference_month: demoMonth, amount_cents: 15000, due_date: `${demoMonth}-10`, status: "pending", pix_payload: demoPix },
+      { id: "di3", athlete_user_id: "d3", athlete_name: "Juliana Alves", reference_month: demoMonth, amount_cents: 15000, due_date: `${demoMonth}-10`, status: "paid", pix_payload: demoPix },
+      { id: "di4", athlete_user_id: "d4", athlete_name: "Bruno Carvalho", reference_month: demoMonth, amount_cents: 18000, due_date: `${demoMonth}-05`, status: "overdue", pix_payload: buildPixBrCode({ key: "pix@ibirapuerarun.com.br", beneficiary: "IBIRAPUERA RUN CLUB", city: "SAO PAULO", amountReais: 180, txid: `RALMO${demoMonth.replace("-", "")}B` }) },
+      { id: "di5", athlete_user_id: "d5", athlete_name: "Larissa Souza", reference_month: demoMonth, amount_cents: 15000, due_date: `${demoMonth}-10`, status: "pending", pix_payload: demoPix }
+    ];
     $("assDemoBanner").hidden = false;
     $("assSetupSection").hidden = true;
     $("assCockpit").hidden = false;
@@ -582,10 +604,40 @@
       coach_comment: f.coach_comment || ""
     }));
 
-    const [anamRows, eventRows] = await Promise.all([
+    const calFrom = formatTodayIso(-14);
+    const calTo = formatTodayIso(42);
+    const [anamRows, eventRows, calWorkoutRows, invoiceRows] = await Promise.all([
       apiFetch(`/rest/v1/athlete_anamnesis?assessoria_id=eq.${encodeURIComponent(aid)}`).catch(() => []),
-      apiFetch(`/rest/v1/team_events?assessoria_id=eq.${encodeURIComponent(aid)}&order=event_date.asc&limit=40`).catch(() => [])
+      apiFetch(`/rest/v1/team_events?assessoria_id=eq.${encodeURIComponent(aid)}&order=event_date.asc&limit=40`).catch(() => []),
+      apiFetch(`/rest/v1/prescribed_workouts?assessoria_id=eq.${encodeURIComponent(aid)}&scheduled_date=gte.${calFrom}&scheduled_date=lte.${calTo}&order=scheduled_date.asc&limit=200`).catch(() => []),
+      apiFetch(`/rest/v1/athlete_invoices?assessoria_id=eq.${encodeURIComponent(aid)}&order=due_date.desc&limit=120`).catch(() => [])
     ]);
+    state.workouts = (calWorkoutRows || []).map((w) => ({
+      id: w.id,
+      athlete_user_id: w.athlete_user_id,
+      athlete_name: rosterById[w.athlete_user_id]?.display_name || "Atleta",
+      squad_label: rosterById[w.athlete_user_id]?.squad_label || "Geral",
+      scheduled_date: w.scheduled_date,
+      title: w.title,
+      focus_label: w.focus_label || "Treino prescrito",
+      primary_zone: w.primary_zone || "Z2",
+      estimated_km: Number(w.estimated_km || 0),
+      estimated_min: Number(w.estimated_min || 30),
+      coach_note_pt: w.coach_note_pt || null,
+      steps_json: w.steps_json || [],
+      status: w.status || "scheduled"
+    }));
+    state.invoices = (invoiceRows || []).map((inv) => ({
+      id: inv.id,
+      athlete_user_id: inv.athlete_user_id,
+      athlete_name: rosterById[inv.athlete_user_id]?.display_name || "Atleta",
+      reference_month: inv.reference_month,
+      amount_cents: Number(inv.amount_cents || 0),
+      due_date: inv.due_date,
+      status: inv.status || "pending",
+      pix_payload: inv.pix_payload || null,
+      paid_at: inv.paid_at || null
+    }));
     const anamMap = {};
     (anamRows || []).forEach((a) => { anamMap[a.user_id] = a; });
     state.health = state.roster.map((r) => {
@@ -643,7 +695,401 @@
     renderInbox();
     renderHealth();
     renderEvents();
+    renderCalendar();
+    renderFinance();
     renderSettings();
+  }
+
+  function currentMonthIso() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+  }
+
+  function shiftDateIso(dateIso, deltaDays) {
+    const parts = String(dateIso || "").split("-").map(Number);
+    if (parts.length !== 3) return dateIso;
+    const d = new Date(parts[0], parts[1] - 1, parts[2]);
+    d.setDate(d.getDate() + deltaDays);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  }
+
+  function formatBrl(cents) {
+    const v = (Number(cents) || 0) / 100;
+    return `R$ ${v.toFixed(2).replace(".", ",")}`;
+  }
+
+  function formatMonthBr(ym) {
+    const parts = String(ym || "").split("-");
+    return parts.length === 2 ? `${parts[1]}/${parts[0]}` : String(ym || "");
+  }
+
+  function asciiClean(str, maxLen) {
+    return String(str || "")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^A-Za-z0-9 \-]/g, "")
+      .trim()
+      .toUpperCase()
+      .slice(0, maxLen);
+  }
+
+  function pixTlv(id, value) {
+    const s = String(value || "");
+    return `${id}${String(s.length).padStart(2, "0")}${s}`;
+  }
+
+  function crc16Ccitt(payload) {
+    let crc = 0xFFFF;
+    for (let i = 0; i < payload.length; i++) {
+      crc ^= (payload.charCodeAt(i) << 8);
+      for (let j = 0; j < 8; j++) {
+        crc = (crc & 0x8000) ? (((crc << 1) ^ 0x1021) & 0xFFFF) : ((crc << 1) & 0xFFFF);
+      }
+    }
+    return crc.toString(16).toUpperCase().padStart(4, "0");
+  }
+
+  function buildPixBrCode({ key, beneficiary, city, amountReais, txid }) {
+    const cleanKey = String(key || "").trim();
+    if (!cleanKey) return "";
+    const merchName = asciiClean(beneficiary || "RALMO ASSESSORIA", 25) || "ASSESSORIA";
+    const merchCity = asciiClean(city || "BRASIL", 15) || "BRASIL";
+    const cleanTxid = String(txid || "RALMO").replace(/[^A-Za-z0-9]/g, "").toUpperCase().slice(0, 25) || "RALMO";
+    const amt = Number(amountReais);
+    const gui = pixTlv("00", "br.gov.bcb.pix");
+    const keyField = pixTlv("01", cleanKey);
+    const merchantInfo = pixTlv("26", gui + keyField);
+    const body = [
+      pixTlv("00", "01"),
+      merchantInfo,
+      pixTlv("52", "0000"),
+      pixTlv("53", "986"),
+      amt > 0 ? pixTlv("54", amt.toFixed(2)) : "",
+      pixTlv("58", "BR"),
+      pixTlv("59", merchName),
+      pixTlv("60", merchCity),
+      pixTlv("62", pixTlv("05", cleanTxid)),
+      "6304"
+    ].join("");
+    return body + crc16Ccitt(body);
+  }
+
+  function getMondayOfWeek(offsetWeeks) {
+    const now = new Date();
+    const day = now.getDay(); // 0=Dom
+    const diff = day === 0 ? -6 : 1 - day;
+    const mon = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diff + (offsetWeeks || 0) * 7);
+    return mon;
+  }
+
+  function renderCalendar() {
+    const grid = $("calendarGrid");
+    if (!grid) return;
+    const mon = getMondayOfWeek(state.calWeekOffset);
+    const dayNames = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"];
+    const todayIso = formatTodayIso(0);
+    const days = [];
+    for (let i = 0; i < 7; i++) {
+      const d = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + i);
+      const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      days.push({ label: dayNames[i], ddmm: `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}`, iso });
+    }
+    if ($("calRangeLabel")) {
+      $("calRangeLabel").textContent = `${days[0].ddmm} – ${days[6].ddmm}`;
+    }
+    const filter = state.calSquadFilter || "all";
+    const items = (state.workouts || []).filter((w) => filter === "all" || w.squad_label === filter);
+
+    grid.innerHTML = days.map((day) => {
+      const dayItems = items.filter((w) => w.scheduled_date === day.iso);
+      const cardsHtml = dayItems.length
+        ? dayItems.map((w) => {
+            const zColor = ZONE_COLORS[w.primary_zone] || "#FF4A26";
+            return `
+              <article class="ass-cal-card" draggable="true" data-workout-id="${esc(w.id)}" style="border-left-color:${zColor};">
+                <div class="ass-cal-card-title">${esc(w.title)}</div>
+                <div class="ass-cal-card-meta">${esc(w.athlete_name)} · ${esc(w.squad_label)} · ${esc(w.primary_zone)}</div>
+                <div class="ass-cal-card-actions">
+                  <button class="ass-cal-mini-btn" type="button" data-cal-action="move" data-id="${esc(w.id)}" data-delta="-1" title="Adiar -1 dia">-1d</button>
+                  <button class="ass-cal-mini-btn" type="button" data-cal-action="move" data-id="${esc(w.id)}" data-delta="1" title="Mover +1 dia">+1d</button>
+                  <button class="ass-cal-mini-btn" type="button" data-cal-action="clone" data-id="${esc(w.id)}" title="Clonar para +7 dias">+7d</button>
+                  <button class="ass-cal-mini-btn is-danger" type="button" data-cal-action="delete" data-id="${esc(w.id)}" title="Remover">×</button>
+                </div>
+              </article>
+            `;
+          }).join("")
+        : `<div class="ass-cal-empty">Solte um treino aqui</div>`;
+      return `
+        <div class="ass-cal-col ${day.iso === todayIso ? "is-today" : ""}" data-cal-date="${day.iso}">
+          <div class="ass-cal-col-head">
+            <span class="ass-cal-day">${day.label}</span>
+            <span class="ass-cal-date">${day.ddmm}</span>
+          </div>
+          ${cardsHtml}
+        </div>
+      `;
+    }).join("");
+  }
+
+  async function moveCalendarWorkout(workoutId, targetDateIso) {
+    const w = state.workouts.find((x) => x.id === workoutId);
+    if (!w || !targetDateIso || w.scheduled_date === targetDateIso) return;
+    if (state.isDemo) {
+      w.scheduled_date = targetDateIso;
+      renderCalendar();
+      showToast(`Treino movido para ${targetDateIso} (Demo).`);
+      return;
+    }
+    try {
+      await apiFetch(`/rest/v1/prescribed_workouts?id=eq.${encodeURIComponent(workoutId)}`, {
+        method: "PATCH",
+        headers: { Prefer: "return=minimal" },
+        body: JSON.stringify({ scheduled_date: targetDateIso })
+      });
+      w.scheduled_date = targetDateIso;
+      renderCalendar();
+      showToast(`Treino reagendado para ${targetDateIso}!`);
+    } catch (err) {
+      showToast(`Erro ao mover treino: ${err.message}`, true);
+    }
+  }
+
+  async function cloneCalendarWorkout(workoutId) {
+    const w = state.workouts.find((x) => x.id === workoutId);
+    if (!w) return;
+    const nextDate = shiftDateIso(w.scheduled_date, 7);
+    if (state.isDemo) {
+      state.workouts.push(Object.assign({}, w, { id: `dw_${Date.now()}`, scheduled_date: nextDate, status: "scheduled" }));
+      renderCalendar();
+      showToast(`Treino clonado para ${nextDate} (Demo).`);
+      return;
+    }
+    try {
+      const payload = {
+        assessoria_id: state.assessoria.id,
+        coach_user_id: state.session.user.id,
+        athlete_user_id: w.athlete_user_id,
+        scheduled_date: nextDate,
+        title: w.title,
+        focus_label: w.focus_label || "Treino prescrito",
+        primary_zone: w.primary_zone || "Z2",
+        estimated_km: w.estimated_km || 5,
+        estimated_min: w.estimated_min || 30,
+        coach_note_pt: w.coach_note_pt || null,
+        steps_json: w.steps_json || [],
+        status: "scheduled"
+      };
+      const rows = await apiFetch("/rest/v1/prescribed_workouts", {
+        method: "POST",
+        headers: { Prefer: "return=representation" },
+        body: JSON.stringify(payload)
+      });
+      const created = Array.isArray(rows) ? rows[0] : rows;
+      state.workouts.push(Object.assign({}, w, { id: created.id, scheduled_date: nextDate, status: "scheduled" }));
+      renderCalendar();
+      showToast(`Treino clonado para ${nextDate}!`);
+    } catch (err) {
+      showToast(`Erro ao clonar treino: ${err.message}`, true);
+    }
+  }
+
+  async function deleteCalendarWorkout(workoutId) {
+    const w = state.workouts.find((x) => x.id === workoutId);
+    if (!w) return;
+    if (state.isDemo) {
+      state.workouts = state.workouts.filter((x) => x.id !== workoutId);
+      renderCalendar();
+      showToast("Treino removido (Demo).");
+      return;
+    }
+    try {
+      await apiFetch(`/rest/v1/prescribed_workouts?id=eq.${encodeURIComponent(workoutId)}`, {
+        method: "DELETE",
+        headers: { Prefer: "return=minimal" }
+      });
+      state.workouts = state.workouts.filter((x) => x.id !== workoutId);
+      renderCalendar();
+      showToast("Treino removido.");
+    } catch (err) {
+      showToast(`Erro ao remover treino: ${err.message}`, true);
+    }
+  }
+
+  function invoiceStatusMeta(status) {
+    if (status === "paid") return { label: "Pago", cls: "is-green" };
+    if (status === "overdue") return { label: "Atrasado", cls: "is-red" };
+    if (status === "waived") return { label: "Isento", cls: "is-yellow" };
+    if (status === "canceled") return { label: "Cancelado", cls: "is-yellow" };
+    return { label: "Em aberto", cls: "is-yellow" };
+  }
+
+  function renderFinance() {
+    const kpiEl = $("financeKpis");
+    const listEl = $("invoicesList");
+    if (!kpiEl || !listEl) return;
+
+    const pixCfg = (state.assessoria && state.assessoria.branding && state.assessoria.branding.pix) || {};
+    if ($("pixKey") && !$("pixKey").value) $("pixKey").value = pixCfg.key || "";
+    if ($("pixBeneficiary") && !$("pixBeneficiary").value) $("pixBeneficiary").value = pixCfg.beneficiary || state.assessoria?.name || "";
+    if ($("pixCity") && !$("pixCity").value) $("pixCity").value = pixCfg.city || (state.assessoria?.city_state || "BRASIL").split(",")[0];
+    if ($("pixDefaultFee") && pixCfg.defaultFee) $("pixDefaultFee").value = Number(pixCfg.defaultFee).toFixed(2);
+    if ($("pixDueDay") && pixCfg.dueDay) $("pixDueDay").value = String(pixCfg.dueDay);
+    if ($("pixMonth") && !$("pixMonth").value) $("pixMonth").value = currentMonthIso();
+
+    const invs = state.invoices || [];
+    const paidCents = invs.filter((i) => i.status === "paid").reduce((s, i) => s + i.amount_cents, 0);
+    const pendingCents = invs.filter((i) => i.status === "pending").reduce((s, i) => s + i.amount_cents, 0);
+    const overdueCents = invs.filter((i) => i.status === "overdue").reduce((s, i) => s + i.amount_cents, 0);
+    const activeTotal = invs.filter((i) => i.status !== "waived" && i.status !== "canceled").length;
+    const paidCount = invs.filter((i) => i.status === "paid").length;
+    const rate = activeTotal > 0 ? Math.round((paidCount / activeTotal) * 100) : 0;
+
+    kpiEl.innerHTML = `
+      <div class="ass-fin-kpi"><span>Recebido</span><strong class="is-volt">${formatBrl(paidCents)}</strong></div>
+      <div class="ass-fin-kpi"><span>Em aberto</span><strong>${formatBrl(pendingCents)}</strong></div>
+      <div class="ass-fin-kpi"><span>Atrasado</span><strong class="is-coral">${formatBrl(overdueCents)}</strong></div>
+      <div class="ass-fin-kpi"><span>Adimplência</span><strong>${rate}%</strong></div>
+    `;
+
+    if (invs.length === 0) {
+      listEl.innerHTML = `<div class="ass-empty">Nenhuma cobrança gerada ainda. Configure sua chave Pix e clique em "Gerar cobranças do mês".</div>`;
+      return;
+    }
+
+    listEl.innerHTML = invs.map((inv) => {
+      const meta = invoiceStatusMeta(inv.status);
+      const waText = encodeURIComponent(
+        `Olá ${inv.athlete_name}! Segue a mensalidade de ${formatMonthBr(inv.reference_month)} da ${state.assessoria?.name || "assessoria"} (${formatBrl(inv.amount_cents)}, venc. ${inv.due_date}).` +
+        (inv.pix_payload ? `\n\nPix Copia e Cola:\n${inv.pix_payload}` : "")
+      );
+      return `
+        <div class="ass-fin-row">
+          <div>
+            <strong>${esc(inv.athlete_name)}</strong>
+            <span class="ass-light-pill ${meta.cls}" style="margin-left:8px;">${esc(meta.label)}</span>
+            <div class="ass-fin-row-meta mono">${esc(formatMonthBr(inv.reference_month))} · ${formatBrl(inv.amount_cents)} · Venc. ${esc(inv.due_date)}</div>
+          </div>
+          <div class="ass-fin-row-actions">
+            ${inv.status !== "paid" ? `<button class="btn btn-coral btn-sm" type="button" data-inv-action="paid" data-id="${esc(inv.id)}">Marcar pago</button>` : ""}
+            ${inv.pix_payload ? `<button class="btn btn-outline btn-sm" type="button" data-inv-action="copy-pix" data-id="${esc(inv.id)}">Copiar Pix</button>` : ""}
+            <a class="btn btn-outline btn-sm" href="https://wa.me/?text=${waText}" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+            ${inv.status !== "waived" && inv.status !== "paid" ? `<button class="btn btn-outline btn-sm" type="button" data-inv-action="waived" data-id="${esc(inv.id)}">Isentar</button>` : ""}
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  async function savePixConfig() {
+    const key = ($("pixKey").value || "").trim();
+    const beneficiary = ($("pixBeneficiary").value || "").trim() || state.assessoria?.name || "ASSESSORIA";
+    const city = ($("pixCity").value || "").trim() || "BRASIL";
+    const defaultFee = Math.max(1, Number($("pixDefaultFee").value) || 150);
+    const dueDay = Math.min(28, Math.max(1, Number($("pixDueDay").value) || 10));
+    state.assessoria.branding = Object.assign({}, state.assessoria.branding, {
+      pix: { key, beneficiary, city, defaultFee, dueDay }
+    });
+    if (state.isDemo) {
+      showToast("Configuração Pix salva no modo Demo!");
+      return;
+    }
+    try {
+      await apiFetch(`/rest/v1/assessorias?id=eq.${encodeURIComponent(state.assessoria.id)}`, {
+        method: "PATCH",
+        headers: { Prefer: "return=minimal" },
+        body: JSON.stringify({ branding: state.assessoria.branding })
+      });
+      showToast("Configuração Pix salva!");
+    } catch (err) {
+      showToast(`Erro ao salvar Pix: ${err.message}`, true);
+    }
+  }
+
+  async function generateMonthlyInvoices() {
+    const key = ($("pixKey").value || "").trim();
+    const beneficiary = ($("pixBeneficiary").value || "").trim() || state.assessoria?.name || "ASSESSORIA";
+    const city = ($("pixCity").value || "").trim() || "BRASIL";
+    const fee = Math.max(1, Number($("pixDefaultFee").value) || 150);
+    const dueDay = Math.min(28, Math.max(1, Number($("pixDueDay").value) || 10));
+    const refMonth = ($("pixMonth").value || "").trim() || currentMonthIso();
+    const dueDate = `${refMonth}-${String(dueDay).padStart(2, "0")}`;
+    const amountCents = Math.round(fee * 100);
+    const pixPayload = key ? buildPixBrCode({
+      key,
+      beneficiary,
+      city,
+      amountReais: fee,
+      txid: `RALMO${refMonth.replace("-", "")}`
+    }) : null;
+
+    await savePixConfig();
+
+    if (state.isDemo) {
+      let created = 0;
+      state.roster.forEach((a) => {
+        const exists = state.invoices.some((i) => i.athlete_user_id === a.user_id && i.reference_month === refMonth);
+        if (!exists) {
+          state.invoices.unshift({
+            id: `di_${Date.now()}_${created}`,
+            athlete_user_id: a.user_id,
+            athlete_name: a.display_name,
+            reference_month: refMonth,
+            amount_cents: amountCents,
+            due_date: dueDate,
+            status: "pending",
+            pix_payload: pixPayload
+          });
+          created++;
+        }
+      });
+      renderFinance();
+      showToast(`${created} cobrança(s) gerada(s) para ${formatMonthBr(refMonth)} (Demo)!`);
+      return;
+    }
+
+    try {
+      const res = await apiFetch("/rest/v1/rpc/generate_monthly_invoices", {
+        method: "POST",
+        body: JSON.stringify({
+          p_assessoria_id: state.assessoria.id,
+          p_reference_month: refMonth,
+          p_amount_cents: amountCents,
+          p_due_date: dueDate,
+          p_pix_payload: pixPayload
+        })
+      });
+      await refreshRealData();
+      renderFinance();
+      showToast(`${res?.created_count || 0} cobrança(s) gerada(s) para ${formatMonthBr(refMonth)}!`);
+    } catch (err) {
+      showToast(`Erro ao gerar cobranças: ${err.message}`, true);
+    }
+  }
+
+  async function updateInvoiceStatus(invoiceId, newStatus) {
+    const inv = state.invoices.find((i) => i.id === invoiceId);
+    if (!inv) return;
+    const paidAt = newStatus === "paid" ? new Date().toISOString() : null;
+    if (state.isDemo) {
+      inv.status = newStatus;
+      inv.paid_at = paidAt;
+      renderFinance();
+      showToast(`Cobrança de ${inv.athlete_name} atualizada (Demo).`);
+      return;
+    }
+    try {
+      await apiFetch(`/rest/v1/athlete_invoices?id=eq.${encodeURIComponent(invoiceId)}`, {
+        method: "PATCH",
+        headers: { Prefer: "return=minimal" },
+        body: JSON.stringify({ status: newStatus, paid_at: paidAt, updated_at: new Date().toISOString() })
+      });
+      inv.status = newStatus;
+      inv.paid_at = paidAt;
+      renderFinance();
+      showToast(`Status atualizado para ${invoiceStatusMeta(newStatus).label}!`);
+    } catch (err) {
+      showToast(`Erro ao atualizar cobrança: ${err.message}`, true);
+    }
   }
 
   function certBadgeMeta(status) {
@@ -1051,10 +1497,12 @@
       b.classList.toggle("is-active", active);
       b.setAttribute("aria-selected", active ? "true" : "false");
     });
-    ["roster", "builder", "inbox", "health", "events", "settings"].forEach((id) => {
+    ["roster", "builder", "inbox", "health", "events", "calendar", "finance", "settings"].forEach((id) => {
       const p = $(`panel-${id}`);
       if (p) p.hidden = id !== tab;
     });
+    if (tab === "calendar") renderCalendar();
+    if (tab === "finance") renderFinance();
   }
 
   async function softenAthleteWorkout(athleteId) {
@@ -1100,6 +1548,9 @@
     const lightEl = $("athleteModalLight");
     lightEl.className = `ass-light-pill ${meta.cls}`;
     lightEl.textContent = `${meta.dot} ${meta.label}`;
+    if ($("athleteModalSquadSelect")) {
+      $("athleteModalSquadSelect").value = athlete.squad_label || "Geral";
+    }
 
     $("athleteModalKpis").innerHTML = `
       <div><span>Semanal</span><strong>${athlete.weekly_km != null ? `${athlete.weekly_km.toFixed(1).replace(".", ",")} km` : "—"}</strong></div>
@@ -1650,6 +2101,118 @@
     $("closeQrModal")?.addEventListener("click", () => $("qrModal").classList.remove("open"));
     $("qrModal")?.addEventListener("click", (e) => {
       if (e.target === $("qrModal")) $("qrModal").classList.remove("open");
+    });
+
+    // Fase 3: Salvar Turma no modal do atleta
+    $("athleteModalSaveSquadBtn")?.addEventListener("click", async () => {
+      const a = state.activeModalAthlete;
+      if (!a) return;
+      const newSquad = $("athleteModalSquadSelect").value || "Geral";
+      if (state.isDemo) {
+        a.squad_label = newSquad;
+        $("athleteModalSquad").textContent = `Raio-X do Atleta · Turma ${newSquad}`;
+        renderRoster();
+        renderCalendar();
+        showToast(`Turma de ${a.display_name} atualizada para ${newSquad} (Demo).`);
+        return;
+      }
+      try {
+        await apiFetch(
+          `/rest/v1/assessoria_members?assessoria_id=eq.${encodeURIComponent(state.assessoria.id)}&user_id=eq.${encodeURIComponent(a.user_id)}`,
+          {
+            method: "PATCH",
+            headers: { Prefer: "return=minimal" },
+            body: JSON.stringify({ squad_label: newSquad })
+          }
+        );
+        a.squad_label = newSquad;
+        state.workouts.forEach((w) => {
+          if (w.athlete_user_id === a.user_id) w.squad_label = newSquad;
+        });
+        $("athleteModalSquad").textContent = `Raio-X do Atleta · Turma ${newSquad}`;
+        renderRoster();
+        renderCalendar();
+        showToast(`Turma de ${a.display_name} salva como ${newSquad}!`);
+      } catch (err) {
+        showToast(`Erro ao atualizar turma: ${err.message}`, true);
+      }
+    });
+
+    // Fase 3: Calendário Semanal + Drag & Drop
+    $("calPrevWeek")?.addEventListener("click", () => { state.calWeekOffset -= 1; renderCalendar(); });
+    $("calTodayWeek")?.addEventListener("click", () => { state.calWeekOffset = 0; renderCalendar(); });
+    $("calNextWeek")?.addEventListener("click", () => { state.calWeekOffset += 1; renderCalendar(); });
+    $("calSquadFilter")?.addEventListener("change", (e) => { state.calSquadFilter = e.target.value || "all"; renderCalendar(); });
+
+    const calGrid = $("calendarGrid");
+    if (calGrid) {
+      let draggedWorkoutId = null;
+      calGrid.addEventListener("dragstart", (e) => {
+        const card = e.target.closest(".ass-cal-card");
+        if (!card) return;
+        draggedWorkoutId = card.dataset.workoutId;
+        if (e.dataTransfer) {
+          e.dataTransfer.setData("text/plain", draggedWorkoutId);
+          e.dataTransfer.effectAllowed = "move";
+        }
+      });
+      calGrid.addEventListener("dragover", (e) => {
+        const col = e.target.closest(".ass-cal-col");
+        if (!col) return;
+        e.preventDefault();
+        col.classList.add("is-dragover");
+      });
+      calGrid.addEventListener("dragleave", (e) => {
+        const col = e.target.closest(".ass-cal-col");
+        if (col && !col.contains(e.relatedTarget)) col.classList.remove("is-dragover");
+      });
+      calGrid.addEventListener("drop", (e) => {
+        const col = e.target.closest(".ass-cal-col");
+        if (!col) return;
+        e.preventDefault();
+        col.classList.remove("is-dragover");
+        const wid = (e.dataTransfer && e.dataTransfer.getData("text/plain")) || draggedWorkoutId;
+        draggedWorkoutId = null;
+        if (wid) moveCalendarWorkout(wid, col.dataset.calDate);
+      });
+      calGrid.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-cal-action]");
+        if (!btn) return;
+        const wid = btn.dataset.id;
+        const act = btn.dataset.calAction;
+        if (act === "move") {
+          const w = state.workouts.find((x) => x.id === wid);
+          if (w) moveCalendarWorkout(wid, shiftDateIso(w.scheduled_date, Number(btn.dataset.delta || 0)));
+        } else if (act === "clone") {
+          cloneCalendarWorkout(wid);
+        } else if (act === "delete") {
+          deleteCalendarWorkout(wid);
+        }
+      });
+    }
+
+    // Fase 3: Financeiro Pix
+    $("savePixConfigBtn")?.addEventListener("click", savePixConfig);
+    $("pixConfigForm")?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      generateMonthlyInvoices();
+    });
+    $("invoicesList")?.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-inv-action]");
+      if (!btn) return;
+      const invId = btn.dataset.id;
+      const act = btn.dataset.invAction;
+      if (act === "paid" || act === "waived") {
+        updateInvoiceStatus(invId, act);
+      } else if (act === "copy-pix") {
+        const inv = state.invoices.find((i) => i.id === invId);
+        if (inv && inv.pix_payload) {
+          navigator.clipboard?.writeText(inv.pix_payload).then(
+            () => showToast(`Pix Copia e Cola de ${inv.athlete_name} copiado!`),
+            () => showToast("Não foi possível copiar automaticamente.", true)
+          );
+        }
+      }
     });
   }
 
