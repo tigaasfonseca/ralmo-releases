@@ -284,6 +284,8 @@
     assessoria: null,
     roster: [],
     inbox: [],
+    health: [],
+    events: [],
     activeTab: "roster",
     squadFilter: "Todos",
     searchQuery: "",
@@ -426,6 +428,17 @@
     state.assessoria = JSON.parse(JSON.stringify(DEMO_ASSESSORIA));
     state.roster = JSON.parse(JSON.stringify(DEMO_ROSTER));
     state.inbox = JSON.parse(JSON.stringify(DEMO_INBOX));
+    state.health = [
+      { user_id: "d1", display_name: "Camila Rocha", parq_cleared: true, emergency_contact_name: "Lucas Rocha", emergency_contact_phone: "(11) 99123-4411", medical_cert_status: "approved", medical_cert_expires_at: "2027-06-15", medical_cert_path: null },
+      { user_id: "d2", display_name: "Rafael Mendes", parq_cleared: true, emergency_contact_name: "Ana Mendes", emergency_contact_phone: "(11) 98444-2200", medical_cert_status: "pending", medical_cert_expires_at: "2027-03-20", medical_cert_path: "demo/atestado.pdf" },
+      { user_id: "d3", display_name: "Juliana Alves", parq_cleared: true, emergency_contact_name: "Paulo Alves", emergency_contact_phone: "(11) 97222-9911", medical_cert_status: "approved", medical_cert_expires_at: "2027-09-10", medical_cert_path: null },
+      { user_id: "d4", display_name: "Bruno Carvalho", parq_cleared: true, emergency_contact_name: "Carla Carvalho", emergency_contact_phone: "(11) 99988-1122", medical_cert_status: "expired", medical_cert_expires_at: "2026-11-30", medical_cert_path: null },
+      { user_id: "d5", display_name: "Larissa Souza", parq_cleared: false, emergency_contact_name: "—", emergency_contact_phone: "—", medical_cert_status: "missing", medical_cert_expires_at: null, medical_cert_path: null }
+    ];
+    state.events = [
+      { id: "de1", title: "Longão da Equipe · Ibirapuera", event_type: "longao", event_date: formatTodayIso(5), start_time_label: "06:30", location_name: "Portão 7 · Parque Ibirapuera", tent_notes: "Hidratação, melzinho e guarda-volumes.", checkin_code: "EVT-IBI72K", going_count: 14, checked_in_count: 0 },
+      { id: "de2", title: "Tenda Oficial · São Silvestre", event_type: "prova", event_date: "2026-12-31", start_time_label: "06:00", location_name: "Av. Paulista · Alt. MASP", tent_notes: "Foto oficial da equipe às 06:45.", checkin_code: "EVT-SS26SP", going_count: 22, checked_in_count: 5 }
+    ];
     $("assDemoBanner").hidden = false;
     $("assSetupSection").hidden = true;
     $("assCockpit").hidden = false;
@@ -568,6 +581,51 @@
       athlete_comment: f.athlete_comment || "Sem observação registrada.",
       coach_comment: f.coach_comment || ""
     }));
+
+    const [anamRows, eventRows] = await Promise.all([
+      apiFetch(`/rest/v1/athlete_anamnesis?assessoria_id=eq.${encodeURIComponent(aid)}`).catch(() => []),
+      apiFetch(`/rest/v1/team_events?assessoria_id=eq.${encodeURIComponent(aid)}&order=event_date.asc&limit=40`).catch(() => [])
+    ]);
+    const anamMap = {};
+    (anamRows || []).forEach((a) => { anamMap[a.user_id] = a; });
+    state.health = state.roster.map((r) => {
+      const a = anamMap[r.user_id] || {};
+      return {
+        user_id: r.user_id,
+        display_name: r.display_name,
+        parq_cleared: Boolean(a.parq_cleared),
+        emergency_contact_name: a.emergency_contact_name || "—",
+        emergency_contact_phone: a.emergency_contact_phone || "—",
+        medical_cert_status: a.medical_cert_status || "missing",
+        medical_cert_expires_at: a.medical_cert_expires_at || null,
+        medical_cert_path: a.medical_cert_path || null
+      };
+    });
+
+    const eventIds = (eventRows || []).map((e) => e.id);
+    let checkinsByEvent = {};
+    if (eventIds.length > 0) {
+      const ciRows = await apiFetch(
+        `/rest/v1/team_event_checkins?event_id=in.(${eventIds.map(encodeURIComponent).join(",")})&select=event_id,rsvp_status,checked_in_at`
+      ).catch(() => []);
+      (ciRows || []).forEach((ci) => {
+        if (!checkinsByEvent[ci.event_id]) checkinsByEvent[ci.event_id] = { going: 0, checkedIn: 0 };
+        if (ci.rsvp_status === "going") checkinsByEvent[ci.event_id].going++;
+        if (ci.checked_in_at) checkinsByEvent[ci.event_id].checkedIn++;
+      });
+    }
+    state.events = (eventRows || []).map((ev) => ({
+      id: ev.id,
+      title: ev.title,
+      event_type: ev.event_type,
+      event_date: ev.event_date,
+      start_time_label: ev.start_time_label || "06:30",
+      location_name: ev.location_name,
+      tent_notes: ev.tent_notes || "",
+      checkin_code: ev.checkin_code,
+      going_count: checkinsByEvent[ev.id]?.going || 0,
+      checked_in_count: checkinsByEvent[ev.id]?.checkedIn || 0
+    }));
   }
 
   function formatPace(sec) {
@@ -583,7 +641,192 @@
     renderBuilderBlocks();
     renderAthleteSelect();
     renderInbox();
+    renderHealth();
+    renderEvents();
     renderSettings();
+  }
+
+  function certBadgeMeta(status) {
+    if (status === "approved") return { label: "Válido", cls: "is-green" };
+    if (status === "pending") return { label: "Aguardando aprovação", cls: "is-yellow" };
+    if (status === "expired") return { label: "Vencido", cls: "is-red" };
+    return { label: "Pendente", cls: "is-red" };
+  }
+
+  function buildQrSvg(code) {
+    // Matriz visual deterministica 21x21 com finders oficiais (zero CDN externo / CSP-safe)
+    const size = 21;
+    const grid = Array.from({ length: size }, () => Array(size).fill(false));
+    function finder(r0, c0) {
+      for (let r = 0; r < 7; r++) {
+        for (let c = 0; c < 7; c++) {
+          const border = r === 0 || r === 6 || c === 0 || c === 6;
+          const inner = r >= 2 && r <= 4 && c >= 2 && c <= 4;
+          grid[r0 + r][c0 + c] = border || inner;
+        }
+      }
+    }
+    finder(0, 0);
+    finder(0, size - 7);
+    finder(size - 7, 0);
+    let h = 2166136261;
+    const s = String(code || "EVT-000000");
+    for (let i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    for (let r = 0; r < size; r++) {
+      for (let c = 0; c < size; c++) {
+        const inFinder = (r < 8 && c < 8) || (r < 8 && c >= size - 8) || (r >= size - 8 && c < 8);
+        if (inFinder) continue;
+        h ^= (r * 31 + c * 17);
+        h = Math.imul(h, 16777619);
+        grid[r][c] = (h >>> 0) % 3 !== 0;
+      }
+    }
+    let rects = "";
+    for (let r = 0; r < size; r++) {
+      for (let c = 0; c < size; c++) {
+        if (grid[r][c]) rects += `<rect x="${c}" y="${r}" width="1" height="1" fill="#0E1015"/>`;
+      }
+    }
+    return `<svg viewBox="0 0 ${size} ${size}" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges"><rect width="${size}" height="${size}" fill="#FFFFFF"/>${rects}</svg>`;
+  }
+
+  function renderHealth() {
+    const kpiEl = $("healthKpis");
+    const listEl = $("healthList");
+    if (!listEl) return;
+    const approved = state.health.filter((h) => h.medical_cert_status === "approved").length;
+    const pending = state.health.filter((h) => h.medical_cert_status === "pending").length;
+    const missing = state.health.length - approved - pending;
+    if (kpiEl) {
+      kpiEl.innerHTML = `<span>Válidos: <strong>${approved}</strong></span><span>Aprovar: <strong>${pending}</strong></span><span>Pendentes: <strong>${missing}</strong></span>`;
+    }
+    if (!state.health.length) {
+      listEl.innerHTML = `<div class="ass-empty"><strong>Nenhum atleta cadastrado</strong><p>Assim que seus alunos entrarem com o código, o PAR-Q e atestado aparecem aqui.</p></div>`;
+      return;
+    }
+    listEl.innerHTML = state.health.map((h) => {
+      const meta = certBadgeMeta(h.medical_cert_status);
+      return `
+        <article class="ass-athlete-row ${meta.cls}">
+          <div class="ass-athlete-main">
+            <div class="ass-athlete-avatar">${esc(initials(h.display_name))}</div>
+            <div class="ass-athlete-info">
+              <div class="ass-athlete-top">
+                <strong>${esc(h.display_name)}</strong>
+                <span class="ass-light-pill ${meta.cls}">${esc(meta.label)}</span>
+                <span class="ass-squad-pill">${h.parq_cleared ? "PAR-Q OK" : "PAR-Q Pendente"}</span>
+              </div>
+              <p class="ass-athlete-reason">Emergência: ${esc(h.emergency_contact_name)} · ${esc(h.emergency_contact_phone)}${h.medical_cert_expires_at ? ` · Validade: ${esc(h.medical_cert_expires_at)}` : ""}</p>
+            </div>
+          </div>
+          <div></div>
+          <div class="ass-athlete-actions">
+            ${h.medical_cert_path ? `<button class="btn btn-outline btn-sm" type="button" data-health-action="signed-url" data-uid="${esc(h.user_id)}">Ver atestado (60s)</button>` : ""}
+            ${h.medical_cert_status === "pending" ? `<button class="btn btn-coral btn-sm" type="button" data-health-action="approve" data-uid="${esc(h.user_id)}">Aprovar</button>` : ""}
+          </div>
+        </article>
+      `;
+    }).join("");
+  }
+
+  function renderEvents() {
+    const el = $("eventsList");
+    if (!el) return;
+    if (!state.events.length) {
+      el.innerHTML = `<div class="ass-empty"><strong>Sem eventos agendados</strong><p>Crie um longão ou ponto de tenda ao lado para gerar o QR de check-in.</p></div>`;
+      return;
+    }
+    el.innerHTML = state.events.map((ev) => `
+      <article class="ass-event-card">
+        <div>
+          <div class="ass-athlete-top">
+            <strong>${esc(ev.title)}</strong>
+            <span class="ass-squad-pill">${esc((ev.event_type || "longao").toUpperCase())}</span>
+            <span class="ass-code-pill">${esc(ev.checkin_code)}</span>
+          </div>
+          <p class="ass-event-meta">${esc(ev.event_date)} · ${esc(ev.start_time_label)} · ${esc(ev.location_name)}</p>
+          ${ev.tent_notes ? `<p class="ass-athlete-reason">${esc(ev.tent_notes)}</p>` : ""}
+          <div class="ass-event-stats mono">
+            <span>Confirmados: <strong>${ev.going_count}</strong></span>
+            <span>Check-ins na tenda: <strong>${ev.checked_in_count}</strong></span>
+          </div>
+        </div>
+        <div class="ass-event-actions">
+          <div class="ass-qr-mini">${buildQrSvg(ev.checkin_code)}</div>
+          <button class="btn btn-outline btn-sm" type="button" data-ev-action="copy" data-code="${esc(ev.checkin_code)}">Copiar</button>
+          <button class="btn btn-coral btn-sm" type="button" data-ev-action="qr" data-id="${esc(ev.id)}">QR Tenda</button>
+        </div>
+      </article>
+    `).join("");
+  }
+
+  function computeLoadSeries(athlete) {
+    // 42 dias EWMA: CTL (tau=42), ATL (tau=7), TSB = CTL - ATL, ACWR = ATL / max(CTL,1)
+    const daily = new Array(42).fill(0);
+    const seed = String(athlete.user_id || "a").split("").reduce((s, c) => s + c.charCodeAt(0), 0);
+    const baseWeekly = athlete.weekly_km || 28;
+    for (let i = 0; i < 42; i++) {
+      if (state.isDemo) {
+        const wave = 0.72 + 0.38 * Math.sin((i + seed) * 0.45);
+        const isRest = (i + seed) % 7 === 0 || (i + seed) % 7 === 3;
+        daily[i] = isRest ? 0 : Math.round((baseWeekly / 4.2) * 10 * wave);
+      } else {
+        daily[i] = 0;
+      }
+    }
+    if (!state.isDemo && Array.isArray(athlete.runs)) {
+      athlete.runs.forEach((r, idx) => {
+        const dayIdx = Math.max(0, 41 - idx * 2);
+        daily[dayIdx] += Math.round((r.km || 5) * 10);
+      });
+    }
+    let ctl = 28;
+    let atl = 28;
+    const series = [];
+    for (let i = 0; i < 42; i++) {
+      const load = daily[i];
+      ctl = ctl + (load - ctl) / 42;
+      atl = atl + (load - atl) / 7;
+      series.push({ day: i, ctl, atl, tsb: ctl - atl, acwr: atl / Math.max(ctl, 1) });
+    }
+    return series;
+  }
+
+  function renderLoadChart(athlete) {
+    const chartEl = $("athleteLoadChart");
+    const verdictEl = $("athleteLoadVerdict");
+    if (!chartEl) return;
+    const series = computeLoadSeries(athlete);
+    const last = series[series.length - 1];
+    const maxVal = Math.max(60, ...series.map((p) => Math.max(p.ctl, p.atl))) * 1.15;
+    const w = 560;
+    const h = 140;
+    const pad = 12;
+    const xOf = (i) => pad + (i / 41) * (w - pad * 2);
+    const yOf = (v) => h - pad - (Math.max(0, v) / maxVal) * (h - pad * 2);
+    const ctlPts = series.map((p, i) => `${xOf(i).toFixed(1)},${yOf(p.ctl).toFixed(1)}`).join(" ");
+    const atlPts = series.map((p, i) => `${xOf(i).toFixed(1)},${yOf(p.atl).toFixed(1)}`).join(" ");
+    const acwr = last.acwr;
+    let verdict = `ACWR ${acwr.toFixed(2)} · Zona ideal`;
+    let cls = "mono ass-load-verdict";
+    if (acwr > 1.35) { verdict = `ACWR ${acwr.toFixed(2)} · Risco de sobrecarga`; cls += " is-risk"; }
+    else if (acwr > 1.2) { verdict = `ACWR ${acwr.toFixed(2)} · Atenção`; cls += " is-warn"; }
+    if (verdictEl) { verdictEl.textContent = verdict; verdictEl.className = cls; }
+    chartEl.innerHTML = `
+      <svg class="ass-load-svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">
+        <line x1="${pad}" y1="${yOf(maxVal * 0.5).toFixed(1)}" x2="${w - pad}" y2="${yOf(maxVal * 0.5).toFixed(1)}" stroke="rgba(148,163,184,0.22)" stroke-dasharray="4 4"/>
+        <polyline fill="none" stroke="#26C6DA" stroke-width="2.5" points="${ctlPts}"/>
+        <polyline fill="none" stroke="#FF4A26" stroke-width="2.5" points="${atlPts}"/>
+      </svg>
+      <div class="ass-load-legend mono">
+        <span><i style="background:#26C6DA"></i>CTL (Base 42d): <strong>${last.ctl.toFixed(1)}</strong></span>
+        <span><i style="background:#FF4A26"></i>ATL (Fadiga 7d): <strong>${last.atl.toFixed(1)}</strong></span>
+        <span>TSB (Forma): <strong>${last.tsb >= 0 ? "+" : ""}${last.tsb.toFixed(1)}</strong></span>
+      </div>
+    `;
   }
 
   function renderHeader() {
@@ -808,7 +1051,7 @@
       b.classList.toggle("is-active", active);
       b.setAttribute("aria-selected", active ? "true" : "false");
     });
-    ["roster", "builder", "inbox", "settings"].forEach((id) => {
+    ["roster", "builder", "inbox", "health", "events", "settings"].forEach((id) => {
       const p = $(`panel-${id}`);
       if (p) p.hidden = id !== tab;
     });
@@ -875,7 +1118,37 @@
       : `<p class="ass-muted">${athlete.consent ? "Nenhuma corrida sincronizada ainda." : "Este atleta ainda não autorizou o compartilhamento LGPD no app."}</p>`;
 
     $("athleteModal").classList.add("open");
+    renderLoadChart(athlete);
+    const hRec = state.health.find((x) => x.user_id === athlete.user_id);
+    const hBox = $("athleteModalHealth");
+    if (hBox) {
+      const meta = certBadgeMeta(hRec ? hRec.medical_cert_status : "missing");
+      hBox.innerHTML = `
+        <span><strong>PAR-Q:</strong> ${hRec?.parq_cleared ? "Liberado" : "Pendente"} · <strong>Atestado:</strong> <span class="ass-light-pill ${meta.cls}">${esc(meta.label)}</span> · <strong>Emergência:</strong> ${esc(hRec?.emergency_contact_name || "—")} ${esc(hRec?.emergency_contact_phone || "")}</span>
+        ${hRec?.medical_cert_path ? `<button class="btn btn-outline btn-sm" type="button" id="modalOpenCertBtn">Abrir atestado (60s)</button>` : ""}
+      `;
+      const btn = $("modalOpenCertBtn");
+      if (btn) btn.addEventListener("click", () => openSignedMedicalDoc(hRec.medical_cert_path));
+    }
     renderModalMap(athlete);
+  }
+
+  async function openSignedMedicalDoc(path) {
+    if (state.isDemo) {
+      showToast("No modo real, abre o PDF/foto privado via URL assinada válida por 60 segundos.");
+      return;
+    }
+    try {
+      const data = await apiFetch(`/storage/v1/object/sign/medical-docs/${path.split("/").map(encodeURIComponent).join("/")}`, {
+        method: "POST",
+        body: JSON.stringify({ expiresIn: 60 })
+      });
+      const signed = data && data.signedURL ? `${SUPABASE_URL}/storage/v1${data.signedURL}` : null;
+      if (signed) window.open(signed, "_blank", "noopener,noreferrer");
+      else showToast("Não foi possível gerar o link temporário.", true);
+    } catch (err) {
+      showToast(`Erro ao abrir atestado: ${err.message}`, true);
+    }
   }
 
   function renderModalMap(athlete) {
@@ -1257,6 +1530,126 @@
         closeAthleteModal();
         switchTab("builder");
       }
+    });
+
+    if ($("evDate")) $("evDate").value = formatTodayIso(4);
+
+    $("healthList")?.addEventListener("click", async (e) => {
+      const btn = e.target.closest("[data-health-action]");
+      if (!btn) return;
+      const uid = btn.dataset.uid;
+      const rec = state.health.find((h) => h.user_id === uid);
+      if (!rec) return;
+      if (btn.dataset.healthAction === "signed-url") {
+        await openSignedMedicalDoc(rec.medical_cert_path);
+      } else if (btn.dataset.healthAction === "approve") {
+        if (state.isDemo) {
+          rec.medical_cert_status = "approved";
+          renderHealth();
+          showToast(`Atestado de ${rec.display_name} aprovado (Demo)!`);
+          return;
+        }
+        try {
+          await apiFetch(`/rest/v1/athlete_anamnesis?assessoria_id=eq.${encodeURIComponent(state.assessoria.id)}&user_id=eq.${encodeURIComponent(uid)}`, {
+            method: "PATCH",
+            headers: { Prefer: "return=minimal" },
+            body: JSON.stringify({
+              medical_cert_status: "approved",
+              reviewed_by: state.session.user.id,
+              reviewed_at: new Date().toISOString()
+            })
+          });
+          rec.medical_cert_status = "approved";
+          renderHealth();
+          showToast(`Atestado de ${rec.display_name} aprovado!`);
+        } catch (err) {
+          showToast(`Erro ao aprovar atestado: ${err.message}`, true);
+        }
+      }
+    });
+
+    document.querySelectorAll("[data-quick-event]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const k = btn.dataset.quickEvent;
+        if (k === "sao_silvestre") {
+          $("evTitle").value = "Tenda Oficial · São Silvestre";
+          $("evType").value = "prova";
+          $("evDate").value = "2026-12-31";
+          $("evTime").value = "06:00";
+          $("evLocation").value = "Av. Paulista · Alt. MASP";
+        } else if (k === "maratona_rio") {
+          $("evTitle").value = "Tenda Oficial · Maratona do Rio";
+          $("evType").value = "prova";
+          $("evDate").value = "2027-06-14";
+          $("evTime").value = "05:30";
+          $("evLocation").value = "Aterro do Flamengo · Marina";
+        } else {
+          $("evTitle").value = "Longão da Equipe · Ibirapuera";
+          $("evType").value = "longao";
+          $("evDate").value = formatTodayIso(5);
+          $("evTime").value = "06:30";
+          $("evLocation").value = "Portão 7 · Parque Ibirapuera";
+        }
+      });
+    });
+
+    $("eventCreateForm")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const title = $("evTitle").value.trim();
+      const eventType = $("evType").value;
+      const eventDate = $("evDate").value || formatTodayIso(4);
+      const startTime = $("evTime").value.trim() || "06:30";
+      const location = $("evLocation").value.trim();
+      const notes = $("evNotes").value.trim();
+      if (state.isDemo) {
+        const code = `EVT-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
+        state.events.unshift({ id: `ev_${Date.now()}`, title, event_type: eventType, event_date: eventDate, start_time_label: startTime, location_name: location, tent_notes: notes, checkin_code: code, going_count: 1, checked_in_count: 0 });
+        renderEvents();
+        showToast(`Evento criado no modo Demo! Código: ${code}`);
+        return;
+      }
+      try {
+        const created = await apiFetch("/rest/v1/rpc/create_team_event", {
+          method: "POST",
+          body: JSON.stringify({
+            p_assessoria_id: state.assessoria.id,
+            p_title: title,
+            p_event_type: eventType,
+            p_event_date: eventDate,
+            p_start_time: startTime,
+            p_location: location,
+            p_tent_notes: notes || null
+          })
+        });
+        await refreshRealData();
+        renderEvents();
+        $("eventCreateForm").reset();
+        $("evDate").value = formatTodayIso(4);
+        showToast(`Evento criado! Código da tenda: ${created.checkin_code}`);
+      } catch (err) {
+        showToast(`Erro ao criar evento: ${err.message}`, true);
+      }
+    });
+
+    $("eventsList")?.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-ev-action]");
+      if (!btn) return;
+      if (btn.dataset.evAction === "copy") {
+        const code = btn.dataset.code;
+        navigator.clipboard?.writeText(code).then(() => showToast(`Código ${code} copiado!`), () => showToast(`Código: ${code}`));
+      } else if (btn.dataset.evAction === "qr") {
+        const ev = state.events.find((x) => x.id === btn.dataset.id);
+        if (!ev) return;
+        $("qrModalTitle").textContent = ev.title;
+        $("qrModalMeta").textContent = `${ev.event_date} · ${ev.start_time_label} · ${ev.location_name}`;
+        $("qrModalSvg").innerHTML = buildQrSvg(ev.checkin_code);
+        $("qrModalCode").textContent = ev.checkin_code;
+        $("qrModal").classList.add("open");
+      }
+    });
+    $("closeQrModal")?.addEventListener("click", () => $("qrModal").classList.remove("open"));
+    $("qrModal")?.addEventListener("click", (e) => {
+      if (e.target === $("qrModal")) $("qrModal").classList.remove("open");
     });
   }
 

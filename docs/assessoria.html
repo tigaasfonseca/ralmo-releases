@@ -170,6 +170,8 @@
         <button class="ass-tab" type="button" role="tab" data-tab="inbox" aria-selected="false">
           Caixa de Feedback <span class="ass-tab-count" id="inboxCountBadge">3</span>
         </button>
+        <button class="ass-tab" type="button" role="tab" data-tab="health" aria-selected="false">Saúde &amp; Atestados</button>
+        <button class="ass-tab" type="button" role="tab" data-tab="events" aria-selected="false">Eventos &amp; Tenda</button>
         <button class="ass-tab" type="button" role="tab" data-tab="settings" aria-selected="false">Convite, Marca &amp; Planos</button>
       </nav>
 
@@ -300,7 +302,78 @@
         <div class="ass-inbox-list" id="inboxList"></div>
       </section>
 
-      <!-- ABA 4: Convite, Marca White-Label & Planos -->
+      <!-- ABA 4: Saúde, PAR-Q & Atestados Privados (Signed URL 60s) -->
+      <section class="ass-panel" id="panel-health" role="tabpanel" hidden>
+        <div class="ass-card-head" style="margin-bottom:14px;">
+          <div>
+            <span class="mono ass-kicker">LGPD Art. 11 · Cofre Privado (Signed URL 60s)</span>
+            <h2 class="ass-card-title">Saúde, PAR-Q &amp; Atestados Médicos</h2>
+          </div>
+          <div class="ass-health-kpis mono" id="healthKpis"></div>
+        </div>
+        <div class="ass-roster-list" id="healthList"></div>
+      </section>
+
+      <!-- ABA 5: Eventos, Longões & Tenda com Check-in QR -->
+      <section class="ass-panel" id="panel-events" role="tabpanel" hidden>
+        <div class="ass-builder-grid">
+          <div class="ass-card">
+            <div class="ass-card-head">
+              <div>
+                <span class="mono ass-kicker">Longões, Provas &amp; Tenda da Equipe</span>
+                <h2 class="ass-card-title">Agenda &amp; Check-in QR</h2>
+              </div>
+            </div>
+            <div class="ass-roster-list" id="eventsList"></div>
+          </div>
+
+          <form class="ass-card" id="eventCreateForm">
+            <span class="mono ass-kicker">Novo Evento</span>
+            <h3 class="ass-card-title">Criar Longão / Tenda</h3>
+            <div class="ass-chip-row">
+              <button class="ass-chip" type="button" data-quick-event="sao_silvestre">São Silvestre</button>
+              <button class="ass-chip" type="button" data-quick-event="maratona_rio">Maratona Rio</button>
+              <button class="ass-chip" type="button" data-quick-event="longao_ibira">Longão Ibirapuera</button>
+            </div>
+            <label class="ass-field">
+              <span>Título do evento</span>
+              <input id="evTitle" type="text" required minlength="2" maxlength="120" placeholder="Ex.: Longão da Equipe · Ibirapuera" />
+            </label>
+            <div class="ass-field-row">
+              <label class="ass-field">
+                <span>Tipo</span>
+                <select id="evType">
+                  <option value="longao">Longão</option>
+                  <option value="prova">Prova Oficial</option>
+                  <option value="treino_especial">Treino Especial</option>
+                  <option value="tenda">Ponto de Tenda</option>
+                </select>
+              </label>
+              <label class="ass-field">
+                <span>Data</span>
+                <input id="evDate" type="date" required />
+              </label>
+            </div>
+            <div class="ass-field-row">
+              <label class="ass-field">
+                <span>Horário</span>
+                <input id="evTime" type="text" maxlength="16" value="06:30" />
+              </label>
+              <label class="ass-field">
+                <span>Local</span>
+                <input id="evLocation" type="text" required maxlength="120" placeholder="Portão 7 · Parque Ibirapuera" />
+              </label>
+            </div>
+            <label class="ass-field">
+              <span>Observações da tenda (opcional)</span>
+              <textarea id="evNotes" rows="2" maxlength="240" placeholder="Água, isotônico, guarda-volumes e café pós-treino."></textarea>
+            </label>
+            <button class="btn btn-coral btn-full" id="evCreateBtn" type="submit">Criar evento e gerar QR</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- ABA 6: Convite, Marca White-Label & Planos -->
       <section class="ass-panel" id="panel-settings" role="tabpanel" hidden>
         <div class="ass-settings-grid">
           <div class="ass-card">
@@ -406,12 +479,37 @@
         <span class="ass-light-pill" id="athleteModalLight">No ritmo</span>
       </div>
       <div class="ass-modal-kpis" id="athleteModalKpis"></div>
+      <div class="ass-load-box" id="athleteModalLoadBox">
+        <div class="ass-load-head">
+          <span class="mono ass-kicker">Carga Fisiológica · 42 dias (CTL / ATL / TSB / ACWR)</span>
+          <span class="mono ass-load-verdict" id="athleteLoadVerdict">Estável</span>
+        </div>
+        <div id="athleteLoadChart"></div>
+      </div>
+      <div class="ass-health-inline" id="athleteModalHealth"></div>
       <div class="ass-modal-map" id="athleteModalMap" aria-label="Mapa da última corrida"></div>
       <div class="ass-modal-runs" id="athleteModalRuns"></div>
       <div class="ass-modal-actions">
         <button class="btn btn-outline btn-sm" id="athleteModalSoftenBtn" type="button">Aliviar próximo treino</button>
         <button class="btn btn-coral btn-sm" id="athleteModalPrescribeBtn" type="button">Prescrever treino</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Modal QR Code Tela Cheia para a Tenda -->
+  <div class="modal-backdrop" id="qrModal" role="dialog" aria-modal="true" aria-labelledby="qrModalTitle">
+    <div class="modal-card ass-qr-modal">
+      <div class="auth-modal-head">
+        <span class="auth-kicker">Check-in na Tenda · Ralmo Assessorias</span>
+        <button class="auth-close-btn" id="closeQrModal" type="button" aria-label="Fechar">
+          <svg class="ico"><use href="#i-x"/></svg>
+        </button>
+      </div>
+      <h2 class="auth-heading" id="qrModalTitle" style="font-size:1.6rem;">Evento</h2>
+      <p class="ass-muted" id="qrModalMeta"></p>
+      <div class="ass-qr-big" id="qrModalSvg"></div>
+      <div class="mono ass-qr-code-big" id="qrModalCode">EVT-000000</div>
+      <p class="ass-hint">O aluno abre <strong>Evolução → Clube &amp; Provas → Minha Assessoria → Check-in na Tenda</strong> e digita este código.</p>
     </div>
   </div>
 
