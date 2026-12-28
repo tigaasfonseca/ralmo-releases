@@ -393,7 +393,7 @@
       <article class="activity-card">
         <div class="activity-head">
           <div class="activity-meta">
-            <div class="activity-avatar">${escapeHtml(run.initials)}</div>
+            <div class="activity-avatar">${run.avatarUrl ? `<img src="${escapeHtml(run.avatarUrl)}" alt="" />` : escapeHtml(run.initials)}</div>
             <div>
               <div class="activity-athlete">${escapeHtml(run.athlete)}</div>
               <div class="activity-date">${escapeHtml(run.dateLabel)}</div>
@@ -633,10 +633,87 @@
     const meta = session.user.user_metadata || {};
     const displayName = prof?.display_name || meta.full_name || meta.display_name || session.user.email.split("@")[0];
     const initials = displayName.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase() || "AL";
+    let activeAvatarUrl = prof?.avatar_url || meta.avatar_url || meta.picture || null;
 
     document.getElementById("athleteName").textContent = displayName;
-    document.getElementById("athleteAvatar").textContent = initials;
+    const headerAvatarEl = document.getElementById("athleteAvatar");
+    const renderHeaderAvatar = (url) => {
+      if (!headerAvatarEl) return;
+      headerAvatarEl.classList.add("is-editable");
+      headerAvatarEl.setAttribute("title", "Clique para trocar sua foto de perfil");
+      headerAvatarEl.innerHTML = (url ? `<img src="${escapeHtml(url)}" alt="Foto de perfil" />` : escapeHtml(initials)) +
+        `<span class="avatar-cam-hint" aria-hidden="true">Foto</span>`;
+    };
+    renderHeaderAvatar(activeAvatarUrl);
     document.getElementById("athleteMeta").textContent = `${session.user.email} · Sincronizado com nuvem São Paulo`;
+
+    const avatarInput = document.getElementById("avatarFileInput");
+    if (headerAvatarEl && avatarInput && !headerAvatarEl.dataset.avatarBound) {
+      headerAvatarEl.dataset.avatarBound = "1";
+      headerAvatarEl.addEventListener("click", () => {
+        if (activeCloudSession) avatarInput.click();
+      });
+      avatarInput.addEventListener("change", async () => {
+        const file = avatarInput.files?.[0];
+        avatarInput.value = "";
+        if (!file || !activeCloudSession) return;
+        try {
+          const validSession = window.RalmoAuth ? await window.RalmoAuth.getValidSession() : activeCloudSession;
+          if (!validSession?.access_token) throw new Error("Entre novamente para atualizar sua foto.");
+          const imgUrl = URL.createObjectURL(file);
+          const img = await new Promise((resolve, reject) => {
+            const i = new Image();
+            i.onload = () => resolve(i);
+            i.onerror = reject;
+            i.src = imgUrl;
+          });
+          URL.revokeObjectURL(imgUrl);
+          const size = 512;
+          const canvas = document.createElement("canvas");
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext("2d");
+          const side = Math.min(img.width, img.height);
+          const sx = (img.width - side) / 2;
+          const sy = (img.height - side) / 2;
+          ctx.drawImage(img, sx, sy, side, side, 0, 0, size, size);
+          const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.85));
+          if (!blob) throw new Error("Falha ao processar imagem.");
+
+          const objectPath = `avatars/${validSession.user.id}/avatar.jpg`;
+          const upRes = await fetch(`${SUPABASE_URL}/storage/v1/object/${objectPath}`, {
+            method: "POST",
+            headers: {
+              apikey: SUPABASE_KEY,
+              Authorization: `Bearer ${validSession.access_token}`,
+              "Content-Type": "image/jpeg",
+              "x-upsert": "true"
+            },
+            body: blob
+          });
+          if (!upRes.ok) throw new Error("Falha ao enviar foto para a nuvem.");
+
+          const publicUrl = `${SUPABASE_URL}/storage/v1/object/public/${objectPath}?v=${Date.now()}`;
+          await fetch(`${SUPABASE_URL}/rest/v1/athlete_profiles`, {
+            method: "POST",
+            headers: {
+              apikey: SUPABASE_KEY,
+              Authorization: `Bearer ${validSession.access_token}`,
+              "Content-Type": "application/json",
+              Prefer: "resolution=merge-duplicates,return=minimal"
+            },
+            body: JSON.stringify({ user_id: validSession.user.id, avatar_url: publicUrl })
+          });
+
+          activeAvatarUrl = publicUrl;
+          renderHeaderAvatar(publicUrl);
+          allRuns = allRuns.map((r) => ({ ...r, avatarUrl: publicUrl }));
+          renderFeed();
+        } catch (err) {
+          alert(err.message || "Não foi possível atualizar a foto de perfil.");
+        }
+      });
+    }
 
     // Zera indicadores de Prontidão Demo para nunca misturar com conta real
     const scoreEl = document.getElementById("readinessScore");
@@ -775,6 +852,7 @@
         startedAtMs: r.started_at_ms || 0,
         athlete: displayName,
         initials,
+        avatarUrl: activeAvatarUrl,
         title: r.title || "Corrida Ralmo",
         dateLabel: new Date(r.started_at_ms).toLocaleDateString("pt-BR") + " · " + (r.source || "GPS"),
         distanceKm: km,

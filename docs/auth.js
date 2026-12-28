@@ -140,6 +140,30 @@
     window.location.href = url;
   }
 
+  async function checkGoogleProviderEnabled(rootEl, redirectTo) {
+    try {
+      const resp = await fetch(`${SUPABASE_URL}/auth/v1/settings`, {
+        headers: { apikey: SUPABASE_KEY }
+      });
+      if (!resp.ok) return false;
+      const settings = await resp.json();
+      const enabled = Boolean(settings?.external?.google);
+      if (!enabled) return false;
+      const scope = rootEl || document;
+      scope.querySelectorAll("[data-google-auth-wrap]").forEach((w) => {
+        w.hidden = false;
+      });
+      scope.querySelectorAll("[data-google-auth-btn]").forEach((btn) => {
+        if (btn.dataset.googleBound === "1") return;
+        btn.dataset.googleBound = "1";
+        btn.addEventListener("click", () => signInWithGoogle(redirectTo));
+      });
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
   async function sendPasswordReset(email, redirectTo) {
     const target = redirectTo || getDashboardRedirectUrl();
     const resp = await fetch(`${SUPABASE_URL}/auth/v1/recover?redirect_to=${encodeURIComponent(target)}`, {
@@ -503,6 +527,7 @@
     });
 
     setMode(options.initialMode || "signin");
+    checkGoogleProviderEnabled(rootEl, redirectAfterAuth);
     return { setMode, clearAlert, showAlert };
   }
 
@@ -520,6 +545,7 @@
     signUp,
     sendMagicLink,
     signInWithGoogle,
+    checkGoogleProviderEnabled,
     sendPasswordReset,
     updatePassword,
     deleteCloudAccount,

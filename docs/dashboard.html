@@ -87,7 +87,8 @@
     <!-- Athlete Command Header (Strava + Whoop) -->
     <section class="cmd-header" aria-label="Resumo do atleta">
       <div class="cmd-athlete">
-        <div class="cmd-avatar" id="athleteAvatar">AD</div>
+        <div class="cmd-avatar" id="athleteAvatar">AD<span class="avatar-cam-hint" aria-hidden="true">Foto</span></div>
+        <input type="file" id="avatarFileInput" accept="image/*" hidden />
         <div>
           <div class="cmd-name-row">
             <h1 class="cmd-name" id="athleteName">Atleta Demo</h1>
@@ -281,6 +282,19 @@
 
         <h2 class="auth-heading" id="authModalTitle" data-auth-title>Bem-vindo de volta ao ritmo</h2>
         <p class="auth-sub" data-auth-subtitle>Use a mesma conta do app Android para ver suas corridas, mapas e evolução.</p>
+
+        <div data-google-auth-wrap hidden style="margin-bottom:14px;">
+          <button class="btn-google-oauth btn-full" data-google-auth-btn type="button">
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.7-2.4 3.5v3h3.8c2.2-2.1 3.6-5.1 3.6-8.7z"/>
+              <path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.8-3c-1.1.7-2.5 1.2-4.2 1.2-3.2 0-5.9-2.2-6.9-5.1H1.2v3.1C3.2 21.3 7.3 24 12 24z"/>
+              <path fill="#FBBC05" d="M5.1 14.2c-.2-.7-.4-1.5-.4-2.2s.1-1.5.4-2.2V6.7H1.2C.4 8.3 0 10.1 0 12s.4 3.7 1.2 5.3l3.9-3.1z"/>
+              <path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4C18 1.2 15.2 0 12 0 7.3 0 3.2 2.7 1.2 6.7l3.9 3.1C6.1 7 8.8 4.8 12 4.8z"/>
+            </svg>
+            Continuar com o Google
+          </button>
+          <div class="auth-divider"><span>ou com e-mail</span></div>
+        </div>
 
         <div class="auth-tabs" data-auth-tabs role="tablist" aria-label="Modo de acesso">
           <button class="auth-tab is-active" data-auth-tab="signin" role="tab" aria-selected="true" type="button">Entrar</button>

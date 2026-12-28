@@ -2173,6 +2173,55 @@ footer {
   grid-template-columns: repeat(3, 1fr);
 }
 
+/* Official Google OAuth button & synchronized Profile Photo avatar */
+.btn-google-oauth {
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border: 1px solid #d0d5dd;
+  border-radius: 2px;
+  background: #ffffff;
+  color: #101828;
+  font-family: var(--font-body);
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+}
+.btn-google-oauth:hover {
+  border-color: #98a2b3;
+  background: #f9fafb;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+}
+
+.cmd-avatar { position: relative; overflow: hidden; }
+.cmd-avatar img,
+.activity-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+  display: block;
+}
+.activity-avatar { overflow: hidden; padding: 0; }
+.avatar-cam-hint {
+  display: none;
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  background: rgba(6, 7, 10, 0.72);
+  color: #fff;
+  font-family: var(--font-mono);
+  font-size: 0.54rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  text-align: center;
+  padding: 2px 0;
+}
+.cmd-avatar.is-editable { cursor: pointer; }
+.cmd-avatar.is-editable:hover .avatar-cam-hint { display: block; }
+
 /* Mobile 360px-412px Production Responsiveness Fixes */
 .auth-footer-cols a { overflow-wrap: anywhere; }
 @media (max-width: 640px) {
