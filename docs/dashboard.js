@@ -26,8 +26,8 @@
       id: "demo_ibi",
       category: "z2",
       startedAtMs: Date.now() - 8 * 3600_000,
-      athlete: "Tiago Fonseca",
-      initials: "TF",
+      athlete: "Atleta Demo",
+      initials: "AD",
       title: "Rodagem Matinal · Parque Ibirapuera",
       dateLabel: "HOJE · 06:18 · GALAXY WATCH7",
       distanceKm: 10.24,
@@ -60,8 +60,8 @@
       id: "demo_lagoa",
       category: "long",
       startedAtMs: Date.now() - 2 * 86400_000,
-      athlete: "Tiago Fonseca",
-      initials: "TF",
+      athlete: "Atleta Demo",
+      initials: "AD",
       title: "Longão Progressivo · Lagoa Rodrigo de Freitas",
       dateLabel: "DOMINGO · 06:45 · S24 GPS + CINTA BLE",
       distanceKm: 14.1,
@@ -93,8 +93,8 @@
       id: "demo_barigui",
       category: "tempo",
       startedAtMs: Date.now() - 4 * 86400_000,
-      athlete: "Tiago Fonseca",
-      initials: "TF",
+      athlete: "Atleta Demo",
+      initials: "AD",
       title: "Tempo Run · Parque Barigui",
       dateLabel: "QUARTA · 18:40 · GALAXY WATCH7",
       distanceKm: 8.0,
@@ -857,8 +857,10 @@
     });
   }
 
-  // Boot (supports magic-link / recovery hash redirect + auto token refresh)
+  // Boot (Strava-style auth gate: redirects to entrar.html unless ?demo=1 or authenticated)
   (async () => {
+    const isDemoRequested = new URLSearchParams(window.location.search).get("demo") === "1";
+    const demoBanner = document.getElementById("demoBanner");
     let session = null;
     if (window.RalmoAuth) {
       session = (await window.RalmoAuth.consumeHashSession()) || (await window.RalmoAuth.getValidSession());
@@ -868,14 +870,23 @@
     }
 
     if (session) {
+      if (demoBanner) demoBanner.hidden = true;
       try {
         await loadRealSupabaseData(session);
       } catch {
         if (window.RalmoAuth) window.RalmoAuth.clearSession();
+        if (!isDemoRequested) {
+          window.location.replace("entrar.html");
+          return;
+        }
+        if (demoBanner) demoBanner.hidden = false;
         renderFeed();
       }
-    } else {
+    } else if (isDemoRequested) {
+      if (demoBanner) demoBanner.hidden = false;
       renderFeed();
+    } else {
+      window.location.replace("entrar.html");
     }
   })();
 })();

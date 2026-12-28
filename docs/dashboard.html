@@ -78,13 +78,19 @@
   </div>
 
   <main class="container dash-page">
+    <!-- Banner discreto exibido apenas em ?demo=1 -->
+    <div id="demoBanner" hidden style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 16px;margin-bottom:16px;border:1px solid var(--coral-line);background:var(--coral-dim);">
+      <span style="font-size:0.86rem;color:var(--text);">Você está explorando o <strong>Modo Demonstração</strong> com corridas de exemplo.</span>
+      <a class="btn btn-coral btn-sm" href="entrar.html?modo=criar">Criar conta grátis</a>
+    </div>
+
     <!-- Athlete Command Header (Strava + Whoop) -->
     <section class="cmd-header" aria-label="Resumo do atleta">
       <div class="cmd-athlete">
-        <div class="cmd-avatar" id="athleteAvatar">TF</div>
+        <div class="cmd-avatar" id="athleteAvatar">AD</div>
         <div>
           <div class="cmd-name-row">
-            <h1 class="cmd-name" id="athleteName">Tiago Fonseca</h1>
+            <h1 class="cmd-name" id="athleteName">Atleta Demo</h1>
             <span class="status-chip" id="modeChip">Modo Demo</span>
             <button class="btn btn-outline btn-sm" id="switchDemoBtn" type="button" hidden>Ver Demo</button>
           </div>
@@ -207,7 +213,7 @@
             <span class="meta">SEMANA</span>
           </div>
           <div id="groupRankingList">
-            <div class="rank-row me"><span>#1 Tiago (você)</span><span class="mono">32,3 km</span></div>
+            <div class="rank-row me"><span>#1 Atleta Demo (você)</span><span class="mono">32,3 km</span></div>
             <div class="rank-row"><span>#2 Camila Rocha</span><span class="mono">28,4 km</span></div>
             <div class="rank-row"><span>#3 Rafael Mendes</span><span class="mono">22,1 km</span></div>
             <div class="rank-row"><span>#4 Juliana Alves</span><span class="mono">16,8 km</span></div>
