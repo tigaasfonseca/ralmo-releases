@@ -1412,6 +1412,7 @@ table.compare tr:last-child td { border-bottom: none; }
   display: none;
   place-items: center;
   padding: 18px;
+  overflow-y: auto;
 }
 .modal-backdrop.open { display: grid; animation: authFadeIn 0.2s var(--ease-out); }
 @keyframes authFadeIn {
@@ -2169,4 +2170,21 @@ footer {
 }
 [data-view-tier="evolution"] .activity-metrics {
   grid-template-columns: repeat(3, 1fr);
+}
+
+/* Mobile 360px-412px Production Responsiveness Fixes */
+.auth-footer-cols a { overflow-wrap: anywhere; }
+@media (max-width: 640px) {
+  .container { padding: 0 16px; }
+  .nav-entrar { display: none !important; }
+  .nav-actions { gap: 6px; }
+  .nav-actions .btn-sm { padding: 8px 11px; font-size: 0.72rem; }
+  .icon-btn { width: 36px; height: 36px; }
+  .cmd-athlete { flex-direction: column; align-items: flex-start; gap: 12px; }
+  .tier-switcher { max-width: 100%; flex-wrap: wrap; }
+  .split-row { grid-template-columns: 44px 66px 1fr 62px; gap: 7px; }
+  .split-row > span:nth-child(4) { display: none; }
+  .modal-card--split { max-height: 92dvh; overflow-y: auto; }
+  .auth-modal-panel { max-height: none; overflow: visible; }
+  .auth-footer-cols { grid-template-columns: 1fr; }
 }

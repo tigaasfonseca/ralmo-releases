@@ -83,14 +83,15 @@
     return data;
   }
 
-  async function signUp(fullName, email, password) {
-    const resp = await fetch(`${SUPABASE_URL}/auth/v1/signup`, {
+  async function signUp(fullName, email, password, redirectTo) {
+    const target = redirectTo || getDashboardRedirectUrl();
+    const resp = await fetch(`${SUPABASE_URL}/auth/v1/signup?redirect_to=${encodeURIComponent(target)}`, {
       method: "POST",
       headers: authHeaders(),
       body: JSON.stringify({
         email,
         password,
-        data: { full_name: fullName }
+        data: { full_name: fullName, display_name: fullName }
       })
     });
     const data = await resp.json().catch(() => ({}));
@@ -153,12 +154,93 @@
     return true;
   }
 
+  function isJwtExpiringSoon(token, marginSec = 120) {
+    try {
+      const parts = String(token || "").split(".");
+      if (parts.length < 2) return false;
+      const b64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+      const json = JSON.parse(atob(b64));
+      if (!json.exp) return false;
+      return json.exp - Math.floor(Date.now() / 1000) <= marginSec;
+    } catch {
+      return false;
+    }
+  }
+
+  async function refreshSession(session) {
+    const rt = session?.refresh_token;
+    if (!rt) return null;
+    try {
+      const resp = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=refresh_token`, {
+        method: "POST",
+        headers: authHeaders(),
+        body: JSON.stringify({ refresh_token: rt })
+      });
+      if (!resp.ok) return null;
+      const data = await resp.json().catch(() => null);
+      if (!data?.access_token || !data?.user?.id) return null;
+      const remember = Boolean(localStorage.getItem(STORAGE_KEY));
+      saveSession(data, remember);
+      return data;
+    } catch {
+      return null;
+    }
+  }
+
+  async function getValidSession() {
+    const s = getSession();
+    if (!s) return null;
+    if (isJwtExpiringSoon(s.access_token, 120)) {
+      const refreshed = await refreshSession(s);
+      if (refreshed) return refreshed;
+      return null;
+    }
+    return s;
+  }
+
+  async function updatePassword(newPassword) {
+    const session = await getValidSession();
+    if (!session?.access_token) {
+      throw new Error("Sessão de recuperação expirada. Solicite um novo link.");
+    }
+    const resp = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
+      method: "PUT",
+      headers: authHeaders({ Authorization: `Bearer ${session.access_token}` }),
+      body: JSON.stringify({ password: newPassword })
+    });
+    const data = await resp.json().catch(() => ({}));
+    if (!resp.ok) {
+      throw new Error(translateError(data.error_description || data.msg || data.message));
+    }
+    try { sessionStorage.removeItem("ralmo_pending_recovery"); } catch {}
+    return true;
+  }
+
+  async function deleteCloudAccount() {
+    const session = await getValidSession();
+    if (!session?.access_token) {
+      throw new Error("Entre na sua conta antes de solicitar a exclusão.");
+    }
+    const resp = await fetch(`${SUPABASE_URL}/functions/v1/ralmo-delete-account`, {
+      method: "POST",
+      headers: authHeaders({ Authorization: `Bearer ${session.access_token}` }),
+      body: JSON.stringify({})
+    });
+    if (!resp.ok) {
+      const data = await resp.json().catch(() => ({}));
+      throw new Error(translateError(data.error || data.msg || "Não foi possível excluir sua conta agora."));
+    }
+    clearSession();
+    return true;
+  }
+
   async function consumeHashSession() {
     const hash = window.location.hash || "";
     if (!hash.includes("access_token=")) return null;
     const params = new URLSearchParams(hash.replace(/^#/, ""));
     const accessToken = params.get("access_token");
     const refreshToken = params.get("refresh_token") || "";
+    const flowType = params.get("type") || "";
     if (!accessToken) return null;
 
     try {
@@ -170,6 +252,9 @@
       if (!user || !user.id) return null;
       const session = { access_token: accessToken, refresh_token: refreshToken, user };
       saveSession(session, true);
+      if (flowType === "recovery") {
+        try { sessionStorage.setItem("ralmo_pending_recovery", "1"); } catch {}
+      }
       window.history.replaceState(null, "", window.location.pathname + window.location.search);
       return session;
     } catch {
@@ -301,7 +386,7 @@
       }
 
       if (metaRow) metaRow.hidden = mode !== "signin";
-      if (altWrap) altWrap.hidden = mode === "recover";
+      if (altWrap) altWrap.hidden = mode !== "signin";
       if (backLinkWrap) backLinkWrap.hidden = mode !== "recover";
 
       updateStrength();
@@ -426,6 +511,8 @@
     SUPABASE_KEY,
     STORAGE_KEY,
     getSession,
+    getValidSession,
+    refreshSession,
     saveSession,
     clearSession,
     translateError,
@@ -434,6 +521,8 @@
     sendMagicLink,
     signInWithGoogle,
     sendPasswordReset,
+    updatePassword,
+    deleteCloudAccount,
     consumeHashSession,
     mountAuthWidget
   };

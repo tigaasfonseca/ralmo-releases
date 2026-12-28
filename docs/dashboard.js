@@ -561,12 +561,6 @@
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && authModal?.classList.contains("open")) closeModal();
   });
-  switchDemoBtn?.addEventListener("click", () => {
-    allRuns = DEMO_RUNS;
-    renderVolumeChart(DEMO_WEEKS, 40);
-    renderFeed();
-  });
-
   const formatPace = (sec) => {
     if (!sec) return "--:--/km";
     const m = Math.floor(sec / 60).toString().padStart(2, "0");
@@ -574,7 +568,58 @@
     return `${m}:${s}/km`;
   };
 
+  let activeCloudSession = null;
+  let showingDemoOverride = false;
+  const demoRankingHtml = document.getElementById("groupRankingList")?.innerHTML || "";
+
+  switchDemoBtn?.addEventListener("click", () => {
+    if (!activeCloudSession) return;
+    if (!showingDemoOverride) {
+      showingDemoOverride = true;
+      allRuns = DEMO_RUNS;
+      renderVolumeChart(DEMO_WEEKS, 40);
+      modeChip.textContent = "Modo Demo";
+      modeChip.classList.remove("is-live");
+      switchDemoBtn.textContent = "Voltar p/ Nuvem";
+      if (document.getElementById("groupRankingList")) {
+        document.getElementById("groupRankingList").innerHTML = demoRankingHtml;
+      }
+      renderFeed();
+    } else {
+      showingDemoOverride = false;
+      switchDemoBtn.textContent = "Ver Demo";
+      loadRealSupabaseData(activeCloudSession).catch(() => {});
+    }
+  });
+
+  const GOAL_META = {
+    COUCH_TO_5K: { title: "Do Zero aos 5K", sub: "Foco em constância e prazer" },
+    FIVE_K: { title: "Desafio 5K", sub: "Base e evolução segura" },
+    TEN_K: { title: "10K Performance", sub: "Resistência e ritmo estável" },
+    FIFTEEN_K: { title: "São Silvestre 15K", sub: "Av. Paulista, SP · Ritmo firme" },
+    EIGHTEEN_K: { title: "Volta da Pampulha 18K", sub: "Belo Horizonte, MG · Longão forte" },
+    HALF_MARATHON: { title: "Meia Maratona 21K", sub: "Construção progressiva de base" },
+    MARATHON: { title: "Maratona 42K", sub: "Foco total em economia e resistência" }
+  };
+
+  function calcWeekStreak(runs) {
+    if (!runs.length) return 0;
+    const DAY = 86_400_000;
+    const now = Date.now();
+    let streak = 0;
+    for (let off = 0; off < 16; off++) {
+      const start = now - (off + 1) * 7 * DAY;
+      const end = now - off * 7 * DAY;
+      const hasRun = runs.some((r) => r.started_at_ms >= start && r.started_at_ms < end);
+      if (hasRun) streak++;
+      else if (off > 0) break;
+    }
+    return streak;
+  }
+
   async function loadRealSupabaseData(session) {
+    activeCloudSession = session;
+    showingDemoOverride = false;
     const headers = { apikey: SUPABASE_KEY, Authorization: `Bearer ${session.access_token}` };
     const [profRes, runsRes] = await Promise.all([
       fetch(`${SUPABASE_URL}/rest/v1/athlete_profiles?user_id=eq.${encodeURIComponent(session.user.id)}&limit=1`, { headers }),
@@ -585,15 +630,39 @@
     const rawRuns = await runsRes.json();
 
     const prof = profiles[0];
-    const displayName = prof?.display_name || session.user.email.split("@")[0];
+    const meta = session.user.user_metadata || {};
+    const displayName = prof?.display_name || meta.full_name || meta.display_name || session.user.email.split("@")[0];
     const initials = displayName.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase() || "AL";
 
     document.getElementById("athleteName").textContent = displayName;
     document.getElementById("athleteAvatar").textContent = initials;
     document.getElementById("athleteMeta").textContent = `${session.user.email} · Sincronizado com nuvem São Paulo`;
-    if (prof?.vdot) {
-      document.getElementById("kpiVdot").textContent = Number(prof.vdot).toFixed(1);
-    }
+
+    // Zera indicadores de Prontidão Demo para nunca misturar com conta real
+    const scoreEl = document.getElementById("readinessScore");
+    const lblEl = document.getElementById("readinessLbl");
+    const arcEl = document.getElementById("readinessArc");
+    if (scoreEl) scoreEl.textContent = "--";
+    if (lblEl) lblEl.textContent = "AGUARDANDO SYNC";
+    if (arcEl) arcEl.setAttribute("stroke-dashoffset", "228");
+    const bioSleep = document.getElementById("bioSleep");
+    const bioHrv = document.getElementById("bioHrv");
+    const bioRhr = document.getElementById("bioRhr");
+    if (bioSleep) bioSleep.textContent = "--";
+    if (bioHrv) bioHrv.textContent = "--";
+    if (bioRhr) bioRhr.textContent = "--";
+    document.getElementById("kpiReadiness").textContent = "--";
+
+    document.getElementById("kpiVdot").textContent = prof?.vdot ? Number(prof.vdot).toFixed(1) : "--";
+    const streak = calcWeekStreak(rawRuns);
+    document.getElementById("kpiStreak").textContent = `${streak} sem`;
+
+    const goalInfo = GOAL_META[String(prof?.goal || "").toUpperCase()] || { title: "Definir no app", sub: "Configure seu objetivo no celular" };
+    const raceNameEl = document.getElementById("targetRaceName");
+    const raceMetaEl = document.getElementById("targetRaceMeta");
+    if (raceNameEl) raceNameEl.textContent = goalInfo.title;
+    if (raceMetaEl) raceMetaEl.textContent = goalInfo.sub;
+
     if (!localStorage.getItem("ralmo_web_tier") && prof?.runner_level) {
       const lvl = String(prof.runner_level).toUpperCase();
       const mapped = lvl === "ADVANCED" ? "performance" : lvl === "INTERMEDIATE" ? "evolution" : "essential";
@@ -603,6 +672,7 @@
     modeChip.textContent = "Nuvem Ativa";
     modeChip.classList.add("is-live");
     switchDemoBtn.hidden = false;
+    switchDemoBtn.textContent = "Ver Demo";
     authActionBtn.textContent = "Sair";
     authActionBtn.dataset.logged = "true";
 
@@ -618,17 +688,87 @@
       realWeeks.push({ label: off === 0 ? "Atual" : `S-${off}`, km: Math.round(km * 10) / 10, runs: wkRuns.length });
     }
     const thisWeekKm = realWeeks[realWeeks.length - 1].km;
-    document.getElementById("kpiWeekKm").textContent = `${thisWeekKm.toFixed(1).replace(".", ",")} / 40`;
-    document.getElementById("weekKmText").textContent = `${thisWeekKm.toFixed(1).replace(".", ",")} / 40 km`;
-    const pct = Math.round((thisWeekKm / 40) * 100);
+    const prevWeekKm = realWeeks[realWeeks.length - 2].km;
+    const targetKm = Math.max(15, Number(prof?.days_per_week || 3) * 6);
+    document.getElementById("kpiWeekKm").textContent = `${thisWeekKm.toFixed(1).replace(".", ",")} / ${targetKm}`;
+    document.getElementById("weekKmText").textContent = `${thisWeekKm.toFixed(1).replace(".", ",")} / ${targetKm} km`;
+    const pct = Math.round((thisWeekKm / targetKm) * 100);
     document.getElementById("weekPctText").textContent = `${Math.min(999, pct)}%`;
     setBar("weekKmBar", pct);
-    renderVolumeChart(realWeeks, 40);
+
+    const volDeltaEl = document.getElementById("volDelta");
+    if (volDeltaEl) {
+      if (prevWeekKm > 0) {
+        const delta = Math.round(((thisWeekKm - prevWeekKm) / prevWeekKm) * 100);
+        volDeltaEl.textContent = `${delta >= 0 ? "+" : ""}${delta}%`;
+      } else {
+        volDeltaEl.textContent = thisWeekKm > 0 ? "NOVA" : "--";
+      }
+    }
+    renderVolumeChart(realWeeks, targetKm);
+
+    // Recalcula Desafios do Mês com corridas reais do mês atual
+    const nowDate = new Date();
+    const monthRuns = rawRuns.filter((r) => {
+      const d = new Date(r.started_at_ms || 0);
+      return d.getFullYear() === nowDate.getFullYear() && d.getMonth() === nowDate.getMonth();
+    });
+    const monthKm = monthRuns.reduce((a, r) => a + (r.distance_meters || 0) / 1000, 0);
+    const monthElev = Math.round(monthRuns.reduce((a, r) => a + (r.elevation_gain_meters || 0), 0));
+    const discDone = Math.min(4, streak);
+    const ch50 = document.getElementById("ch50");
+    const chDisc = document.getElementById("chDisc");
+    const chElev = document.getElementById("chElev");
+    if (ch50) ch50.textContent = `${monthKm.toFixed(1).replace(".", ",")}/50 km`;
+    if (chDisc) chDisc.textContent = `${discDone}/4`;
+    if (chElev) chElev.textContent = `${monthElev}/300 m`;
+    setBar("ch50Bar", Math.round((monthKm / 50) * 100));
+    setBar("chDiscBar", Math.round((discDone / 4) * 100));
+    setBar("chElevBar", Math.round((monthElev / 300) * 100));
+
+    // Isola Ranking do Grupo (sem mostrar nomes falsos do demo)
+    const rankEl = document.getElementById("groupRankingList");
+    if (rankEl) {
+      rankEl.innerHTML = `<div class="rank-row me"><span>#1 ${escapeHtml(displayName)} (você)</span><span class="mono">${thisWeekKm.toFixed(1).replace(".", ",")} km</span></div>
+        <p class="cmd-sub" style="margin-top:10px;font-size:0.78rem;">Crie ou entre em um grupo no app Android para disputar o ranking semanal com seus amigos.</p>`;
+    }
+
+    // Busca rotas reais (run_route_points) para as 5 corridas mais recentes
+    const coordsBySession = new Map();
+    const recentIds = rawRuns.slice(0, 5).map((r) => r.id).filter(Boolean);
+    if (recentIds.length > 0) {
+      try {
+        const inClause = recentIds.map((id) => `"${String(id).replace(/"/g, "")}"`).join(",");
+        const ptsRes = await fetch(
+          `${SUPABASE_URL}/rest/v1/run_route_points?user_id=eq.${encodeURIComponent(session.user.id)}&session_id=in.(${encodeURIComponent(inClause)})&select=session_id,latitude,longitude,heart_rate_bpm&order=timestamp_ms.asc&limit=1500`,
+          { headers }
+        );
+        if (ptsRes.ok) {
+          const pts = await ptsRes.json();
+          const maxHr = Number(prof?.max_hr || 190);
+          pts.forEach((p) => {
+            if (p.latitude == null || p.longitude == null) return;
+            const hr = p.heart_rate_bpm ? Number(p.heart_rate_bpm) : 0;
+            const pctHr = maxHr > 0 && hr > 0 ? hr / maxHr : 0;
+            const z = pctHr >= 0.9 ? 5 : pctHr >= 0.8 ? 4 : pctHr >= 0.7 ? 3 : pctHr >= 0.6 ? 2 : 1;
+            if (!coordsBySession.has(p.session_id)) coordsBySession.set(p.session_id, []);
+            coordsBySession.get(p.session_id).push([Number(p.longitude), Number(p.latitude), z]);
+          });
+        }
+      } catch {
+        // Non-blocking: card renders cleanly without map if points unavailable
+      }
+    }
 
     allRuns = rawRuns.map((r) => {
       const km = (r.distance_meters || 0) / 1000;
       const comp = r.zone_compliance_percent;
       const gradeCls = comp == null ? "grade-ok" : comp >= 80 ? "grade-ok" : comp >= 55 ? "grade-warn" : "grade-protect";
+      const coords = coordsBySession.get(r.id) || [];
+      const zCounts = [0, 0, 0, 0, 0];
+      coords.forEach((c) => { zCounts[(c[2] || 2) - 1]++; });
+      const zTotal = zCounts.reduce((a, b) => a + b, 0);
+      const zoneDist = zTotal > 0 ? zCounts.map((n) => Math.round((n / zTotal) * 100)) : [0, 0, 0, 0, 0];
       return {
         id: r.id,
         category: km >= 10 ? "long" : "z2",
@@ -647,9 +787,9 @@
         gradeCls,
         coachCls: gradeCls === "grade-warn" ? "warn" : gradeCls === "grade-protect" ? "protect" : "",
         verdict: r.guardian_verdict_pt || "Corrida restaurada da nuvem do Ralmo.",
-        zoneDist: [10, 60, 20, 10, 0],
+        zoneDist,
         splits: [],
-        coords: []
+        coords
       };
     });
     renderFeed();
@@ -673,6 +813,41 @@
   tierButtons.forEach((btn) => btn.addEventListener("click", () => applyViewTier(btn.dataset.tier, true)));
   applyViewTier(localStorage.getItem("ralmo_web_tier") || "performance", false);
 
+  // Recovery Modal (when coming back from password-reset email)
+  const recoveryModal = document.getElementById("recoveryModal");
+  document.getElementById("closeRecoveryBtn")?.addEventListener("click", () => {
+    recoveryModal?.classList.remove("open");
+    try { sessionStorage.removeItem("ralmo_pending_recovery"); } catch {}
+  });
+  document.getElementById("recoveryForm")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const errEl = document.getElementById("recoveryError");
+    const okEl = document.getElementById("recoverySuccess");
+    const btn = document.getElementById("recoverySubmitBtn");
+    errEl.style.display = "none";
+    okEl.hidden = true;
+    const pw = document.getElementById("newPasswordInput").value;
+    if (pw.length < 6) {
+      errEl.textContent = "A senha precisa ter pelo menos 6 caracteres.";
+      errEl.style.display = "block";
+      return;
+    }
+    btn.disabled = true;
+    btn.textContent = "Salvando...";
+    try {
+      await window.RalmoAuth.updatePassword(pw);
+      okEl.textContent = "Senha atualizada com sucesso!";
+      okEl.hidden = false;
+      setTimeout(() => recoveryModal?.classList.remove("open"), 1200);
+    } catch (err) {
+      errEl.textContent = err.message || "Falha ao salvar nova senha.";
+      errEl.style.display = "block";
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Salvar nova senha";
+    }
+  });
+
   if (window.RalmoAuth) {
     window.RalmoAuth.mountAuthWidget(document.getElementById("dashAuthWidget"), {
       onSuccess: async (session) => {
@@ -682,35 +857,13 @@
     });
   }
 
-  // Boot (supports magic-link / recovery hash redirect + saved session)
+  // Boot (supports magic-link / recovery hash redirect + auto token refresh)
   (async () => {
     let session = null;
-    // Progressive Web View Tier (Essencial | Evolução | Performance)
-  const dashPage = document.querySelector(".dash-page");
-  const tierButtons = Array.from(document.querySelectorAll("#webTierSwitcher .tier-btn"));
-  function applyViewTier(nextTier, persist = true) {
-    const valid = ["essential", "evolution", "performance"].includes(nextTier) ? nextTier : "performance";
-    dashPage?.setAttribute("data-view-tier", valid);
-    tierButtons.forEach((b) => {
-      const act = b.dataset.tier === valid;
-      b.classList.toggle("is-active", act);
-      b.setAttribute("aria-selected", String(act));
-    });
-    if (persist) {
-      try { localStorage.setItem("ralmo_web_tier", valid); } catch {}
-    }
-  }
-  tierButtons.forEach((btn) => btn.addEventListener("click", () => applyViewTier(btn.dataset.tier, true)));
-  applyViewTier(localStorage.getItem("ralmo_web_tier") || "performance", false);
-
-  if (window.RalmoAuth) {
-      session = (await window.RalmoAuth.consumeHashSession()) || window.RalmoAuth.getSession();
-    } else {
-      try {
-        const raw = localStorage.getItem("ralmo_sb_session");
-        session = raw ? JSON.parse(raw) : null;
-      } catch {
-        session = null;
+    if (window.RalmoAuth) {
+      session = (await window.RalmoAuth.consumeHashSession()) || (await window.RalmoAuth.getValidSession());
+      if (sessionStorage.getItem("ralmo_pending_recovery") === "1") {
+        recoveryModal?.classList.add("open");
       }
     }
 
@@ -719,7 +872,6 @@
         await loadRealSupabaseData(session);
       } catch {
         if (window.RalmoAuth) window.RalmoAuth.clearSession();
-        else localStorage.removeItem("ralmo_sb_session");
         renderFeed();
       }
     } else {

@@ -5,6 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Painel do Atleta — Ralmo</title>
   <meta name="description" content="Painel web do Ralmo com mapas vetoriais MapLibre coloridos por zona cardíaca, prontidão Whoop-style, gráfico semanal interativo e sincronização com o Supabase." />
+  <meta property="og:title" content="Painel do Atleta — Ralmo" />
+  <meta property="og:description" content="Acompanhe suas corridas reais, mapas por zona cardíaca e evolução sincronizados com Android e Wear OS." />
+  <meta property="og:image" content="https://tigaasfonseca.github.io/ralmo-releases/img/hero-02-coast.jpg" />
+  <meta property="og:url" content="https://tigaasfonseca.github.io/ralmo-releases/dashboard.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' rx='6' fill='%2306070a'/%3E%3Cpath d='M4 24L11 4H16L9 24H4Z' fill='%23FF4A26'/%3E%3Cpath d='M12 24L17 10C18.2 6.8 20.6 5 24 5V9.5C22.2 9.5 21.1 10.4 20.5 12L16.3 24H12Z' fill='%23ffffff'/%3E%3Cpath d='M16.5 16H24L22.5 20H15L16.5 16Z' fill='%23FF4A26'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
@@ -111,13 +118,13 @@
               <path class="gauge-track" d="M 20 90 A 52 52 0 1 1 120 90" />
               <path class="gauge-arc" id="readinessArc" d="M 20 90 A 52 52 0 1 1 120 90" stroke-dasharray="228" stroke-dashoffset="27" />
               <text class="gauge-val" x="70" y="66" id="readinessScore">88</text>
-              <text class="gauge-lbl" x="70" y="84">CORPO VOANDO</text>
+              <text class="gauge-lbl" x="70" y="84" id="readinessLbl">CORPO VOANDO</text>
             </svg>
           </div>
           <div class="bio-grid">
-            <div class="bio-cell"><span>Sono</span><strong>7h42</strong></div>
-            <div class="bio-cell tier-hrv-cell"><span>VFC</span><strong>64 ms</strong></div>
-            <div class="bio-cell"><span>Repouso</span><strong>52 bpm</strong></div>
+            <div class="bio-cell"><span>Sono</span><strong id="bioSleep">7h42</strong></div>
+            <div class="bio-cell tier-hrv-cell"><span>VFC</span><strong id="bioHrv">64 ms</strong></div>
+            <div class="bio-cell"><span>Repouso</span><strong id="bioRhr">52 bpm</strong></div>
           </div>
         </div>
 
@@ -199,10 +206,12 @@
             <h3>Ranking do Grupo</h3>
             <span class="meta">SEMANA</span>
           </div>
-          <div class="rank-row me"><span>#1 Tiago (você)</span><span class="mono">32,3 km</span></div>
-          <div class="rank-row"><span>#2 Camila Rocha</span><span class="mono">28,4 km</span></div>
-          <div class="rank-row"><span>#3 Rafael Mendes</span><span class="mono">22,1 km</span></div>
-          <div class="rank-row"><span>#4 Juliana Alves</span><span class="mono">16,8 km</span></div>
+          <div id="groupRankingList">
+            <div class="rank-row me"><span>#1 Tiago (você)</span><span class="mono">32,3 km</span></div>
+            <div class="rank-row"><span>#2 Camila Rocha</span><span class="mono">28,4 km</span></div>
+            <div class="rank-row"><span>#3 Rafael Mendes</span><span class="mono">22,1 km</span></div>
+            <div class="rank-row"><span>#4 Juliana Alves</span><span class="mono">16,8 km</span></div>
+          </div>
         </div>
 
         <div class="dash-card">
@@ -344,6 +353,25 @@
           <span>Ao continuar, você concorda com nossos <a href="termos.html">Termos</a> e <a href="privacidade.html">Privacidade</a>.</span>
         </p>
       </div>
+    </div>
+  </div>
+
+  <!-- Modal Redefinir Senha (ativado ao voltar do link de recuperação) -->
+  <div class="modal-backdrop" id="recoveryModal" role="dialog" aria-modal="true" aria-labelledby="recoveryModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="recoveryModalTitle">Definir nova senha</h2>
+        <button class="icon-btn" id="closeRecoveryBtn" type="button" aria-label="Fechar">
+          <svg class="ico"><use href="#i-x"/></svg>
+        </button>
+      </div>
+      <p class="cmd-sub">Escolha uma nova senha com pelo menos 6 caracteres para a sua conta Ralmo.</p>
+      <form id="recoveryForm">
+        <div class="field"><label for="newPasswordInput">Nova senha</label><input id="newPasswordInput" type="password" required minlength="6" placeholder="Mínimo 6 caracteres" /></div>
+        <p class="form-err" id="recoveryError"></p>
+        <p class="auth-alert is-success" id="recoverySuccess" hidden></p>
+        <button class="btn btn-coral btn-full" id="recoverySubmitBtn" type="submit">Salvar nova senha</button>
+      </form>
     </div>
   </div>
 
