@@ -82,21 +82,26 @@
             <button class="btn btn-outline btn-sm" id="switchDemoBtn" type="button" hidden>Ver Demo</button>
           </div>
           <p class="cmd-sub" id="athleteMeta">São Paulo, SP · Plano 15K São Silvestre · Entre para ver suas corridas reais da nuvem</p>
+          <div class="tier-switcher" id="webTierSwitcher" role="tablist" aria-label="Nível de informações do painel">
+            <button class="tier-btn" type="button" data-tier="essential" role="tab" aria-selected="false">Essencial</button>
+            <button class="tier-btn" type="button" data-tier="evolution" role="tab" aria-selected="false">Evolução</button>
+            <button class="tier-btn is-active" type="button" data-tier="performance" role="tab" aria-selected="true">Performance</button>
+          </div>
         </div>
       </div>
 
       <div class="kpi-strip">
-        <div class="kpi-cell"><span>Prontidão</span><strong class="is-volt" id="kpiReadiness">88%</strong></div>
+        <div class="kpi-cell tier-readiness"><span>Prontidão</span><strong class="is-volt" id="kpiReadiness">88%</strong></div>
         <div class="kpi-cell"><span>Semana</span><strong class="is-coral" id="kpiWeekKm">32,3 / 40</strong></div>
         <div class="kpi-cell"><span>Sequência</span><strong id="kpiStreak">6 sem</strong></div>
-        <div class="kpi-cell"><span>Fôlego</span><strong id="kpiVdot">44.0</strong></div>
+        <div class="kpi-cell tier-perf-only"><span>Fôlego</span><strong id="kpiVdot">44.0</strong></div>
       </div>
     </section>
 
     <div class="dash-layout">
       <!-- ESQUERDA: Prontidão Whoop + Meta + Prova Alvo -->
       <aside class="dash-sticky">
-        <div class="dash-card">
+        <div class="dash-card tier-readiness-card">
           <div class="dash-card-title">
             <h3>Prontidão Matinal</h3>
             <span class="meta">HOJE</span>
@@ -111,7 +116,7 @@
           </div>
           <div class="bio-grid">
             <div class="bio-cell"><span>Sono</span><strong>7h42</strong></div>
-            <div class="bio-cell"><span>VFC</span><strong>64 ms</strong></div>
+            <div class="bio-cell tier-hrv-cell"><span>VFC</span><strong>64 ms</strong></div>
             <div class="bio-cell"><span>Repouso</span><strong>52 bpm</strong></div>
           </div>
         </div>
@@ -165,7 +170,7 @@
 
       <!-- DIREITA: Gráfico SVG 8 Semanas + Desafios + Grupo + Provas BR -->
       <aside class="dash-right">
-        <div class="dash-card">
+        <div class="dash-card tier-vol-card">
           <div class="dash-card-title">
             <h3>Volume · 8 Semanas</h3>
             <span class="meta mono" id="volDelta">+14%</span>

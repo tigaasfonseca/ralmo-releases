@@ -407,7 +407,7 @@
         <div class="activity-metrics">
           <div class="act-metric"><span>Distância</span><strong>${run.distanceKm.toFixed(2).replace(".", ",")} km</strong></div>
           <div class="act-metric"><span>Ritmo</span><strong>${escapeHtml(run.pace)}</strong></div>
-          <div class="act-metric"><span>Ritmo Plano</span><strong>${escapeHtml(run.gap)}</strong></div>
+          <div class="act-metric tier-gap-cell"><span>Ritmo Plano</span><strong>${escapeHtml(run.gap)}</strong></div>
           <div class="act-metric"><span>FC Média</span><strong class="hr-val">${run.avgHr ? escapeHtml(run.avgHr) + " bpm" : "--"}</strong></div>
         </div>
 
@@ -594,6 +594,11 @@
     if (prof?.vdot) {
       document.getElementById("kpiVdot").textContent = Number(prof.vdot).toFixed(1);
     }
+    if (!localStorage.getItem("ralmo_web_tier") && prof?.runner_level) {
+      const lvl = String(prof.runner_level).toUpperCase();
+      const mapped = lvl === "ADVANCED" ? "performance" : lvl === "INTERMEDIATE" ? "evolution" : "essential";
+      applyViewTier(mapped, false);
+    }
 
     modeChip.textContent = "Nuvem Ativa";
     modeChip.classList.add("is-live");
@@ -650,6 +655,24 @@
     renderFeed();
   }
 
+  // Progressive Web View Tier (Essencial | Evolução | Performance)
+  const dashPage = document.querySelector(".dash-page");
+  const tierButtons = Array.from(document.querySelectorAll("#webTierSwitcher .tier-btn"));
+  function applyViewTier(nextTier, persist = true) {
+    const valid = ["essential", "evolution", "performance"].includes(nextTier) ? nextTier : "performance";
+    dashPage?.setAttribute("data-view-tier", valid);
+    tierButtons.forEach((b) => {
+      const act = b.dataset.tier === valid;
+      b.classList.toggle("is-active", act);
+      b.setAttribute("aria-selected", String(act));
+    });
+    if (persist) {
+      try { localStorage.setItem("ralmo_web_tier", valid); } catch {}
+    }
+  }
+  tierButtons.forEach((btn) => btn.addEventListener("click", () => applyViewTier(btn.dataset.tier, true)));
+  applyViewTier(localStorage.getItem("ralmo_web_tier") || "performance", false);
+
   if (window.RalmoAuth) {
     window.RalmoAuth.mountAuthWidget(document.getElementById("dashAuthWidget"), {
       onSuccess: async (session) => {
@@ -662,7 +685,25 @@
   // Boot (supports magic-link / recovery hash redirect + saved session)
   (async () => {
     let session = null;
-    if (window.RalmoAuth) {
+    // Progressive Web View Tier (Essencial | Evolução | Performance)
+  const dashPage = document.querySelector(".dash-page");
+  const tierButtons = Array.from(document.querySelectorAll("#webTierSwitcher .tier-btn"));
+  function applyViewTier(nextTier, persist = true) {
+    const valid = ["essential", "evolution", "performance"].includes(nextTier) ? nextTier : "performance";
+    dashPage?.setAttribute("data-view-tier", valid);
+    tierButtons.forEach((b) => {
+      const act = b.dataset.tier === valid;
+      b.classList.toggle("is-active", act);
+      b.setAttribute("aria-selected", String(act));
+    });
+    if (persist) {
+      try { localStorage.setItem("ralmo_web_tier", valid); } catch {}
+    }
+  }
+  tierButtons.forEach((btn) => btn.addEventListener("click", () => applyViewTier(btn.dataset.tier, true)));
+  applyViewTier(localStorage.getItem("ralmo_web_tier") || "performance", false);
+
+  if (window.RalmoAuth) {
       session = (await window.RalmoAuth.consumeHashSession()) || window.RalmoAuth.getSession();
     } else {
       try {

@@ -133,6 +133,12 @@
     return true;
   }
 
+  function signInWithGoogle(redirectTo) {
+    const target = redirectTo || getDashboardRedirectUrl();
+    const url = `${SUPABASE_URL}/auth/v1/authorize?provider=google&redirect_to=${encodeURIComponent(target)}`;
+    window.location.href = url;
+  }
+
   async function sendPasswordReset(email, redirectTo) {
     const target = redirectTo || getDashboardRedirectUrl();
     const resp = await fetch(`${SUPABASE_URL}/auth/v1/recover?redirect_to=${encodeURIComponent(target)}`, {
@@ -426,6 +432,7 @@
     signIn,
     signUp,
     sendMagicLink,
+    signInWithGoogle,
     sendPasswordReset,
     consumeHashSession,
     mountAuthWidget
