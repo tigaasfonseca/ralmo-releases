@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ralmo Assessorias — Painel do Treinador</title>
+  <meta name="description" content="Sistema de gestão para assessorias e treinadores de corrida: semáforo automático de carga, construtor visual de treinos com envio para Android e Galaxy Watch7, caixa de feedback Inbox Zero e White-Label nos Stories." />
+  <meta property="og:title" content="Ralmo Assessorias — Painel do Treinador" />
+  <meta property="og:description" content="Prescreva treinos por zona e VDOT, acompanhe o semáforo da equipe e mande recados falados direto no fone do aluno." />
+  <meta property="og:image" content="https://ralmo.com.br/img/hero-02-coast.jpg" />
+  <meta property="og:url" content="https://ralmo.com.br/assessoria.html" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://deokorcpgmqhewqlraiu.supabase.co https://lh3.googleusercontent.com https://platform-lookaside.fbsbx.com https://graph.facebook.com https://tiles.openfreemap.org; worker-src 'self' blob:; child-src 'self' blob:; connect-src 'self' https://deokorcpgmqhewqlraiu.supabase.co https://tiles.openfreemap.org; object-src 'none'; base-uri 'self'; form-action 'self'" />
+  <link rel="canonical" href="https://ralmo.com.br/assessoria.html" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' rx='6' fill='%2306070a'/%3E%3Cpath d='M4 24L11 4H16L9 24H4Z' fill='%23FF4A26'/%3E%3Cpath d='M12 24L17 10C18.2 6.8 20.6 5 24 5V9.5C22.2 9.5 21.1 10.4 20.5 12L16.3 24H12Z' fill='%23ffffff'/%3E%3Cpath d='M16.5 16H24L22.5 20H15L16.5 16Z' fill='%23FF4A26'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" integrity="sha384-MinO0mNliZ3vwppuPOUnGa+iq619pfMhLVUXfC4LHwSCvF9H+6P/KO4Q7qBOYV5V" crossorigin="anonymous" />
+  <script src="theme-init.js"></script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <svg class="svg-sprite" aria-hidden="true">
+    <defs>
+      <symbol id="ralmo-mark" viewBox="0 0 28 28">
+        <path d="M4 24L11 4H16L9 24H4Z" fill="#FF4A26"/>
+        <path d="M12 24L17 10C18.2 6.8 20.6 5 24 5V9.5C22.2 9.5 21.1 10.4 20.5 12L16.3 24H12Z" fill="currentColor"/>
+        <path d="M16.5 16H24L22.5 20H15L16.5 16Z" fill="#FF4A26"/>
+      </symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></symbol>
+      <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></symbol>
+      <symbol id="i-send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3Z"/><path d="m9 12 2 2 4-4"/></symbol>
+      <symbol id="i-watch" viewBox="0 0 24 24"><rect x="7" y="6" width="10" height="12" rx="3"/><path d="M9 6l.5-3h5L15 6M9 18l.5 3h5L15 18"/></symbol>
+    </defs>
+  </svg>
+
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-mark" aria-hidden="true"><svg><use href="#ralmo-mark"/></svg></span>
+        Ralmo
+      </a>
+      <nav class="nav-links" aria-label="Navegação principal">
+        <a href="index.html">Início</a>
+        <a href="dashboard.html">Painel Web</a>
+        <a class="active" href="assessoria.html">Assessorias</a>
+        <a href="privacidade.html">Privacidade</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="icon-btn" id="themeToggle" type="button" aria-label="Alternar tema">
+          <svg class="ico" id="themeIcon"><use href="#i-sun"/></svg>
+        </button>
+        <a class="btn btn-coral btn-sm" id="coachAuthBtn" href="entrar.html">Entrar</a>
+        <button class="icon-btn mobile-menu-btn" id="mobileMenuBtn" type="button" aria-label="Abrir menu">
+          <svg class="ico"><use href="#i-menu"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="mobile-drawer" id="mobileDrawer">
+    <a href="index.html">Início</a>
+    <a href="dashboard.html">Painel Web</a>
+    <a href="assessoria.html">Assessorias</a>
+    <a href="privacidade.html">Privacidade</a>
+  </div>
+
+  <main class="container dash-page ass-page">
+    <!-- Banner de Modo Demo -->
+    <div class="ass-demo-banner" id="assDemoBanner" hidden>
+      <div>
+        <strong>Modo Demonstração · Cockpit do Treinador</strong>
+        <span>Explore um elenco de 6 atletas, teste o semáforo automático, monte treinos com blocos Z1–Z5 e responda feedbacks.</span>
+      </div>
+      <div class="ass-demo-actions">
+        <button class="btn btn-outline btn-sm" id="assOpenCreateFromDemo" type="button">Criar minha Assessoria</button>
+        <a class="btn btn-coral btn-sm" href="entrar.html?modo=criar">Entrar / Criar conta</a>
+      </div>
+    </div>
+
+    <!-- Alert / Toast global -->
+    <div class="ass-toast" id="assToast" hidden role="status" aria-live="polite"></div>
+
+    <!-- Tela de criação (para usuários logados sem assessoria própria ainda) -->
+    <section class="ass-setup-card" id="assSetupSection" hidden>
+      <div class="ass-setup-grid">
+        <div>
+          <span class="mono ass-kicker">Ralmo Assessorias · Coach Solo Grátis</span>
+          <h1 class="ass-setup-title">Monte o painel da sua assessoria em 1 minuto.</h1>
+          <p class="ass-setup-sub">
+            Prescreva treinos adaptados por VDOT e Z1–Z5, envie recados falados direto no fone do aluno (Clara &amp; Lucas) e sincronize automaticamente com Android e Galaxy Watch7.
+          </p>
+          <ul class="ass-setup-list">
+            <li><svg class="ico ico-sm"><use href="#i-check"/></svg> Semáforo automático (🟢🟡🔴) com botão 1-clique para aliviar treino</li>
+            <li><svg class="ico ico-sm"><use href="#i-check"/></svg> Consentimento LGPD Art. 11 explícito de cada aluno</li>
+            <li><svg class="ico ico-sm"><use href="#i-check"/></svg> Stories 9:16 White-Label com nome e @instagram da assessoria</li>
+            <li><svg class="ico ico-sm"><use href="#i-check"/></svg> Plano Coach Solo gratuito para até 5 atletas ativos</li>
+          </ul>
+          <button class="btn btn-outline btn-sm" id="assSwitchToDemoBtn" type="button">Explorar Modo Demonstração</button>
+        </div>
+
+        <form class="ass-form-card" id="assCreateForm">
+          <h2 class="ass-card-title">Criar minha Assessoria</h2>
+          <label class="ass-field">
+            <span>Nome da assessoria</span>
+            <input id="createAssName" type="text" required minlength="2" maxlength="120" placeholder="Ex.: Ibirapuera Run Club" />
+          </label>
+          <div class="ass-field-row">
+            <label class="ass-field">
+              <span>Cidade / UF</span>
+              <input id="createAssCity" type="text" maxlength="60" placeholder="São Paulo, SP" />
+            </label>
+            <label class="ass-field">
+              <span>CREF (opcional)</span>
+              <input id="createAssCref" type="text" maxlength="32" placeholder="123456-G/SP" />
+            </label>
+          </div>
+          <div class="ass-field-row">
+            <label class="ass-field">
+              <span>@instagram</span>
+              <input id="createAssIg" type="text" maxlength="40" placeholder="ibirapuerarun" />
+            </label>
+            <label class="ass-field">
+              <span>Cor da marca</span>
+              <input id="createAssColor" type="color" value="#FF4A26" />
+            </label>
+          </div>
+          <div class="auth-alert" id="assCreateError" hidden role="alert"></div>
+          <button class="btn btn-coral btn-full" id="assCreateSubmitBtn" type="submit">Criar assessoria e gerar código</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- COCKPIT PRINCIPAL -->
+    <div id="assCockpit" hidden>
+      <section class="cmd-header ass-header" aria-label="Resumo da assessoria">
+        <div class="cmd-athlete">
+          <div class="ass-brand-badge" id="assBrandBadge">RC</div>
+          <div>
+            <div class="cmd-name-row">
+              <h1 class="cmd-name" id="assTitle">Ralmo Demo Club</h1>
+              <span class="status-chip" id="assPlanBadge">Demo · Scale</span>
+              <span class="ass-code-pill" id="assCodePill">ASS-DEMO</span>
+            </div>
+            <p class="cmd-sub" id="assMeta">São Paulo, SP · CREF 091245-G/SP · @ralmodemorun</p>
+          </div>
+        </div>
+        <div class="kpi-strip">
+          <div class="kpi-cell"><span>Atletas ativos</span><strong id="kpiAthletes">6</strong></div>
+          <div class="kpi-cell"><span>Aderência Z1–Z5</span><strong class="is-volt" id="kpiCompliance">86%</strong></div>
+          <div class="kpi-cell"><span>Alertas</span><strong class="is-coral" id="kpiAlerts">3</strong></div>
+          <div class="kpi-cell"><span>Inbox pendente</span><strong id="kpiInbox">3</strong></div>
+        </div>
+      </section>
+
+      <!-- Abas do Cockpit -->
+      <nav class="ass-tabs" role="tablist" aria-label="Seções do painel do treinador">
+        <button class="ass-tab is-active" type="button" role="tab" data-tab="roster" aria-selected="true">Semáforo &amp; Elenco</button>
+        <button class="ass-tab" type="button" role="tab" data-tab="builder" aria-selected="false">Prescrever Treino</button>
+        <button class="ass-tab" type="button" role="tab" data-tab="inbox" aria-selected="false">
+          Caixa de Feedback <span class="ass-tab-count" id="inboxCountBadge">3</span>
+        </button>
+        <button class="ass-tab" type="button" role="tab" data-tab="settings" aria-selected="false">Convite, Marca &amp; Planos</button>
+      </nav>
+
+      <!-- ABA 1: Semáforo & Elenco -->
+      <section class="ass-panel" id="panel-roster" role="tabpanel">
+        <div class="ass-toolbar">
+          <div class="ass-chip-row" id="squadFilterRow">
+            <button class="ass-chip is-active" type="button" data-squad="Todos">Todos</button>
+            <button class="ass-chip" type="button" data-squad="5K">5K</button>
+            <button class="ass-chip" type="button" data-squad="10K">10K</button>
+            <button class="ass-chip" type="button" data-squad="21K">21K</button>
+            <button class="ass-chip" type="button" data-squad="42K">42K</button>
+            <button class="ass-chip" type="button" data-squad="Iniciantes">Iniciantes</button>
+          </div>
+          <div class="ass-search-wrap">
+            <input id="rosterSearch" type="search" placeholder="Buscar atleta por nome ou status..." />
+          </div>
+        </div>
+
+        <div class="ass-roster-list" id="rosterList"></div>
+      </section>
+
+      <!-- ABA 2: Construtor Visual de Treino -->
+      <section class="ass-panel" id="panel-builder" role="tabpanel" hidden>
+        <div class="ass-builder-grid">
+          <div class="ass-card">
+            <div class="ass-card-head">
+              <div>
+                <span class="mono ass-kicker">Presets Fisiológicos</span>
+                <h2 class="ass-card-title">Construtor Visual de Treino</h2>
+              </div>
+              <span class="ass-watch-pill"><svg class="ico ico-sm"><use href="#i-watch"/></svg> Sync Watch7</span>
+            </div>
+
+            <div class="ass-chip-row ass-preset-row" id="presetRow"></div>
+
+            <div class="ass-field-row">
+              <label class="ass-field">
+                <span>Título do treino</span>
+                <input id="wbTitle" type="text" maxlength="120" value="Limiar Anaeróbico 20'" />
+              </label>
+              <label class="ass-field">
+                <span>Data agendada</span>
+                <input id="wbDate" type="date" />
+              </label>
+            </div>
+
+            <div class="ass-blocks-head">
+              <span class="mono ass-kicker">Blocos do Treino (compatível 1:1 com o App e Watch7)</span>
+              <button class="btn btn-outline btn-sm" id="addBlockBtn" type="button">
+                <svg class="ico ico-sm"><use href="#i-plus"/></svg> Adicionar bloco
+              </button>
+            </div>
+
+            <div class="ass-block-chart" id="wbChartPreview" aria-label="Gráfico proporcional de zonas"></div>
+            <div class="ass-blocks-list" id="wbBlocksList"></div>
+
+            <label class="ass-field">
+              <span>Recado do Treinador (lido no fone pela Clara/Lucas na largada!)</span>
+              <textarea id="wbCoachNote" rows="2" maxlength="280" placeholder="Ex.: Hoje segura a primeira metade em Z2 e solta firme só nos blocos de Z4. Tô de olho no seu batimento!"></textarea>
+            </label>
+          </div>
+
+          <aside class="ass-card ass-builder-side">
+            <span class="mono ass-kicker">Resumo &amp; Envio em Lote</span>
+            <h3 class="ass-card-title" id="wbSummaryTitle">Limiar Anaeróbico 20'</h3>
+            <div class="ass-summary-metrics">
+              <div><span>Duração est.</span><strong id="wbTotalMin">40 min</strong></div>
+              <div><span>Distância est.</span><strong id="wbTotalKm">6,8 km</strong></div>
+              <div><span>Zona foco</span><strong id="wbPrimaryZone">Z4</strong></div>
+            </div>
+
+            <label class="ass-check-row">
+              <input type="checkbox" id="wbAutoVdot" checked />
+              <span>Calcular ritmos automaticamente pelo <strong>VDOT</strong> de cada aluno</span>
+            </label>
+
+            <label class="ass-field">
+              <span>Enviar para</span>
+              <select id="wbTargetType">
+                <option value="all">Todos os atletas ativos</option>
+                <option value="squad">Uma turma específica</option>
+                <option value="athlete">Um atleta individual</option>
+              </select>
+            </label>
+
+            <label class="ass-field" id="wbTargetSquadWrap" hidden>
+              <span>Turma</span>
+              <select id="wbTargetSquad">
+                <option value="5K">5K</option>
+                <option value="10K">10K</option>
+                <option value="21K">21K</option>
+                <option value="42K">42K</option>
+                <option value="Iniciantes">Iniciantes</option>
+                <option value="Geral">Geral</option>
+              </select>
+            </label>
+
+            <label class="ass-field" id="wbTargetAthleteWrap" hidden>
+              <span>Atleta</span>
+              <select id="wbTargetAthlete"></select>
+            </label>
+
+            <button class="btn btn-coral btn-full" id="wbPublishBtn" type="button">
+              <svg class="ico ico-sm"><use href="#i-send"/></svg> Prescrever e enviar pro App + Watch7
+            </button>
+
+            <p class="ass-hint">
+              Quando o aluno abrir o Ralmo, o treino aparece no card <strong>"Treino do seu Treinador"</strong> e já sincroniza com o Galaxy Watch7.
+            </p>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ABA 3: Caixa de Feedback (Inbox Zero) -->
+      <section class="ass-panel" id="panel-inbox" role="tabpanel" hidden>
+        <div class="ass-inbox-head">
+          <div>
+            <span class="mono ass-kicker">Inbox Zero · Resposta instantânea no app do aluno</span>
+            <h2 class="ass-card-title">Caixa de Feedback Pós-Treino</h2>
+          </div>
+          <div class="ass-shortcuts mono">
+            <span><kbd>J</kbd> próximo</span>
+            <span><kbd>K</kbd> anterior</span>
+            <span><kbd>R</kbd> responder</span>
+          </div>
+        </div>
+        <div class="ass-inbox-list" id="inboxList"></div>
+      </section>
+
+      <!-- ABA 4: Convite, Marca White-Label & Planos -->
+      <section class="ass-panel" id="panel-settings" role="tabpanel" hidden>
+        <div class="ass-settings-grid">
+          <div class="ass-card">
+            <span class="mono ass-kicker">Onboarding de Alunos (LGPD Opt-in)</span>
+            <h2 class="ass-card-title">Código de Convite da Assessoria</h2>
+            <p class="ass-muted">Envie este código no WhatsApp. O aluno digita no app Ralmo em <strong>Evolução → Comunidade BR → Minha Assessoria</strong> e escolhe autorizar o compartilhamento de dados.</p>
+            <div class="ass-invite-box">
+              <strong class="mono" id="settingsInviteCode">ASS-DEMO</strong>
+              <div class="ass-invite-actions">
+                <button class="btn btn-outline btn-sm" id="copyInviteCodeBtn" type="button">
+                  <svg class="ico ico-sm"><use href="#i-copy"/></svg> Copiar código
+                </button>
+                <a class="btn btn-coral btn-sm" id="whatsappInviteLink" href="#" target="_blank" rel="noopener noreferrer">Mandar no WhatsApp</a>
+              </div>
+            </div>
+            <div class="ass-lgpd-note">
+              <svg class="ico ico-sm"><use href="#i-shield"/></svg>
+              <span>Nenhum dado cardíaco ou GPS é visível até o atleta marcar explicitamente o consentimento LGPD (Art. 11) no app.</span>
+            </div>
+          </div>
+
+          <form class="ass-card" id="assBrandingForm">
+            <span class="mono ass-kicker">White-Label nos Stories 9:16</span>
+            <h2 class="ass-card-title">Identidade da Assessoria</h2>
+            <label class="ass-field">
+              <span>Nome da assessoria</span>
+              <input id="brandName" type="text" required minlength="2" maxlength="120" />
+            </label>
+            <div class="ass-field-row">
+              <label class="ass-field">
+                <span>Cidade / UF</span>
+                <input id="brandCity" type="text" maxlength="60" />
+              </label>
+              <label class="ass-field">
+                <span>CREF</span>
+                <input id="brandCref" type="text" maxlength="32" />
+              </label>
+            </div>
+            <div class="ass-field-row">
+              <label class="ass-field">
+                <span>@instagram (aparece nos Stories)</span>
+                <input id="brandIg" type="text" maxlength="40" placeholder="suassessoria" />
+              </label>
+              <label class="ass-field">
+                <span>Cor primária</span>
+                <input id="brandColor" type="color" value="#FF4A26" />
+              </label>
+            </div>
+            <button class="btn btn-coral btn-full" id="brandSaveBtn" type="submit">Salvar identidade</button>
+          </form>
+        </div>
+
+        <div class="ass-plans-wrap">
+          <div class="ass-plans-head">
+            <span class="mono ass-kicker">SaaS B2B2C · Sem taxa de 30% das lojas</span>
+            <h2 class="ass-card-title">Planos para Assessorias</h2>
+          </div>
+          <div class="ass-plans-grid">
+            <article class="ass-plan-card is-current">
+              <span class="price-tier">PLG</span>
+              <h3>Coach Solo</h3>
+              <div class="price-num">R$ 0</div>
+              <p class="price-sub">Até 5 alunos ativos · prescrição, semáforo e painel web.</p>
+            </article>
+            <article class="ass-plan-card">
+              <span class="price-tier">Starter</span>
+              <h3>Até 30 alunos</h3>
+              <div class="price-num">R$ 89<small>/mês</small></div>
+              <p class="price-sub">R$ 74/mês no anual · 2 coaches + Ralmo Pro incluso p/ alunos ativos.</p>
+            </article>
+            <article class="ass-plan-card is-featured">
+              <span class="price-tier">Mais popular</span>
+              <h3>Pro · 80 alunos</h3>
+              <div class="price-num">R$ 199<small>/mês</small></div>
+              <p class="price-sub">R$ 169/mês no anual · 5 coaches, lote por VDOT e relatórios completos.</p>
+            </article>
+            <article class="ass-plan-card">
+              <span class="price-tier">Scale</span>
+              <h3>Até 200 alunos</h3>
+              <div class="price-num">R$ 379<small>/mês</small></div>
+              <p class="price-sub">R$ 319/mês no anual · staff ilimitado + White-Label nos Stories.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Modal Raio-X do Atleta -->
+  <div class="modal-backdrop" id="athleteModal" role="dialog" aria-modal="true" aria-labelledby="athleteModalTitle">
+    <div class="modal-card ass-athlete-modal">
+      <div class="auth-modal-head">
+        <span class="auth-kicker" id="athleteModalSquad">Raio-X do Atleta</span>
+        <button class="auth-close-btn" id="closeAthleteModal" type="button" aria-label="Fechar">
+          <svg class="ico"><use href="#i-x"/></svg>
+        </button>
+      </div>
+      <div class="ass-modal-top">
+        <div>
+          <h2 class="auth-heading" id="athleteModalTitle" style="font-size:1.75rem;">Atleta</h2>
+          <p class="auth-sub" id="athleteModalSub" style="margin-bottom:0;"></p>
+        </div>
+        <span class="ass-light-pill" id="athleteModalLight">No ritmo</span>
+      </div>
+      <div class="ass-modal-kpis" id="athleteModalKpis"></div>
+      <div class="ass-modal-map" id="athleteModalMap" aria-label="Mapa da última corrida"></div>
+      <div class="ass-modal-runs" id="athleteModalRuns"></div>
+      <div class="ass-modal-actions">
+        <button class="btn btn-outline btn-sm" id="athleteModalSoftenBtn" type="button">Aliviar próximo treino</button>
+        <button class="btn btn-coral btn-sm" id="athleteModalPrescribeBtn" type="button">Prescrever treino</button>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="container footer-inner">
+      <span class="mono">© 2026 RALMO ASSESSORIAS · TIGAAS.DEV</span>
+      <div class="footer-links">
+        <a href="index.html">Início</a>
+        <a href="dashboard.html">Painel Web</a>
+        <a href="privacidade.html">Privacidade</a>
+        <a href="termos.html">Termos</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" integrity="sha384-SYKAG6cglRMN0RVvhNeBY0r3FYKNOJtznwA0v7B5Vp9tr31xAHsZC0DqkQ/pZDmj" crossorigin="anonymous"></script>
+  <script src="theme.js"></script>
+  <script src="auth.js"></script>
+  <script src="assessoria.js"></script>
+</body>
+</html>

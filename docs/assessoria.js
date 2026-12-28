@@ -1,0 +1,1264 @@
+// Ralmo Assessorias — Cockpit do Treinador (Supabase Multi-Tenant + Modo Demo)
+(function () {
+  "use strict";
+
+  const SUPABASE_URL = "https://deokorcpgmqhewqlraiu.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_NYEpc9sZaIXRX14_tidgew_wML8sw9e";
+
+  const ZONE_COLORS = {
+    Z1: "#3B82F6",
+    Z2: "#16A34A",
+    Z3: "#EAB308",
+    Z4: "#F97316",
+    Z5: "#EF4444"
+  };
+
+  const ZONE_HEIGHTS = { Z1: 38, Z2: 54, Z3: 70, Z4: 86, Z5: 100 };
+
+  const STEP_TYPES = [
+    { value: "WARMUP", label: "Aquecimento" },
+    { value: "EASY", label: "Leve / Base" },
+    { value: "TEMPO", label: "Limiar / Ritmo" },
+    { value: "INTERVAL", label: "Tiro" },
+    { value: "RECOVERY", label: "Recuperação" },
+    { value: "COOLDOWN", label: "Volta à calma" }
+  ];
+
+  const WORKOUT_PRESETS = [
+    {
+      id: "base_z2",
+      label: "Rodagem Z2",
+      title: "Rodagem Base Z2",
+      focus: "Base aeróbica",
+      note: "Ritmo leve, respiração solta. Conversa tranquila o treino inteiro!",
+      blocks: [
+        { type: "WARMUP", title: "Trote solto", targetZone: "Z1", mode: "dur", value: 300 },
+        { type: "EASY", title: "Rodagem Z2", targetZone: "Z2", mode: "dur", value: 1800 },
+        { type: "COOLDOWN", title: "Desaquecimento", targetZone: "Z1", mode: "dur", value: 300 }
+      ]
+    },
+    {
+      id: "limiar_20",
+      label: "Limiar 20'",
+      title: "Limiar Anaeróbico 20'",
+      focus: "Limiar Z4",
+      note: "Segure firme nos 20 min de Z4 sem disparar na largada. Fecha forte!",
+      blocks: [
+        { type: "WARMUP", title: "Aquecimento", targetZone: "Z1", mode: "dur", value: 600 },
+        { type: "TEMPO", title: "Bloco Limiar", targetZone: "Z4", mode: "dur", value: 1200 },
+        { type: "COOLDOWN", title: "Volta à calma", targetZone: "Z1", mode: "dur", value: 600 }
+      ]
+    },
+    {
+      id: "noruegues_4x4",
+      label: "Norueguês 4×4'",
+      title: "Norueguês 4×4' (VO2)",
+      focus: "VO2 Máx",
+      note: "Quatro blocos fortes e constantes. Na pausa, caminhe ou trote bem leve para baixar a FC.",
+      blocks: [
+        { type: "WARMUP", title: "Aquecimento", targetZone: "Z2", mode: "dur", value: 600 },
+        { type: "INTERVAL", title: "Tiro 1 · 4'", targetZone: "Z4", mode: "dur", value: 240 },
+        { type: "RECOVERY", title: "Recuperação", targetZone: "Z1", mode: "dur", value: 180 },
+        { type: "INTERVAL", title: "Tiro 2 · 4'", targetZone: "Z4", mode: "dur", value: 240 },
+        { type: "RECOVERY", title: "Recuperação", targetZone: "Z1", mode: "dur", value: 180 },
+        { type: "INTERVAL", title: "Tiro 3 · 4'", targetZone: "Z5", mode: "dur", value: 240 },
+        { type: "RECOVERY", title: "Recuperação", targetZone: "Z1", mode: "dur", value: 180 },
+        { type: "INTERVAL", title: "Tiro 4 · 4'", targetZone: "Z5", mode: "dur", value: 240 },
+        { type: "COOLDOWN", title: "Desaquecimento", targetZone: "Z1", mode: "dur", value: 480 }
+      ]
+    },
+    {
+      id: "fartlek_10x1",
+      label: "Fartlek 10×1'",
+      title: "Fartlek Sueco 10×1'",
+      focus: "Velocidade",
+      note: "Variações rápidas de 1 minuto com passada leve na volta.",
+      blocks: [
+        { type: "WARMUP", title: "Aquecimento", targetZone: "Z1", mode: "dur", value: 600 },
+        { type: "INTERVAL", title: "Forte 1'", targetZone: "Z5", mode: "dur", value: 60 },
+        { type: "RECOVERY", title: "Solta 1'", targetZone: "Z2", mode: "dur", value: 60 },
+        { type: "INTERVAL", title: "Forte 1'", targetZone: "Z5", mode: "dur", value: 60 },
+        { type: "RECOVERY", title: "Solta 1'", targetZone: "Z2", mode: "dur", value: 60 },
+        { type: "INTERVAL", title: "Forte 1'", targetZone: "Z5", mode: "dur", value: 60 },
+        { type: "RECOVERY", title: "Solta 1'", targetZone: "Z2", mode: "dur", value: 60 },
+        { type: "COOLDOWN", title: "Volta à calma", targetZone: "Z1", mode: "dur", value: 480 }
+      ]
+    },
+    {
+      id: "longao_prog",
+      label: "Longão Prog.",
+      title: "Longão Progressivo 12 km",
+      focus: "Resistência",
+      note: "Primeiros 8 km sobrando em Z2. Só aperte os últimos 4 km em Z3.",
+      blocks: [
+        { type: "WARMUP", title: "Início solto", targetZone: "Z1", mode: "dist", value: 1000 },
+        { type: "EASY", title: "Corpo em Z2", targetZone: "Z2", mode: "dist", value: 7000 },
+        { type: "TEMPO", title: "Progressão Z3", targetZone: "Z3", mode: "dist", value: 3000 },
+        { type: "COOLDOWN", title: "Soltura", targetZone: "Z1", mode: "dist", value: 1000 }
+      ]
+    },
+    {
+      id: "regen",
+      label: "Regenerativo",
+      title: "Regenerativo Pós-Prova",
+      focus: "Recuperação",
+      note: "Zero pressa hoje! Esse treino serve apenas para soltar as pernas e acelerar a recuperação.",
+      blocks: [
+        { type: "EASY", title: "Trote bem leve", targetZone: "Z1", mode: "dur", value: 1500 },
+        { type: "COOLDOWN", title: "Caminhada final", targetZone: "Z1", mode: "dur", value: 300 }
+      ]
+    }
+  ];
+
+  const DEMO_ASSESSORIA = {
+    id: "demo-assessoria",
+    name: "Ibirapuera Run Club",
+    city_state: "São Paulo, SP",
+    cref: "091245-G/SP",
+    invite_code: "ASS-DEMO",
+    plan_tier: "scale",
+    max_athletes: 200,
+    branding: { primaryColor: "#FF4A26", instagram: "ibirapuerarun" }
+  };
+
+  const DEMO_ROSTER = [
+    {
+      user_id: "d1",
+      display_name: "Camila Rocha",
+      squad_label: "21K",
+      consent: true,
+      vdot: 43.2,
+      max_hr: 189,
+      resting_hr: 53,
+      weekly_km: 38.4,
+      compliance: 68,
+      traffic_light: "red",
+      reason: "Incômodo leve no joelho + FC alta no último treino",
+      next_workout_id: "dw1",
+      next_workout_title: "Tiros 6×1000m (Z4)",
+      runs: [
+        { id: "dr1", title: "Rodagem Parque Villa-Lobos", date: "Hoje · 06:15", km: 8.2, pace: "5:28", hr: 164, compliance: 68, grade: "Atenção ao esforço" }
+      ],
+      route: [[-46.7235, -23.5471], [-46.7212, -23.5453], [-46.7185, -23.5468], [-46.7196, -23.5499], [-46.7235, -23.5471]]
+    },
+    {
+      user_id: "d2",
+      display_name: "Rafael Mendes",
+      squad_label: "10K",
+      consent: true,
+      vdot: 47.8,
+      max_hr: 193,
+      resting_hr: 49,
+      weekly_km: 41.0,
+      compliance: 81,
+      traffic_light: "yellow",
+      reason: "ACWR 1.38 · carga semanal subiu rápido",
+      next_workout_id: "dw2",
+      next_workout_title: "Limiar 20' (Z4)",
+      runs: [
+        { id: "dr2", title: "Tempo Run Marginal", date: "Ontem · 06:40", km: 10.0, pace: "4:39", hr: 169, compliance: 81, grade: "Bom controle" }
+      ],
+      route: [[-46.6576, -23.5874], [-46.6524, -23.5858], [-46.6499, -23.5892], [-46.6548, -23.5914], [-46.6576, -23.5874]]
+    },
+    {
+      user_id: "d3",
+      display_name: "Juliana Alves",
+      squad_label: "5K",
+      consent: true,
+      vdot: 39.5,
+      max_hr: 186,
+      resting_hr: 58,
+      weekly_km: 19.6,
+      compliance: 95,
+      traffic_light: "green",
+      reason: "Disciplina impecável em Z2 nas últimas 3 semanas",
+      next_workout_id: "dw3",
+      next_workout_title: "Progressivo 5 km",
+      runs: [
+        { id: "dr3", title: "Base Z2 Ibirapuera", date: "Hoje · 07:05", km: 5.5, pace: "5:54", hr: 141, compliance: 95, grade: "Disciplina de Ouro" }
+      ],
+      route: [[-46.6584, -23.5881], [-46.6549, -23.5854], [-46.6522, -23.5877], [-46.6558, -23.5906], [-46.6584, -23.5881]]
+    },
+    {
+      user_id: "d4",
+      display_name: "Bruno Carvalho",
+      squad_label: "42K",
+      consent: true,
+      vdot: 52.1,
+      max_hr: 184,
+      resting_hr: 45,
+      weekly_km: 64.2,
+      compliance: 92,
+      traffic_light: "green",
+      reason: "Desacoplamento cardíaco de apenas +2.1% no longão",
+      next_workout_id: "dw4",
+      next_workout_title: "Longão 24 km (Maratona)",
+      runs: [
+        { id: "dr4", title: "Longão USP + Ciclovia", date: "Dom · 05:50", km: 22.0, pace: "4:52", hr: 151, compliance: 92, grade: "Disciplina de Ouro" }
+      ],
+      route: [[-46.7290, -23.5605], [-46.7210, -23.5582], [-46.7160, -23.5635], [-46.7240, -23.5665], [-46.7290, -23.5605]]
+    },
+    {
+      user_id: "d5",
+      display_name: "Larissa Souza",
+      squad_label: "Iniciantes",
+      consent: true,
+      vdot: 32.0,
+      max_hr: 191,
+      resting_hr: 66,
+      weekly_km: 11.4,
+      compliance: 88,
+      traffic_light: "yellow",
+      reason: "Largada acelerada nos primeiros 500 m",
+      next_workout_id: "dw5",
+      next_workout_title: "Caminhada + Trote 30'",
+      runs: [
+        { id: "dr5", title: "Trote Guiado 0→5K", date: "Ontem · 19:10", km: 3.6, pace: "7:12", hr: 156, compliance: 88, grade: "No ritmo" }
+      ],
+      route: [[-46.6632, -23.5642], [-46.6601, -23.5625], [-46.6579, -23.5649], [-46.6612, -23.5666], [-46.6632, -23.5642]]
+    },
+    {
+      user_id: "d6",
+      display_name: "Pedro Henrique",
+      squad_label: "10K",
+      consent: false,
+      vdot: null,
+      max_hr: null,
+      resting_hr: null,
+      weekly_km: null,
+      compliance: null,
+      traffic_light: "green",
+      reason: "Aguardando opt-in LGPD no app para liberar telemetria",
+      next_workout_id: null,
+      next_workout_title: "Rodagem Base Z2",
+      runs: [],
+      route: []
+    }
+  ];
+
+  const DEMO_INBOX = [
+    {
+      id: "fb1",
+      athlete_name: "Camila Rocha",
+      squad: "21K",
+      workout_title: "Rodagem Parque Villa-Lobos",
+      when: "Hoje · 07:02",
+      compliance_percent: 68,
+      rpe: 8,
+      pain_level: 1,
+      traffic_light: "red",
+      athlete_comment: "Senti o joelho direito pesar no km 6 e o batimento subiu mesmo reduzindo.",
+      coach_comment: ""
+    },
+    {
+      id: "fb2",
+      athlete_name: "Rafael Mendes",
+      squad: "10K",
+      workout_title: "Tempo Run Marginal",
+      when: "Ontem · 07:45",
+      compliance_percent: 81,
+      rpe: 7,
+      pain_level: 0,
+      traffic_light: "yellow",
+      athlete_comment: "Fechei os últimos 2 km bem forte! Pernas um pouco pesadas hoje.",
+      coach_comment: ""
+    },
+    {
+      id: "fb3",
+      athlete_name: "Juliana Alves",
+      squad: "5K",
+      workout_title: "Base Z2 Ibirapuera",
+      when: "Hoje · 08:10",
+      compliance_percent: 95,
+      rpe: 4,
+      pain_level: 0,
+      traffic_light: "green",
+      athlete_comment: "A voz da Clara segurou muito minha largada! Terminei inteira.",
+      coach_comment: ""
+    }
+  ];
+
+  const state = {
+    isDemo: true,
+    session: null,
+    assessoria: null,
+    roster: [],
+    inbox: [],
+    activeTab: "roster",
+    squadFilter: "Todos",
+    searchQuery: "",
+    activePresetId: "limiar_20",
+    blocks: [],
+    selectedInboxIdx: 0,
+    activeModalAthlete: null,
+    mapInstance: null
+  };
+
+  function $(id) { return document.getElementById(id); }
+
+  function esc(val) {
+    return String(val == null ? "" : val)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function safeHex(val) {
+    const s = String(val || "").trim();
+    return /^#[0-9A-Fa-f]{6}$/.test(s) ? s.toUpperCase() : "#FF4A26";
+  }
+
+  function showToast(msg, isError) {
+    const el = $("assToast");
+    if (!el) return;
+    el.hidden = false;
+    el.textContent = msg;
+    el.classList.toggle("is-error", Boolean(isError));
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => { el.hidden = true; }, 4200);
+  }
+
+  function formatTodayIso(offsetDays) {
+    const d = new Date();
+    d.setDate(d.getDate() + (offsetDays || 0));
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+  }
+
+  function headers(token, extra) {
+    return Object.assign(
+      {
+        apikey: SUPABASE_KEY,
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json"
+      },
+      extra || {}
+    );
+  }
+
+  async function apiFetch(path, options) {
+    const token = state.session?.access_token;
+    if (!token) throw new Error("not_authenticated");
+    const resp = await fetch(`${SUPABASE_URL}${path}`, Object.assign({}, options, {
+      headers: headers(token, options && options.headers)
+    }));
+    const text = await resp.text();
+    let json = null;
+    try { json = text ? JSON.parse(text) : null; } catch { json = null; }
+    if (!resp.ok) {
+      throw new Error((json && (json.message || json.hint || json.error)) || `HTTP ${resp.status}`);
+    }
+    return json;
+  }
+
+  function lightMeta(light) {
+    if (light === "red") return { label: "Atenção", cls: "is-red", dot: "🔴", rank: 0 };
+    if (light === "yellow") return { label: "Observar", cls: "is-yellow", dot: "🟡", rank: 1 };
+    return { label: "No ritmo", cls: "is-green", dot: "🟢", rank: 2 };
+  }
+
+  function initials(name) {
+    const parts = String(name || "A").trim().split(/\s+/).filter(Boolean);
+    return parts.slice(0, 2).map((p) => p[0].toUpperCase()).join("") || "A";
+  }
+
+  function calcVdotPaces(vdot) {
+    const v = Math.max(25, Math.min(75, Number(vdot) || 40));
+    const baseEasy = Math.round(450 - (v - 30) * 4.6);
+    return {
+      Z1: [baseEasy + 45, baseEasy + 85],
+      Z2: [baseEasy, baseEasy + 35],
+      Z3: [baseEasy - 42, baseEasy - 18],
+      Z4: [baseEasy - 72, baseEasy - 50],
+      Z5: [baseEasy - 102, baseEasy - 78]
+    };
+  }
+
+  function initHeaderAndMenu() {
+    const btn = $("mobileMenuBtn");
+    const drawer = $("mobileDrawer");
+    if (btn && drawer) {
+      btn.addEventListener("click", () => drawer.classList.toggle("open"));
+    }
+    const authBtn = $("coachAuthBtn");
+    if (authBtn && state.session?.user) {
+      const label = state.session.user.email ? state.session.user.email.split("@")[0] : "Minha conta";
+      authBtn.textContent = label;
+      authBtn.href = "dashboard.html";
+    }
+  }
+
+  async function boot() {
+    const auth = window.RalmoAuth;
+    let sess = auth ? auth.getSession() : null;
+    if (sess && auth && auth.getValidSession) {
+      sess = (await auth.getValidSession()) || sess;
+    }
+    state.session = sess;
+    initHeaderAndMenu();
+    bindEvents();
+
+    const params = new URLSearchParams(window.location.search);
+    const forceDemo = params.get("demo") === "1";
+
+    if ($("wbDate")) $("wbDate").value = formatTodayIso(0);
+    loadPreset(state.activePresetId);
+
+    if (!sess || forceDemo) {
+      enterDemoMode();
+      return;
+    }
+
+    try {
+      await loadRealAssessoria();
+    } catch (err) {
+      showToast(`Não foi possível carregar sua assessoria (${err.message}). Abrindo Modo Demo.`, true);
+      enterDemoMode();
+    }
+  }
+
+  function enterDemoMode() {
+    state.isDemo = true;
+    state.assessoria = JSON.parse(JSON.stringify(DEMO_ASSESSORIA));
+    state.roster = JSON.parse(JSON.stringify(DEMO_ROSTER));
+    state.inbox = JSON.parse(JSON.stringify(DEMO_INBOX));
+    $("assDemoBanner").hidden = false;
+    $("assSetupSection").hidden = true;
+    $("assCockpit").hidden = false;
+    renderAll();
+  }
+
+  function showSetupForm() {
+    $("assDemoBanner").hidden = true;
+    $("assCockpit").hidden = true;
+    $("assSetupSection").hidden = false;
+  }
+
+  async function loadRealAssessoria() {
+    const uid = state.session.user.id;
+    const memberships = await apiFetch(
+      `/rest/v1/assessoria_members?user_id=eq.${encodeURIComponent(uid)}&status=eq.active&role=in.(owner,head_coach,assistant_coach)&select=assessoria_id,role,assessorias(*)&limit=1`
+    );
+
+    if (!Array.isArray(memberships) || memberships.length === 0 || !memberships[0].assessorias) {
+      showSetupForm();
+      return;
+    }
+
+    state.isDemo = false;
+    state.assessoria = memberships[0].assessorias;
+    $("assDemoBanner").hidden = true;
+    $("assSetupSection").hidden = true;
+    $("assCockpit").hidden = false;
+
+    await refreshRealData();
+    renderAll();
+  }
+
+  async function refreshRealData() {
+    const aid = state.assessoria.id;
+    const members = await apiFetch(
+      `/rest/v1/assessoria_members?assessoria_id=eq.${encodeURIComponent(aid)}&status=eq.active&role=eq.athlete&select=user_id,display_name,squad_label,share_telemetry_consent,joined_at`
+    );
+    const athleteIds = (members || []).map((m) => m.user_id);
+
+    let profilesMap = {};
+    let sessionsByUser = {};
+    let checkinsBySession = {};
+    let workoutsByUser = {};
+
+    if (athleteIds.length > 0) {
+      const idList = athleteIds.map((id) => encodeURIComponent(id)).join(",");
+      const [profiles, sessions, checkins, workouts] = await Promise.all([
+        apiFetch(`/rest/v1/athlete_profiles?user_id=in.(${idList})&select=user_id,vdot,max_hr,resting_hr`).catch(() => []),
+        apiFetch(`/rest/v1/run_sessions?user_id=in.(${idList})&order=started_at_ms.desc&limit=60`).catch(() => []),
+        apiFetch(`/rest/v1/post_run_checkins?user_id=in.(${idList})&limit=60`).catch(() => []),
+        apiFetch(`/rest/v1/prescribed_workouts?assessoria_id=eq.${encodeURIComponent(aid)}&status=in.(scheduled,softened)&order=scheduled_date.asc&limit=100`).catch(() => [])
+      ]);
+
+      (profiles || []).forEach((p) => { profilesMap[p.user_id] = p; });
+      (checkins || []).forEach((c) => { checkinsBySession[`${c.user_id}:${c.session_id}`] = c; });
+      (sessions || []).forEach((s) => {
+        if (!sessionsByUser[s.user_id]) sessionsByUser[s.user_id] = [];
+        sessionsByUser[s.user_id].push(s);
+      });
+      (workouts || []).forEach((w) => {
+        if (!workoutsByUser[w.athlete_user_id]) workoutsByUser[w.athlete_user_id] = [];
+        workoutsByUser[w.athlete_user_id].push(w);
+      });
+    }
+
+    const weekAgoMs = Date.now() - 7 * 86400000;
+    state.roster = (members || []).map((m) => {
+      const consent = Boolean(m.share_telemetry_consent);
+      const prof = profilesMap[m.user_id] || null;
+      const runs = sessionsByUser[m.user_id] || [];
+      const latestRun = runs[0] || null;
+      const latestCheckin = latestRun ? checkinsBySession[`${m.user_id}:${latestRun.id}`] : null;
+      const weeklyKm = consent
+        ? Math.round(runs.filter((r) => r.started_at_ms >= weekAgoMs).reduce((acc, r) => acc + (r.distance_meters || 0) / 1000, 0) * 10) / 10
+        : null;
+      const compliance = consent && latestRun && latestRun.zone_compliance_percent != null
+        ? latestRun.zone_compliance_percent
+        : null;
+      const pain = latestCheckin ? Number(latestCheckin.pain_level || 0) : 0;
+      const rpe = latestCheckin ? Number(latestCheckin.rpe || 0) : 0;
+
+      let light = "green";
+      let reason = consent ? "Evolução consistente dentro do planejado" : "Aguardando opt-in LGPD no app";
+      if (consent) {
+        if (pain >= 2 || (compliance != null && compliance < 65) || rpe >= 9) {
+          light = "red";
+          reason = pain >= 2 ? "Dor reportada no check-in pós-treino" : "Aderência baixa ou esforço muito alto no último treino";
+        } else if (pain === 1 || (compliance != null && compliance < 82) || rpe >= 8) {
+          light = "yellow";
+          reason = pain === 1 ? "Incômodo leve reportado" : "Vale observar carga e recuperação";
+        }
+      }
+
+      const nextW = (workoutsByUser[m.user_id] || [])[0] || null;
+      return {
+        user_id: m.user_id,
+        display_name: m.display_name || "Atleta",
+        squad_label: m.squad_label || "Geral",
+        consent,
+        vdot: prof ? Number(prof.vdot) : null,
+        max_hr: prof ? prof.max_hr : null,
+        resting_hr: prof ? prof.resting_hr : null,
+        weekly_km: weeklyKm,
+        compliance,
+        traffic_light: light,
+        reason,
+        next_workout_id: nextW ? nextW.id : null,
+        next_workout_title: nextW ? nextW.title : null,
+        runs: runs.slice(0, 5).map((r) => ({
+          id: r.id,
+          title: r.title,
+          date: new Date(r.started_at_ms).toLocaleDateString("pt-BR"),
+          km: Math.round((r.distance_meters || 0) / 100) / 10,
+          pace: r.avg_pace_sec_per_km ? formatPace(r.avg_pace_sec_per_km) : "--:--",
+          hr: r.avg_heart_rate_bpm || "--",
+          compliance: r.zone_compliance_percent,
+          grade: r.guardian_grade_pt || "Sincronizado"
+        })),
+        route: []
+      };
+    });
+
+    const fbRows = await apiFetch(
+      `/rest/v1/workout_feedback?assessoria_id=eq.${encodeURIComponent(aid)}&order=created_at.desc&limit=40`
+    ).catch(() => []);
+    const rosterById = {};
+    state.roster.forEach((a) => { rosterById[a.user_id] = a; });
+
+    state.inbox = (fbRows || []).map((f) => ({
+      id: f.id,
+      athlete_name: rosterById[f.athlete_user_id]?.display_name || "Atleta",
+      squad: rosterById[f.athlete_user_id]?.squad_label || "Geral",
+      workout_title: f.session_id ? `Sessão ${f.session_id.slice(0, 8)}` : "Treino prescrito",
+      when: new Date(f.created_at).toLocaleDateString("pt-BR"),
+      compliance_percent: f.compliance_percent,
+      rpe: f.rpe,
+      pain_level: f.pain_level,
+      traffic_light: f.traffic_light || "green",
+      athlete_comment: f.athlete_comment || "Sem observação registrada.",
+      coach_comment: f.coach_comment || ""
+    }));
+  }
+
+  function formatPace(sec) {
+    const s = Math.round(Number(sec) || 0);
+    if (s <= 0 || s > 3599) return "--:--";
+    return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+  }
+
+  function renderAll() {
+    renderHeader();
+    renderRoster();
+    renderBuilderPresets();
+    renderBuilderBlocks();
+    renderAthleteSelect();
+    renderInbox();
+    renderSettings();
+  }
+
+  function renderHeader() {
+    const a = state.assessoria;
+    if (!a) return;
+    const brandColor = safeHex(a.branding?.primaryColor);
+    const badge = $("assBrandBadge");
+    badge.textContent = initials(a.name);
+    badge.style.background = brandColor;
+
+    $("assTitle").textContent = a.name;
+    $("assPlanBadge").textContent = state.isDemo ? "Demo · Scale" : `${(a.plan_tier || "solo").toUpperCase()} · até ${a.max_athletes || 5}`;
+    $("assCodePill").textContent = a.invite_code || "ASS-DEMO";
+    const metaParts = [a.city_state || "Brasil"];
+    if (a.cref) metaParts.push(`CREF ${a.cref}`);
+    if (a.branding?.instagram) metaParts.push(`@${a.branding.instagram.replace(/^@+/, "")}`);
+    $("assMeta").textContent = metaParts.join(" · ");
+
+    const activeCount = state.roster.length;
+    const comps = state.roster.filter((r) => r.compliance != null).map((r) => r.compliance);
+    const avgComp = comps.length ? Math.round(comps.reduce((x, y) => x + y, 0) / comps.length) : 0;
+    const alerts = state.roster.filter((r) => r.traffic_light === "red" || r.traffic_light === "yellow").length;
+    const pendingInbox = state.inbox.filter((f) => !f.coach_comment).length;
+
+    $("kpiAthletes").textContent = String(activeCount);
+    $("kpiCompliance").textContent = comps.length ? `${avgComp}%` : "--";
+    $("kpiAlerts").textContent = String(alerts);
+    $("kpiInbox").textContent = String(pendingInbox);
+    $("inboxCountBadge").textContent = String(pendingInbox);
+  }
+
+  function renderRoster() {
+    const listEl = $("rosterList");
+    if (!listEl) return;
+    const q = state.searchQuery.trim().toLowerCase();
+    const filtered = state.roster
+      .filter((a) => state.squadFilter === "Todos" || a.squad_label === state.squadFilter)
+      .filter((a) => !q || a.display_name.toLowerCase().includes(q) || a.reason.toLowerCase().includes(q))
+      .sort((a, b) => lightMeta(a.traffic_light).rank - lightMeta(b.traffic_light).rank);
+
+    if (filtered.length === 0) {
+      listEl.innerHTML = `<div class="ass-empty"><strong>Nenhum atleta encontrado</strong><p>Compartilhe o código <code>${esc(state.assessoria?.invite_code || "")}</code> na aba Convite para adicionar alunos.</p></div>`;
+      return;
+    }
+
+    listEl.innerHTML = filtered.map((a) => {
+      const meta = lightMeta(a.traffic_light);
+      const canSoften = a.traffic_light !== "green" && (a.next_workout_id || state.isDemo);
+      return `
+        <article class="ass-athlete-row ${meta.cls}" data-athlete-id="${esc(a.user_id)}">
+          <div class="ass-athlete-main">
+            <div class="ass-athlete-avatar">${esc(initials(a.display_name))}</div>
+            <div class="ass-athlete-info">
+              <div class="ass-athlete-top">
+                <strong>${esc(a.display_name)}</strong>
+                <span class="ass-squad-pill">${esc(a.squad_label)}</span>
+                <span class="ass-light-pill ${meta.cls}">${meta.dot} ${esc(meta.label)}</span>
+              </div>
+              <p class="ass-athlete-reason">${esc(a.reason)}</p>
+            </div>
+          </div>
+          <div class="ass-athlete-stats">
+            <div><span>Semana</span><strong>${a.weekly_km != null ? `${a.weekly_km.toFixed(1).replace(".", ",")} km` : "—"}</strong></div>
+            <div><span>Fôlego</span><strong>${a.vdot != null ? a.vdot.toFixed(1) : "—"}</strong></div>
+            <div><span>Alvo</span><strong>${a.compliance != null ? `${a.compliance}%` : "—"}</strong></div>
+          </div>
+          <div class="ass-athlete-actions">
+            ${canSoften ? `<button class="btn btn-outline btn-sm" type="button" data-action="soften" data-athlete-id="${esc(a.user_id)}">Aliviar treino</button>` : ""}
+            <button class="btn btn-coral btn-sm" type="button" data-action="xray" data-athlete-id="${esc(a.user_id)}">Raio-X</button>
+          </div>
+        </article>
+      `;
+    }).join("");
+  }
+
+  function loadPreset(presetId) {
+    const preset = WORKOUT_PRESETS.find((p) => p.id === presetId) || WORKOUT_PRESETS[0];
+    state.activePresetId = preset.id;
+    state.blocks = preset.blocks.map((b, i) => Object.assign({ id: `blk_${i}_${Date.now()}` }, b));
+    if ($("wbTitle")) $("wbTitle").value = preset.title;
+    if ($("wbCoachNote")) $("wbCoachNote").value = preset.note;
+    renderBuilderPresets();
+    renderBuilderBlocks();
+  }
+
+  function renderBuilderPresets() {
+    const row = $("presetRow");
+    if (!row) return;
+    row.innerHTML = WORKOUT_PRESETS.map((p) => `
+      <button class="ass-chip ${p.id === state.activePresetId ? "is-active" : ""}" type="button" data-preset="${esc(p.id)}">${esc(p.label)}</button>
+    `).join("");
+  }
+
+  function estimateTotals() {
+    let totalSec = 0;
+    let totalKm = 0;
+    let maxZone = 1;
+    state.blocks.forEach((b) => {
+      const zNum = Number(String(b.targetZone).replace("Z", "")) || 2;
+      if (zNum > maxZone) maxZone = zNum;
+      const paceSec = zNum >= 5 ? 255 : zNum === 4 ? 280 : zNum === 3 ? 310 : zNum === 2 ? 345 : 395;
+      if (b.mode === "dist") {
+        const m = Math.max(100, Number(b.value) || 1000);
+        totalKm += m / 1000;
+        totalSec += (m / 1000) * paceSec;
+      } else {
+        const s = Math.max(15, Number(b.value) || 300);
+        totalSec += s;
+        totalKm += s / paceSec;
+      }
+    });
+    return {
+      minutes: Math.max(1, Math.round(totalSec / 60)),
+      km: Math.round(totalKm * 10) / 10,
+      primaryZone: `Z${Math.min(5, Math.max(1, maxZone))}`
+    };
+  }
+
+  function renderBuilderBlocks() {
+    const chart = $("wbChartPreview");
+    const list = $("wbBlocksList");
+    if (!chart || !list) return;
+
+    chart.innerHTML = state.blocks.map((b) => {
+      const w = b.mode === "dist" ? Math.max(1, (Number(b.value) || 1000) / 300) : Math.max(1, (Number(b.value) || 300) / 60);
+      const h = ZONE_HEIGHTS[b.targetZone] || 54;
+      const c = ZONE_COLORS[b.targetZone] || "#16A34A";
+      return `<span class="ass-bar-seg" title="${esc(b.title)} (${esc(b.targetZone)})" style="flex:${w.toFixed(1)};height:${h}%;background:${c};"></span>`;
+    }).join("");
+
+    list.innerHTML = state.blocks.map((b, idx) => {
+      const valDisplay = b.mode === "dist" ? Number(b.value) || 1000 : Math.round((Number(b.value) || 300) / 60);
+      return `
+        <div class="ass-block-row" data-idx="${idx}">
+          <span class="ass-block-dot" style="background:${ZONE_COLORS[b.targetZone] || "#16A34A"};"></span>
+          <input type="text" data-field="title" value="${esc(b.title)}" placeholder="Nome do bloco" />
+          <select data-field="type">
+            ${STEP_TYPES.map((t) => `<option value="${t.value}" ${b.type === t.value ? "selected" : ""}>${t.label}</option>`).join("")}
+          </select>
+          <select data-field="targetZone">
+            ${["Z1", "Z2", "Z3", "Z4", "Z5"].map((z) => `<option value="${z}" ${b.targetZone === z ? "selected" : ""}>${z}</option>`).join("")}
+          </select>
+          <select data-field="mode">
+            <option value="dur" ${b.mode === "dur" ? "selected" : ""}>min</option>
+            <option value="dist" ${b.mode === "dist" ? "selected" : ""}>m</option>
+          </select>
+          <input type="number" class="ass-num-input" data-field="value" min="1" max="50000" value="${valDisplay}" />
+          <button class="icon-btn ass-del-btn" type="button" data-action="remove-block" data-idx="${idx}" aria-label="Remover bloco">
+            <svg class="ico ico-sm"><use href="#i-trash"/></svg>
+          </button>
+        </div>
+      `;
+    }).join("");
+
+    const totals = estimateTotals();
+    $("wbSummaryTitle").textContent = ($("wbTitle")?.value || "Treino sem título").trim();
+    $("wbTotalMin").textContent = `${totals.minutes} min`;
+    $("wbTotalKm").textContent = `${totals.km.toFixed(1).replace(".", ",")} km`;
+    $("wbPrimaryZone").textContent = totals.primaryZone;
+  }
+
+  function renderAthleteSelect() {
+    const sel = $("wbTargetAthlete");
+    if (!sel) return;
+    sel.innerHTML = state.roster.map((a) => `<option value="${esc(a.user_id)}">${esc(a.display_name)} (${esc(a.squad_label)})</option>`).join("");
+  }
+
+  function renderInbox() {
+    const el = $("inboxList");
+    if (!el) return;
+    if (state.inbox.length === 0) {
+      el.innerHTML = `<div class="ass-empty"><strong>Caixa zerada!</strong><p>Assim que seus alunos concluírem treinos e enviarem check-in, tudo aparece aqui.</p></div>`;
+      return;
+    }
+
+    el.innerHTML = state.inbox.map((item, idx) => {
+      const meta = lightMeta(item.traffic_light);
+      const selected = idx === state.selectedInboxIdx;
+      return `
+        <article class="ass-inbox-card ${selected ? "is-selected" : ""}" data-inbox-idx="${idx}">
+          <div class="ass-inbox-top">
+            <div>
+              <strong>${esc(item.athlete_name)}</strong>
+              <span class="ass-squad-pill">${esc(item.squad)}</span>
+              <span class="ass-muted"> · ${esc(item.workout_title)} · ${esc(item.when)}</span>
+            </div>
+            <span class="ass-light-pill ${meta.cls}">${meta.dot} ${item.compliance_percent != null ? `${item.compliance_percent}% alvo` : esc(meta.label)}</span>
+          </div>
+          <div class="ass-inbox-metrics mono">
+            <span>Esforço (RPE): <strong>${item.rpe != null ? `${item.rpe}/10` : "—"}</strong></span>
+            <span>Dor: <strong>${item.pain_level != null ? `${item.pain_level}/10` : "0/10"}</strong></span>
+            ${item.coach_comment ? `<span class="ass-replied-tag">Respondido</span>` : ""}
+          </div>
+          <p class="ass-inbox-comment">"${esc(item.athlete_comment)}"</p>
+          <div class="ass-reply-row">
+            <input type="text" data-reply-input="${idx}" value="${esc(item.coach_comment)}" placeholder="Escreva seu retorno (vai direto pro app do aluno)..." />
+            <button class="btn btn-coral btn-sm" type="button" data-action="send-reply" data-idx="${idx}">Enviar</button>
+          </div>
+        </article>
+      `;
+    }).join("");
+  }
+
+  function renderSettings() {
+    const a = state.assessoria;
+    if (!a) return;
+    $("settingsInviteCode").textContent = a.invite_code;
+    const msg = encodeURIComponent(`Bora treinar com a ${a.name} no Ralmo! Baixe o app, vá em Evolução > Comunidade BR > Minha Assessoria e use o código: ${a.invite_code}`);
+    $("whatsappInviteLink").href = `https://wa.me/?text=${msg}`;
+
+    $("brandName").value = a.name || "";
+    $("brandCity").value = a.city_state || "";
+    $("brandCref").value = a.cref || "";
+    $("brandIg").value = (a.branding?.instagram || "").replace(/^@+/, "");
+    $("brandColor").value = safeHex(a.branding?.primaryColor);
+  }
+
+  function switchTab(tab) {
+    state.activeTab = tab;
+    document.querySelectorAll(".ass-tab").forEach((b) => {
+      const active = b.dataset.tab === tab;
+      b.classList.toggle("is-active", active);
+      b.setAttribute("aria-selected", active ? "true" : "false");
+    });
+    ["roster", "builder", "inbox", "settings"].forEach((id) => {
+      const p = $(`panel-${id}`);
+      if (p) p.hidden = id !== tab;
+    });
+  }
+
+  async function softenAthleteWorkout(athleteId) {
+    const athlete = state.roster.find((a) => a.user_id === athleteId);
+    if (!athlete) return;
+    if (state.isDemo) {
+      athlete.traffic_light = "green";
+      athlete.reason = "Treino suavizado para Rodagem Regenerativa Z2 (-25% volume)";
+      athlete.next_workout_title = `${athlete.next_workout_title || "Treino"} (Leve)`;
+      renderHeader();
+      renderRoster();
+      showToast(`Treino de ${athlete.display_name} suavizado para Z2 leve (Demo).`);
+      return;
+    }
+    if (!athlete.next_workout_id) {
+      showToast(`${athlete.display_name} ainda não tem treino futuro agendado para suavizar.`, true);
+      return;
+    }
+    try {
+      await apiFetch("/rest/v1/rpc/soften_prescribed_workout", {
+        method: "POST",
+        body: JSON.stringify({
+          p_workout_id: athlete.next_workout_id,
+          p_coach_note: "Hoje reduzimos o volume e mantivemos em Z2 leve para proteger sua recuperação."
+        })
+      });
+      await refreshRealData();
+      renderAll();
+      showToast(`Treino de ${athlete.display_name} suavizado no app + Watch7!`);
+    } catch (err) {
+      showToast(`Erro ao suavizar treino: ${err.message}`, true);
+    }
+  }
+
+  function openAthleteModal(athleteId) {
+    const athlete = state.roster.find((a) => a.user_id === athleteId);
+    if (!athlete) return;
+    state.activeModalAthlete = athlete;
+    const meta = lightMeta(athlete.traffic_light);
+    $("athleteModalSquad").textContent = `Raio-X do Atleta · Turma ${athlete.squad_label}`;
+    $("athleteModalTitle").textContent = athlete.display_name;
+    $("athleteModalSub").textContent = athlete.reason;
+    const lightEl = $("athleteModalLight");
+    lightEl.className = `ass-light-pill ${meta.cls}`;
+    lightEl.textContent = `${meta.dot} ${meta.label}`;
+
+    $("athleteModalKpis").innerHTML = `
+      <div><span>Semanal</span><strong>${athlete.weekly_km != null ? `${athlete.weekly_km.toFixed(1).replace(".", ",")} km` : "—"}</strong></div>
+      <div><span>Fôlego (VDOT)</span><strong>${athlete.vdot != null ? athlete.vdot.toFixed(1) : "—"}</strong></div>
+      <div><span>FC Máx / Rep</span><strong>${athlete.max_hr ? `${athlete.max_hr}/${athlete.resting_hr || "--"}` : "—"}</strong></div>
+      <div><span>Aderência</span><strong>${athlete.compliance != null ? `${athlete.compliance}%` : "—"}</strong></div>
+    `;
+
+    $("athleteModalRuns").innerHTML = athlete.runs.length
+      ? athlete.runs.map((r) => `
+          <div class="ass-modal-run-row">
+            <div><strong>${esc(r.title)}</strong><span>${esc(r.date)} · ${esc(r.grade)}</span></div>
+            <div class="mono"><strong>${r.km} km</strong> · ${esc(r.pace)}/km · ${esc(r.hr)} bpm</div>
+          </div>
+        `).join("")
+      : `<p class="ass-muted">${athlete.consent ? "Nenhuma corrida sincronizada ainda." : "Este atleta ainda não autorizou o compartilhamento LGPD no app."}</p>`;
+
+    $("athleteModal").classList.add("open");
+    renderModalMap(athlete);
+  }
+
+  function renderModalMap(athlete) {
+    const container = $("athleteModalMap");
+    if (!container) return;
+    if (state.mapInstance) {
+      try { state.mapInstance.remove(); } catch {}
+      state.mapInstance = null;
+    }
+    if (!athlete.route || athlete.route.length < 2 || typeof window.maplibregl === "undefined") {
+      container.innerHTML = `<div class="ass-map-empty">Sem rota GPS recente disponível para visualização.</div>`;
+      return;
+    }
+    container.innerHTML = "";
+    const isLight = document.documentElement.dataset.theme === "light";
+    const styleUrl = isLight
+      ? "https://tiles.openfreemap.org/styles/positron"
+      : "https://tiles.openfreemap.org/styles/dark";
+    try {
+      const map = new window.maplibregl.Map({
+        container,
+        style: styleUrl,
+        center: athlete.route[0],
+        zoom: 14,
+        attributionControl: false
+      });
+      map.on("load", () => {
+        map.addSource("route", {
+          type: "geojson",
+          data: { type: "Feature", geometry: { type: "LineString", coordinates: athlete.route } }
+        });
+        map.addLayer({
+          id: "route-line",
+          type: "line",
+          source: "route",
+          paint: { "line-color": safeHex(state.assessoria?.branding?.primaryColor), "line-width": 4 }
+        });
+        const bounds = athlete.route.reduce(
+          (b, pt) => b.extend(pt),
+          new window.maplibregl.LngLatBounds(athlete.route[0], athlete.route[0])
+        );
+        map.fitBounds(bounds, { padding: 28, duration: 0 });
+      });
+      state.mapInstance = map;
+    } catch {
+      container.innerHTML = `<div class="ass-map-empty">Mapa indisponível neste navegador.</div>`;
+    }
+  }
+
+  function closeAthleteModal() {
+    $("athleteModal").classList.remove("open");
+    if (state.mapInstance) {
+      try { state.mapInstance.remove(); } catch {}
+      state.mapInstance = null;
+    }
+  }
+
+  async function publishPrescribedWorkout() {
+    const title = ($("wbTitle").value || "").trim();
+    if (title.length < 2) {
+      showToast("Dê um título curto para o treino.", true);
+      return;
+    }
+    if (state.blocks.length === 0) {
+      showToast("Adicione pelo menos 1 bloco ao treino.", true);
+      return;
+    }
+    const scheduledDate = $("wbDate").value || formatTodayIso(0);
+    const coachNote = ($("wbCoachNote").value || "").trim();
+    const autoVdot = $("wbAutoVdot").checked;
+    const targetType = $("wbTargetType").value;
+    const squad = $("wbTargetSquad").value;
+    const singleAthleteId = $("wbTargetAthlete").value;
+    const totals = estimateTotals();
+
+    let targets = state.roster;
+    if (targetType === "squad") targets = state.roster.filter((a) => a.squad_label === squad);
+    if (targetType === "athlete") targets = state.roster.filter((a) => a.user_id === singleAthleteId);
+
+    if (targets.length === 0) {
+      showToast("Nenhum atleta selecionado para receber este treino.", true);
+      return;
+    }
+
+    if (state.isDemo) {
+      showToast(`Treino "${title}" enviado para ${targets.length} atleta(s) no modo Demo!`);
+      return;
+    }
+
+    try {
+      const rows = targets.map((a) => {
+        const paces = autoVdot && a.vdot ? calcVdotPaces(a.vdot) : null;
+        const steps = state.blocks.map((b, i) => {
+          const zPaces = paces ? paces[b.targetZone] : null;
+          return {
+            id: `s${i + 1}`,
+            type: b.type,
+            title: b.title || `Bloco ${i + 1}`,
+            targetZone: b.targetZone,
+            targetDurationSec: b.mode === "dur" ? Math.max(15, Number(b.value) || 300) : null,
+            targetDistanceMeters: b.mode === "dist" ? Math.max(100, Number(b.value) || 1000) : null,
+            targetPaceMinSecPerKm: zPaces ? zPaces[0] : null,
+            targetPaceMaxSecPerKm: zPaces ? zPaces[1] : null,
+            notesPt: i === 0 && coachNote ? coachNote : null
+          };
+        });
+        return {
+          assessoria_id: state.assessoria.id,
+          athlete_user_id: a.user_id,
+          coach_user_id: state.session.user.id,
+          scheduled_date: scheduledDate,
+          title,
+          focus_label: `${totals.primaryZone} · ${state.assessoria.name}`,
+          primary_zone: totals.primaryZone,
+          estimated_km: totals.km,
+          estimated_min: totals.minutes,
+          coach_note_pt: coachNote || null,
+          steps_json: steps,
+          status: "scheduled"
+        };
+      });
+
+      await apiFetch("/rest/v1/prescribed_workouts", {
+        method: "POST",
+        headers: { Prefer: "return=minimal" },
+        body: JSON.stringify(rows)
+      });
+      await refreshRealData();
+      renderAll();
+      showToast(`Treino "${title}" enviado para ${targets.length} atleta(s)!`);
+    } catch (err) {
+      showToast(`Falha ao prescrever treino: ${err.message}`, true);
+    }
+  }
+
+  async function sendInboxReply(idx) {
+    const item = state.inbox[idx];
+    if (!item) return;
+    const input = document.querySelector(`[data-reply-input="${idx}"]`);
+    const text = (input ? input.value : "").trim();
+    if (!text) {
+      showToast("Escreva um retorno antes de enviar.", true);
+      return;
+    }
+
+    if (state.isDemo) {
+      item.coach_comment = text;
+      renderHeader();
+      renderInbox();
+      showToast(`Resposta enviada para ${item.athlete_name} (Demo)!`);
+      return;
+    }
+
+    try {
+      await apiFetch(`/rest/v1/workout_feedback?id=eq.${encodeURIComponent(item.id)}`, {
+        method: "PATCH",
+        headers: { Prefer: "return=minimal" },
+        body: JSON.stringify({
+          coach_comment: text,
+          coach_reviewed_at: new Date().toISOString()
+        })
+      });
+      item.coach_comment = text;
+      renderHeader();
+      renderInbox();
+      showToast(`Resposta salva e enviada ao app de ${item.athlete_name}!`);
+    } catch (err) {
+      showToast(`Erro ao enviar resposta: ${err.message}`, true);
+    }
+  }
+
+  function bindEvents() {
+    document.querySelectorAll(".ass-tab").forEach((b) => {
+      b.addEventListener("click", () => switchTab(b.dataset.tab));
+    });
+
+    $("squadFilterRow")?.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-squad]");
+      if (!btn) return;
+      state.squadFilter = btn.dataset.squad;
+      document.querySelectorAll("#squadFilterRow .ass-chip").forEach((c) => {
+        c.classList.toggle("is-active", c === btn);
+      });
+      renderRoster();
+    });
+
+    $("rosterSearch")?.addEventListener("input", (e) => {
+      state.searchQuery = e.target.value || "";
+      renderRoster();
+    });
+
+    $("rosterList")?.addEventListener("click", (e) => {
+      const actBtn = e.target.closest("[data-action]");
+      if (!actBtn) return;
+      if (actBtn.dataset.action === "soften") softenAthleteWorkout(actBtn.dataset.athleteId);
+      if (actBtn.dataset.action === "xray") openAthleteModal(actBtn.dataset.athleteId);
+    });
+
+    $("presetRow")?.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-preset]");
+      if (btn) loadPreset(btn.dataset.preset);
+    });
+
+    $("wbTitle")?.addEventListener("input", renderBuilderBlocks);
+
+    $("addBlockBtn")?.addEventListener("click", () => {
+      state.blocks.push({ id: `blk_${Date.now()}`, type: "EASY", title: "Novo bloco", targetZone: "Z2", mode: "dur", value: 300 });
+      renderBuilderBlocks();
+    });
+
+    $("wbBlocksList")?.addEventListener("click", (e) => {
+      const del = e.target.closest("[data-action='remove-block']");
+      if (!del) return;
+      const idx = Number(del.dataset.idx);
+      state.blocks.splice(idx, 1);
+      renderBuilderBlocks();
+    });
+
+    $("wbBlocksList")?.addEventListener("change", (e) => {
+      const row = e.target.closest(".ass-block-row");
+      if (!row) return;
+      const idx = Number(row.dataset.idx);
+      const b = state.blocks[idx];
+      if (!b) return;
+      const field = e.target.dataset.field;
+      if (field === "title") b.title = e.target.value;
+      if (field === "type") b.type = e.target.value;
+      if (field === "targetZone") b.targetZone = e.target.value;
+      if (field === "mode") {
+        b.mode = e.target.value;
+        b.value = b.mode === "dist" ? 1000 : 300;
+      }
+      if (field === "value") {
+        const n = Math.max(1, Number(e.target.value) || 1);
+        b.value = b.mode === "dist" ? n : n * 60;
+      }
+      renderBuilderBlocks();
+    });
+
+    $("wbTargetType")?.addEventListener("change", (e) => {
+      $("wbTargetSquadWrap").hidden = e.target.value !== "squad";
+      $("wbTargetAthleteWrap").hidden = e.target.value !== "athlete";
+    });
+
+    $("wbPublishBtn")?.addEventListener("click", publishPrescribedWorkout);
+
+    $("inboxList")?.addEventListener("click", (e) => {
+      const sendBtn = e.target.closest("[data-action='send-reply']");
+      if (sendBtn) {
+        sendInboxReply(Number(sendBtn.dataset.idx));
+        return;
+      }
+      const card = e.target.closest("[data-inbox-idx]");
+      if (card) {
+        state.selectedInboxIdx = Number(card.dataset.inboxIdx);
+        document.querySelectorAll(".ass-inbox-card").forEach((c, i) => c.classList.toggle("is-selected", i === state.selectedInboxIdx));
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (state.activeTab !== "inbox") return;
+      const tag = (e.target && e.target.tagName) || "";
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if (e.key === "j" || e.key === "J") {
+        state.selectedInboxIdx = Math.min(state.inbox.length - 1, state.selectedInboxIdx + 1);
+        renderInbox();
+      } else if (e.key === "k" || e.key === "K") {
+        state.selectedInboxIdx = Math.max(0, state.selectedInboxIdx - 1);
+        renderInbox();
+      } else if (e.key === "r" || e.key === "R") {
+        e.preventDefault();
+        const input = document.querySelector(`[data-reply-input="${state.selectedInboxIdx}"]`);
+        if (input) input.focus();
+      }
+    });
+
+    $("copyInviteCodeBtn")?.addEventListener("click", () => {
+      const code = state.assessoria?.invite_code || "";
+      if (!code) return;
+      navigator.clipboard?.writeText(code).then(
+        () => showToast(`Código ${code} copiado!`),
+        () => showToast(`Código: ${code}`)
+      );
+    });
+
+    $("assBrandingForm")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const name = $("brandName").value.trim();
+      const city = $("brandCity").value.trim() || "Brasil";
+      const cref = $("brandCref").value.trim() || null;
+      const ig = $("brandIg").value.trim().replace(/^@+/, "");
+      const color = safeHex($("brandColor").value);
+
+      state.assessoria.name = name;
+      state.assessoria.city_state = city;
+      state.assessoria.cref = cref;
+      state.assessoria.branding = Object.assign({}, state.assessoria.branding, { primaryColor: color, instagram: ig });
+
+      if (state.isDemo) {
+        renderHeader();
+        renderSettings();
+        showToast("Identidade atualizada na prévia (Demo)!");
+        return;
+      }
+
+      try {
+        await apiFetch(`/rest/v1/assessorias?id=eq.${encodeURIComponent(state.assessoria.id)}`, {
+          method: "PATCH",
+          headers: { Prefer: "return=minimal" },
+          body: JSON.stringify({
+            name,
+            city_state: city,
+            cref,
+            branding: state.assessoria.branding
+          })
+        });
+        renderHeader();
+        renderSettings();
+        showToast("Identidade White-Label salva!");
+      } catch (err) {
+        showToast(`Erro ao salvar identidade: ${err.message}`, true);
+      }
+    });
+
+    $("assOpenCreateFromDemo")?.addEventListener("click", () => {
+      if (state.session) showSetupForm();
+      else window.location.href = "entrar.html?modo=criar";
+    });
+    $("assSwitchToDemoBtn")?.addEventListener("click", enterDemoMode);
+
+    $("assCreateForm")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const errBox = $("assCreateError");
+      errBox.hidden = true;
+      const btn = $("assCreateSubmitBtn");
+      btn.disabled = true;
+      try {
+        const created = await apiFetch("/rest/v1/rpc/create_assessoria", {
+          method: "POST",
+          body: JSON.stringify({
+            p_name: $("createAssName").value.trim(),
+            p_city_state: $("createAssCity").value.trim() || "Brasil",
+            p_cref: $("createAssCref").value.trim() || null,
+            p_instagram: $("createAssIg").value.trim().replace(/^@+/, "") || null,
+            p_primary_color: safeHex($("createAssColor").value)
+          })
+        });
+        state.isDemo = false;
+        state.assessoria = created;
+        $("assSetupSection").hidden = true;
+        $("assCockpit").hidden = false;
+        await refreshRealData();
+        renderAll();
+        showToast(`Assessoria criada! Código de convite: ${created.invite_code}`);
+      } catch (err) {
+        errBox.hidden = false;
+        errBox.textContent = `Não foi possível criar: ${err.message}`;
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    $("closeAthleteModal")?.addEventListener("click", closeAthleteModal);
+    $("athleteModal")?.addEventListener("click", (e) => {
+      if (e.target === $("athleteModal")) closeAthleteModal();
+    });
+    $("athleteModalSoftenBtn")?.addEventListener("click", () => {
+      if (state.activeModalAthlete) {
+        softenAthleteWorkout(state.activeModalAthlete.user_id);
+        closeAthleteModal();
+      }
+    });
+    $("athleteModalPrescribeBtn")?.addEventListener("click", () => {
+      if (state.activeModalAthlete) {
+        $("wbTargetType").value = "athlete";
+        $("wbTargetSquadWrap").hidden = true;
+        $("wbTargetAthleteWrap").hidden = false;
+        $("wbTargetAthlete").value = state.activeModalAthlete.user_id;
+        closeAthleteModal();
+        switchTab("builder");
+      }
+    });
+  }
+
+  document.addEventListener("DOMContentLoaded", boot);
+})();
