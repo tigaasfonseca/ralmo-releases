@@ -549,11 +549,18 @@
   const closeModal = () => authModal?.classList.remove("open");
   authActionBtn?.addEventListener("click", () => {
     if (authActionBtn.dataset.logged === "true") {
-      localStorage.removeItem("ralmo_sb_session");
+      if (window.RalmoAuth) window.RalmoAuth.clearSession();
+      else localStorage.removeItem("ralmo_sb_session");
       location.reload();
     } else openModal();
   });
   document.getElementById("closeModalBtn")?.addEventListener("click", closeModal);
+  authModal?.addEventListener("click", (e) => {
+    if (e.target === authModal) closeModal();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && authModal?.classList.contains("open")) closeModal();
+  });
   switchDemoBtn?.addEventListener("click", () => {
     allRuns = DEMO_RUNS;
     renderVolumeChart(DEMO_WEEKS, 40);
@@ -643,47 +650,39 @@
     renderFeed();
   }
 
-  document.getElementById("loginForm")?.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const errEl = document.getElementById("loginError");
-    const submitBtn = document.getElementById("loginSubmitBtn");
-    errEl.style.display = "none";
-    submitBtn.disabled = true;
-    submitBtn.textContent = "Conectando...";
-    try {
-      const email = document.getElementById("loginEmail").value.trim();
-      const password = document.getElementById("loginPassword").value;
-      const resp = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
-        method: "POST",
-        headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password })
-      });
-      const data = await resp.json();
-      if (!resp.ok || !data.access_token) throw new Error(data.msg || data.error_description || "E-mail ou senha inválidos.");
-      localStorage.setItem("ralmo_sb_session", JSON.stringify(data));
-      closeModal();
-      await loadRealSupabaseData(data);
-    } catch (err) {
-      errEl.textContent = err.message || "Falha ao conectar.";
-      errEl.style.display = "block";
-    } finally {
-      submitBtn.disabled = false;
-      submitBtn.textContent = "Entrar e sincronizar";
-    }
-  });
+  if (window.RalmoAuth) {
+    window.RalmoAuth.mountAuthWidget(document.getElementById("dashAuthWidget"), {
+      onSuccess: async (session) => {
+        closeModal();
+        await loadRealSupabaseData(session);
+      }
+    });
+  }
 
-  // Boot
-  const cached = localStorage.getItem("ralmo_sb_session");
-  if (cached) {
-    try {
-      loadRealSupabaseData(JSON.parse(cached)).catch(() => {
-        localStorage.removeItem("ralmo_sb_session");
+  // Boot (supports magic-link / recovery hash redirect + saved session)
+  (async () => {
+    let session = null;
+    if (window.RalmoAuth) {
+      session = (await window.RalmoAuth.consumeHashSession()) || window.RalmoAuth.getSession();
+    } else {
+      try {
+        const raw = localStorage.getItem("ralmo_sb_session");
+        session = raw ? JSON.parse(raw) : null;
+      } catch {
+        session = null;
+      }
+    }
+
+    if (session) {
+      try {
+        await loadRealSupabaseData(session);
+      } catch {
+        if (window.RalmoAuth) window.RalmoAuth.clearSession();
+        else localStorage.removeItem("ralmo_sb_session");
         renderFeed();
-      });
-    } catch {
+      }
+    } else {
       renderFeed();
     }
-  } else {
-    renderFeed();
-  }
+  })();
 })();

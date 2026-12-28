@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Entrar — Ralmo</title>
+  <meta name="description" content="Entre ou crie sua conta gratuita no Ralmo para sincronizar corridas, mapas vetoriais e evolução entre Android, Wear OS e Painel Web." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="auth-page">
+  <svg class="svg-sprite" aria-hidden="true">
+    <defs>
+      <symbol id="ralmo-mark" viewBox="0 0 28 28">
+        <path d="M4 24L11 4H16L9 24H4Z" fill="#FF4A26"/>
+        <path d="M12 24L17 10C18.2 6.8 20.6 5 24 5V9.5C22.2 9.5 21.1 10.4 20.5 12L16.3 24H12Z" fill="currentColor"/>
+        <path d="M16.5 16H24L22.5 20H15L16.5 16Z" fill="#FF4A26"/>
+      </symbol>
+      <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+      <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.6-3.6 4.8-5 8-5s6.4 1.4 8 5"/></symbol>
+      <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.8-7 10-7 10 7 10 7-3.8 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></symbol>
+      <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M3 3l18 18"/><path d="M10.6 10.6a2.5 2.5 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.6 10.6 0 0 1 12 5c6.2 0 10 7 10 7a17.4 17.4 0 0 1-3.1 4.1"/><path d="M6.4 6.5A17.7 17.7 0 0 0 2 12s3.8 7 10 7a10.2 10.2 0 0 0 4-.8"/></symbol>
+      <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M12 3l1.6 4.9L18.5 9.5l-4.9 1.6L12 16l-1.6-4.9L5.5 9.5l4.9-1.6L12 3Z"/><path d="M19 15l.7 2.3L22 18l-2.3.7L19 21l-.7-2.3L16 18l2.3-.7L19 15Z"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3Z"/><path d="m9 12 2 2 4-4"/></symbol>
+      <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m0 0-4-4m4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></symbol>
+      <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+    </defs>
+  </svg>
+
+  <header class="navbar auth-navbar">
+    <div class="container nav-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-mark" aria-hidden="true"><svg><use href="#ralmo-mark"/></svg></span>
+        Ralmo
+      </a>
+      <nav class="nav-links" aria-label="Navegação principal">
+        <a href="index.html">Início</a>
+        <a href="index.html#engenharia">Recursos</a>
+        <a href="index.html#planos">Planos</a>
+        <a href="dashboard.html">Painel Web</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="btn btn-outline-ink btn-sm" data-apk-download href="https://github.com/tigaasfonseca/ralmo-releases/releases/download/v0.3.0-beta/ralmo-mobile-v0.3.0-beta.apk" download title="Download direto do APK Android (v0.3.0-beta)">
+          <svg class="ico ico-sm"><use href="#i-download"/></svg>
+          Baixar APK
+        </a>
+        <button class="icon-btn mobile-menu-btn" id="mobileMenuBtn" type="button" aria-label="Abrir menu">
+          <svg class="ico"><use href="#i-menu"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="mobile-drawer" id="mobileDrawer" aria-label="Menu mobile">
+    <a href="index.html">Início</a>
+    <a href="index.html#engenharia">Recursos</a>
+    <a href="index.html#planos">Planos</a>
+    <a href="dashboard.html">Painel Web</a>
+    <a data-apk-download href="https://github.com/tigaasfonseca/ralmo-releases/releases/download/v0.3.0-beta/ralmo-mobile-v0.3.0-beta.apk" download>Baixar APK Android</a>
+  </div>
+
+  <!-- Palco Editorial 3 Colunas (nível Strava: foto | cartão branco puro | foto + telemetria) -->
+  <main class="auth-stage">
+    <!-- Asa Esquerda -->
+    <aside class="auth-wing auth-wing--left" aria-hidden="true">
+      <img src="img/hero-03-urban.jpg" alt="" decoding="async" />
+      <div class="auth-wing-scrim"></div>
+      <div class="auth-wing-caption">
+        <span class="mono">SÃO PAULO · LIMIAR Z4</span>
+        <strong>04:19<small>/KM</small></strong>
+        <p>Guardião ativo protegendo seu batimento a cada metro.</p>
+      </div>
+    </aside>
+
+    <!-- Coluna Central Branca -->
+    <section class="auth-center" id="fullAuthWidget" aria-label="Entrar ou criar conta no Ralmo">
+      <div class="auth-brand-row">
+        <span class="brand-mark" aria-hidden="true"><svg><use href="#ralmo-mark"/></svg></span>
+        <span class="auth-kicker">Conta única · Android + Wear OS + Web</span>
+      </div>
+
+      <h1 class="auth-heading" data-auth-title>Bem-vindo de volta ao ritmo</h1>
+      <p class="auth-sub" data-auth-subtitle>Use a mesma conta do app Android para ver suas corridas, mapas e evolução.</p>
+
+      <div class="auth-tabs" data-auth-tabs role="tablist" aria-label="Modo de acesso">
+        <button class="auth-tab is-active" data-auth-tab="signin" role="tab" aria-selected="true" type="button">Entrar</button>
+        <button class="auth-tab" data-auth-tab="signup" role="tab" aria-selected="false" type="button">Criar conta</button>
+      </div>
+
+      <div class="auth-alert" data-auth-alert hidden role="alert"></div>
+
+      <form class="auth-form" data-auth-form novalidate>
+        <div class="auth-field" data-field-name hidden>
+          <label for="pageAuthName">Nome completo</label>
+          <div class="auth-input-wrap">
+            <svg class="ico ico-sm auth-input-icon"><use href="#i-user"/></svg>
+            <input id="pageAuthName" data-input-name type="text" autocomplete="name" placeholder="Como quer ser chamado" />
+          </div>
+        </div>
+
+        <div class="auth-field">
+          <label for="pageAuthEmail">E-mail</label>
+          <div class="auth-input-wrap">
+            <svg class="ico ico-sm auth-input-icon"><use href="#i-mail"/></svg>
+            <input id="pageAuthEmail" data-input-email type="email" autocomplete="email" required placeholder="voce@email.com" />
+          </div>
+        </div>
+
+        <div class="auth-field" data-field-password>
+          <label for="pageAuthPassword">Senha</label>
+          <div class="auth-input-wrap">
+            <svg class="ico ico-sm auth-input-icon"><use href="#i-lock"/></svg>
+            <input id="pageAuthPassword" data-input-password type="password" autocomplete="current-password" minlength="6" required placeholder="Mínimo 6 caracteres" />
+            <button class="pw-toggle-btn" data-toggle-pw type="button" aria-label="Mostrar senha" aria-pressed="false">
+              <svg class="ico ico-sm"><use href="#i-eye"/></svg>
+            </button>
+          </div>
+          <div class="pw-strength" data-pw-strength hidden>
+            <div class="pw-bars">
+              <span class="pw-bar"></span>
+              <span class="pw-bar"></span>
+              <span class="pw-bar"></span>
+              <span class="pw-bar"></span>
+            </div>
+            <span class="pw-strength-label" data-pw-strength-label>Use 6+ caracteres</span>
+          </div>
+        </div>
+
+        <div class="auth-row-meta" data-auth-meta-row>
+          <label class="auth-check">
+            <input type="checkbox" data-input-remember checked />
+            <span>Manter conectado</span>
+          </label>
+          <button class="auth-link-btn" data-auth-view="recover" type="button">Esqueci minha senha</button>
+        </div>
+
+        <button class="btn btn-coral btn-full auth-submit" data-auth-submit type="submit">Entrar e sincronizar</button>
+
+        <div class="auth-back-wrap" data-auth-back-wrap hidden>
+          <button class="auth-link-btn" data-auth-view="signin" type="button">← Voltar para entrar</button>
+        </div>
+      </form>
+
+      <div class="auth-alt" data-auth-alt>
+        <div class="auth-divider"><span>ou acesse sem senha</span></div>
+        <button class="btn-auth-secondary btn-full" data-magic-link-btn type="button">
+          <svg class="ico ico-sm"><use href="#i-sparkles"/></svg>
+          Receber link mágico no e-mail
+        </button>
+      </div>
+
+      <a class="auth-demo-link" href="dashboard.html">
+        Continuar no modo demonstração
+        <svg class="ico ico-sm"><use href="#i-arrow"/></svg>
+      </a>
+
+      <p class="auth-legal">
+        <svg class="ico ico-sm"><use href="#i-shield"/></svg>
+        <span>Ao continuar, você concorda com nossos <a href="termos.html">Termos de Uso</a> e <a href="privacidade.html">Política de Privacidade</a>. Dados protegidos em São Paulo (LGPD).</span>
+      </p>
+    </section>
+
+    <!-- Asa Direita com HUD flutuante e curva de rota coral -->
+    <aside class="auth-wing auth-wing--right" aria-hidden="true">
+      <img src="img/hero-02-coast.jpg" alt="" decoding="async" />
+      <div class="auth-wing-scrim"></div>
+      <div class="auth-float-hud">
+        <div class="auth-hud-top">
+          <span>Z2 · NO CONTROLE</span>
+          <span>ORLA · RJ</span>
+        </div>
+        <div class="auth-hud-metrics">
+          <div>
+            <strong>04:52</strong>
+            <span>/KM</span>
+          </div>
+          <div class="auth-hud-hr">
+            <strong>146</strong>
+            <span>BPM</span>
+          </div>
+        </div>
+        <svg class="auth-route-svg" viewBox="0 0 260 66" fill="none">
+          <path d="M8 50 C 48 48, 62 20, 102 26 C 142 32, 152 12, 192 22 C 218 28, 232 14, 252 10" stroke="rgba(255,255,255,0.2)" stroke-width="5" stroke-linecap="round"/>
+          <path class="auth-route-line" d="M8 50 C 48 48, 62 20, 102 26 C 142 32, 152 12, 192 22 C 218 28, 232 14, 252 10" stroke="#FF4A26" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="8" cy="50" r="4" fill="#1EE884"/>
+          <circle cx="252" cy="10" r="4.5" fill="#FF4A26" stroke="#fff" stroke-width="2"/>
+        </svg>
+        <p class="auth-hud-cue">Clara: “Ritmo constante na orla. Lembra da hidratação agora.”</p>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="auth-footer">
+    <div class="container auth-footer-inner">
+      <div class="auth-footer-brand">
+        <a class="brand" href="index.html">
+          <span class="brand-mark" aria-hidden="true"><svg><use href="#ralmo-mark"/></svg></span>
+          Ralmo
+        </a>
+        <p>Treinador brasileiro de corrida para Android, Galaxy Watch / Wear OS e Web.</p>
+        <a class="btn btn-outline-ink btn-sm" data-apk-download href="https://github.com/tigaasfonseca/ralmo-releases/releases/download/v0.3.0-beta/ralmo-mobile-v0.3.0-beta.apk" download>
+          <svg class="ico ico-sm"><use href="#i-download"/></svg>
+          Baixar APK Android
+        </a>
+      </div>
+      <div class="auth-footer-cols">
+        <div>
+          <h4>Produto</h4>
+          <a href="index.html#engenharia">Recursos</a>
+          <a href="index.html#vozes">Vozes BR</a>
+          <a href="index.html#planos">Planos</a>
+          <a href="dashboard.html">Painel Web</a>
+        </div>
+        <div>
+          <h4>Conta &amp; Legal</h4>
+          <a href="entrar.html">Entrar</a>
+          <a href="entrar.html?modo=criar">Criar conta</a>
+          <a href="privacidade.html">Privacidade</a>
+          <a href="termos.html">Termos</a>
+          <a href="excluir-conta.html">Excluir conta</a>
+        </div>
+        <div>
+          <h4>Suporte</h4>
+          <a href="mailto:tigaasfonseca@gmail.com">tigaasfonseca@gmail.com</a>
+          <span class="mono" style="font-size:0.72rem;color:#667085;">© 2026 Tigaas.Dev</span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="auth.js"></script>
+  <script>
+    (async function () {
+      // Mobile drawer
+      const menuBtn = document.getElementById("mobileMenuBtn");
+      const drawer = document.getElementById("mobileDrawer");
+      menuBtn?.addEventListener("click", () => {
+        const open = drawer.classList.toggle("open");
+        menuBtn.querySelector("use")?.setAttribute("href", open ? "#i-x" : "#i-menu");
+      });
+
+      // Handle magic-link / recovery hash redirect if present
+      if (window.RalmoAuth) {
+        const fromHash = await window.RalmoAuth.consumeHashSession();
+        if (fromHash) {
+          window.location.href = "dashboard.html";
+          return;
+        }
+        const params = new URLSearchParams(window.location.search);
+        const initialMode = params.get("modo") === "criar" ? "signup" : "signin";
+        window.RalmoAuth.mountAuthWidget(document.getElementById("fullAuthWidget"), {
+          initialMode,
+          onSuccess: () => {
+            window.location.href = "dashboard.html";
+          }
+        });
+      }
+
+      // Auto-resolve latest direct APK download URL
+      const apkLinks = document.querySelectorAll("[data-apk-download]");
+      if (apkLinks.length && typeof fetch === "function") {
+        fetch("https://api.github.com/repos/tigaasfonseca/ralmo-releases/releases/latest", {
+          headers: { Accept: "application/vnd.github+json" }
+        })
+          .then((res) => (res.ok ? res.json() : null))
+          .then((release) => {
+            const asset = release?.assets?.find((a) => /^ralmo-mobile-.*\.apk$/i.test(a.name || "") && a.browser_download_url);
+            if (!asset) return;
+            apkLinks.forEach((l) => {
+              l.setAttribute("href", asset.browser_download_url);
+              l.setAttribute("title", `Download direto do APK Android (${release.tag_name || "beta"})`);
+            });
+          })
+          .catch(() => {});
+      }
+    })();
+  </script>
+</body>
+</html>
