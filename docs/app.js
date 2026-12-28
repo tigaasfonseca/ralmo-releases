@@ -480,4 +480,22 @@
       wlSubmitBtn.textContent = "Garantir minha vaga";
     }
   });
+  // 12. Preserve signed-in visual state on landing page header & mobile drawer
+  const activeSession = window.RalmoAuth?.getSession?.();
+  if (activeSession?.user) {
+    document.querySelectorAll(".nav-entrar").forEach((el) => {
+      el.hidden = true;
+    });
+    const meta = activeSession.user.user_metadata || {};
+    const rawName = String(meta.full_name || meta.display_name || "").trim();
+    const firstName = rawName ? rawName.split(/\s+/)[0] : "";
+    const panelLabel = firstName ? `Painel · ${firstName}` : "Meu Painel";
+    document.querySelectorAll('.nav-actions a[href="dashboard.html"]').forEach((cta) => {
+      cta.textContent = panelLabel;
+    });
+    document.querySelectorAll('#mobileDrawer a[href="entrar.html"]').forEach((link) => {
+      link.setAttribute("href", "dashboard.html");
+      link.textContent = "Meu Painel";
+    });
+  }
 })();

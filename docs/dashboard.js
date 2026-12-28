@@ -618,14 +618,36 @@
   }
 
   async function loadRealSupabaseData(session) {
-    activeCloudSession = session;
+    let activeSession = session;
+    activeCloudSession = activeSession;
     showingDemoOverride = false;
-    const headers = { apikey: SUPABASE_KEY, Authorization: `Bearer ${session.access_token}` };
-    const [profRes, runsRes] = await Promise.all([
-      fetch(`${SUPABASE_URL}/rest/v1/athlete_profiles?user_id=eq.${encodeURIComponent(session.user.id)}&limit=1`, { headers }),
-      fetch(`${SUPABASE_URL}/rest/v1/run_sessions?user_id=eq.${encodeURIComponent(session.user.id)}&order=started_at_ms.desc&limit=50`, { headers })
-    ]);
-    if (!profRes.ok || !runsRes.ok) throw new Error("Sessão expirada. Entre novamente.");
+    const makeHeaders = (tok) => ({ apikey: SUPABASE_KEY, Authorization: `Bearer ${tok}` });
+    const fetchCore = (s) => {
+      const h = makeHeaders(s.access_token);
+      return Promise.all([
+        fetch(`${SUPABASE_URL}/rest/v1/athlete_profiles?user_id=eq.${encodeURIComponent(s.user.id)}&limit=1`, { headers: h }),
+        fetch(`${SUPABASE_URL}/rest/v1/run_sessions?user_id=eq.${encodeURIComponent(s.user.id)}&order=started_at_ms.desc&limit=50`, { headers: h })
+      ]);
+    };
+    let [profRes, runsRes] = await fetchCore(activeSession);
+    if ((profRes.status === 401 || runsRes.status === 401) && window.RalmoAuth) {
+      const refreshed = await window.RalmoAuth.refreshSession(activeSession);
+      if (refreshed) {
+        activeSession = refreshed;
+        activeCloudSession = refreshed;
+        [profRes, runsRes] = await fetchCore(activeSession);
+      }
+    }
+    if (profRes.status === 401 || runsRes.status === 401) {
+      const authErr = new Error("Sessão expirada. Entre novamente.");
+      authErr.isAuthError = true;
+      throw authErr;
+    }
+    if (!profRes.ok || !runsRes.ok) {
+      throw new Error("Não foi possível carregar seus dados agora. Verifique sua conexão e tente novamente.");
+    }
+    const headers = makeHeaders(activeSession.access_token);
+    session = activeSession;
     const profiles = await profRes.json();
     const rawRuns = await runsRes.json();
 
@@ -951,14 +973,33 @@
       if (demoBanner) demoBanner.hidden = true;
       try {
         await loadRealSupabaseData(session);
-      } catch {
-        if (window.RalmoAuth) window.RalmoAuth.clearSession();
-        if (!isDemoRequested) {
-          window.location.replace("entrar.html");
-          return;
+      } catch (err) {
+        if (err && err.isAuthError === true) {
+          if (window.RalmoAuth) window.RalmoAuth.clearSession();
+          if (!isDemoRequested) {
+            window.location.replace("entrar.html");
+            return;
+          }
+          if (demoBanner) demoBanner.hidden = false;
+          renderFeed();
+        } else {
+          console.warn("Falha temporária ao carregar dados da nuvem:", err);
+          if (modeChip) modeChip.textContent = "Reconectando...";
+          if (authActionBtn) {
+            authActionBtn.textContent = "Sair";
+            authActionBtn.dataset.logged = "true";
+          }
+          const feed = document.getElementById("feedContainer");
+          if (feed) {
+            feed.innerHTML = `
+              <div class="dash-card">
+                <h3>Falha temporária de conexão</h3>
+                <p class="cmd-sub">Sua conta continua conectada, mas não foi possível atualizar seus treinos agora.</p>
+                <button class="btn btn-coral btn-sm" id="retryCloudBtn" type="button" style="margin-top:12px;">Tentar novamente</button>
+              </div>`;
+            document.getElementById("retryCloudBtn")?.addEventListener("click", () => location.reload());
+          }
         }
-        if (demoBanner) demoBanner.hidden = false;
-        renderFeed();
       }
     } else if (isDemoRequested) {
       if (demoBanner) demoBanner.hidden = false;

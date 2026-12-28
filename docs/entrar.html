@@ -272,6 +272,11 @@
           window.location.href = "dashboard.html";
           return;
         }
+        const existing = await window.RalmoAuth.getValidSession();
+        if (existing && sessionStorage.getItem("ralmo_pending_recovery") !== "1") {
+          window.location.replace("dashboard.html");
+          return;
+        }
         const params = new URLSearchParams(window.location.search);
         const initialMode = params.get("modo") === "criar" ? "signup" : "signin";
         window.RalmoAuth.mountAuthWidget(document.getElementById("fullAuthWidget"), {

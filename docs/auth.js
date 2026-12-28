@@ -182,7 +182,8 @@
     try {
       const parts = String(token || "").split(".");
       if (parts.length < 2) return false;
-      const b64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+      let b64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+      b64 += "=".repeat((4 - (b64.length % 4)) % 4);
       const json = JSON.parse(atob(b64));
       if (!json.exp) return false;
       return json.exp - Math.floor(Date.now() / 1000) <= marginSec;
@@ -217,7 +218,7 @@
     if (isJwtExpiringSoon(s.access_token, 120)) {
       const refreshed = await refreshSession(s);
       if (refreshed) return refreshed;
-      return null;
+      return isJwtExpiringSoon(s.access_token, 0) ? null : s;
     }
     return s;
   }
