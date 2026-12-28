@@ -166,20 +166,20 @@
   // 8. Voice Studio — Real Web Audio API AnalyserNode + HiDPI Canvas
   const QUOTES = {
     clara: {
-      sp: "“Boa, tô gostando de ver! Ritmo bem redondinho e coração tranquilo, segue firme que hoje o treino vai render demais.”",
-      rj: "“Que beleza de corrida, viu? Mantém os ombros soltos, respiração calma na boa e aproveita cada passo desse treino hoje.”",
-      mg: "“Vai devagarim, sem pressa nenhuma! O importante hoje é curtir a passada macia e guardar energia pro final, viu?”",
-      rs: "“Bah, que disciplina bonita de ver! Postura alinhada, respiração constante e cabeça firme no teu objetivo de hoje.”",
-      ba: "“Que energia boa nesse treino! Solta o sorriso, mantém a passada leve e deixa o ritmo fluir bonito até o fim.”",
-      ne: "“Tá bonito demais de acompanhar, visse? Mantém essa cadência firme e o coração bem tranquilo que o resultado vem certo.”"
+      sp: "“Boa, tô gostando de ver! Ritmo mó redondinho, coração tranquilo — segue firme que hoje o treino vai render demais, meu!”",
+      rj: "“Coé, que corrida maneira, viu? Solta os ombros, mantém a respiração na maior paz e curte cada passo desse treino hoje!”",
+      mg: "“Ô, trem bão demais da conta! Vai devagarim, sem pressa nenhuma, curtindo a passada macia pra sobrar energia lá na frente, viu?”",
+      ba: "“Oxente, que energia massa nesse treino! Solta o sorriso, mantém a passada leve e deixa o ritmo fluir retado até o fim!”",
+      ne: "“Tá arretado demais de acompanhar, visse? Sem se avexar, mantém essa cadência firme e o coração tranquilo que o resultado vem certo!”",
+      rs: "“Bah, que disciplina tri boa de ver! Postura alinhada, respiração constante e foco total no teu objetivo — capricha nessa passada!”"
     },
     lucas: {
-      sp: "“É isso aí, mandou bem demais! Passada firme, batimento no controle e cabeça no treino — bora fechar esse bloco no capricho.”",
-      rj: "“Aí sim, parceiro! Tá encaixando um ritmo bonito demais, mantém a respiração leve e segue constante até o final.”",
-      mg: "“Vai na manha, uai, sem pressa! Hoje o segredo é manter a passada macia, o coração tranquilo e sobrar perna lá na frente.”",
-      rs: "“Bah, tchê, que baita constância! Postura firme, passada parelha e foco total — é assim que se constrói evolução de verdade.”",
-      ba: "“Massa demais esse ritmo! Solta o corpo, mantém a vibe boa e deixa a passada fluir com calma que hoje tá show.”",
-      ne: "“Arretado demais, visse? Segura essa cadência constante e o coração controlado que hoje você vai sair inteiro desse treino.”"
+      sp: "“Aí sim, mano! Passada mó firme, batimento no controle e cabeça no treino — bora fechar esse bloco no capricho!”",
+      rj: "“Coé, parceria! Tá encaixando um ritmo sinistro demais — mantém a respiração de boa e segue firme até o final!”",
+      mg: "“Uai, sô, trem bão demais! Vai na manha, sem pressa, mantendo a passada macia e o coração tranquilo pra fechar bonito!”",
+      ba: "“Oxe, massa demais esse ritmo, viu? Tá retado! Solta o corpo, mantém a vibe boa e deixa a passada fluir suave!”",
+      ne: "“Arretado demais, visse? Sem se avexar — segura essa cadência constante e o coração controlado que hoje você fecha com moral!”",
+      rs: "“Bah, tchê, que baita constância! Tá tri bom — postura firme, passada parelha e foco total pra construir evolução de verdade!”"
     },
     hot_start: "“Opa... calma na largada. Você saiu forte demais pro começo. Segura um pouquinho agora pra sobrar energia até o final.”",
     praise: "“Isso aí, disciplina impecável! Segurando o ritmo certinho você evolui mais rápido e sem risco de lesão.”"
