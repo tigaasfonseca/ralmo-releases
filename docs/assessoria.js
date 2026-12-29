@@ -1531,7 +1531,7 @@
       });
       await refreshRealData();
       renderAll();
-      showToast(`Treino de ${athlete.display_name} suavizado no app + Watch7!`);
+      showToast(`Treino de ${athlete.display_name} suavizado no app + relógio!`);
     } catch (err) {
       showToast(`Erro ao suavizar treino: ${err.message}`, true);
     }
