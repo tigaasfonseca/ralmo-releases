@@ -15,6 +15,45 @@
 
   const ZONE_HEIGHTS = { Z1: 38, Z2: 54, Z3: 70, Z4: 86, Z5: 100 };
 
+  const SPORT_META = {
+    ROAD_RUN: { label: "Corrida", cls: "is-run", mode: "pace", isRunning: true },
+    TRAIL_RUN: { label: "Trail", cls: "is-run", mode: "pace", isRunning: true },
+    TREADMILL: { label: "Esteira", cls: "is-run", mode: "pace", isRunning: true },
+    WALK_HIKE: { label: "Caminhada", cls: "is-other", mode: "pace", isRunning: false },
+    CYCLING_OUTDOOR: { label: "Ciclismo", cls: "is-bike", mode: "speed", isRunning: false },
+    CYCLING_INDOOR: { label: "Bike Indoor", cls: "is-bike", mode: "speed", isRunning: false },
+    SWIM_POOL: { label: "Natação", cls: "is-swim", mode: "swim", isRunning: false },
+    SWIM_OPEN: { label: "Águas Abertas", cls: "is-swim", mode: "swim", isRunning: false },
+    STRENGTH: { label: "Força", cls: "is-strength", mode: "hr", isRunning: false },
+    HIIT_CROSS: { label: "HIIT / Hyrox", cls: "is-strength", mode: "hr", isRunning: false },
+    MOBILITY_YOGA: { label: "Mobilidade", cls: "is-other", mode: "hr", isRunning: false },
+    MULTI_SPORT: { label: "Multi-Esporte", cls: "is-other", mode: "speed", isRunning: false }
+  };
+  function sportMetaOf(code) {
+    return SPORT_META[String(code || "ROAD_RUN").toUpperCase()] || SPORT_META.ROAD_RUN;
+  }
+  function isRunningSport(code) {
+    return Boolean(sportMetaOf(code).isRunning);
+  }
+  function isStrengthLikeSport(code) {
+    return code === "STRENGTH" || code === "HIIT_CROSS" || code === "MOBILITY_YOGA";
+  }
+  function formatMetricForRun(r) {
+    const sm = sportMetaOf(r.sport_type);
+    if (sm.mode === "speed") {
+      const durSec = (Number(r.moving_ms || r.elapsed_ms) || 0) / 1000;
+      const ms = durSec > 0 && Number(r.distance_meters) > 0 ? Number(r.distance_meters) / durSec : r.avg_pace_sec_per_km > 0 ? 1000 / Number(r.avg_pace_sec_per_km) : 0;
+      return ms > 0 ? `${(ms * 3.6).toFixed(1).replace(".", ",")} km/h` : "-- km/h";
+    }
+    if (sm.mode === "swim") {
+      return r.avg_pace_sec_per_km ? `${formatPace(Math.round(r.avg_pace_sec_per_km / 10))}/100m` : "--:--";
+    }
+    if (sm.mode === "hr") {
+      return r.avg_heart_rate_bpm ? `${r.avg_heart_rate_bpm} bpm` : "Indoor";
+    }
+    return r.avg_pace_sec_per_km ? `${formatPace(r.avg_pace_sec_per_km)}/km` : "--:--";
+  }
+
   const STEP_TYPES = [
     { value: "WARMUP", label: "Aquecimento" },
     { value: "EASY", label: "Leve / Base" },
@@ -100,12 +139,75 @@
     {
       id: "regen",
       label: "Regenerativo",
+      sportType: "ROAD_RUN",
       title: "Regenerativo Pós-Prova",
       focus: "Recuperação",
       note: "Zero pressa hoje! Esse treino serve apenas para soltar as pernas e acelerar a recuperação.",
       blocks: [
         { type: "EASY", title: "Trote bem leve", targetZone: "Z1", mode: "dur", value: 1500 },
         { type: "COOLDOWN", title: "Caminhada final", targetZone: "Z1", mode: "dur", value: 300 }
+      ]
+    },
+    {
+      id: "bike_base_z2",
+      label: "Bike Base Z2 60'",
+      sportType: "CYCLING_OUTDOOR",
+      title: "Bike Base Z2 60'",
+      focus: "Base aeróbica bike",
+      note: "Cadência girando leve (85–95 rpm), sem forçar em subida. Ótimo estímulo sem impacto.",
+      blocks: [
+        { type: "WARMUP", title: "Giro solto", targetZone: "Z1", mode: "dur", value: 600 },
+        { type: "EASY", title: "Base constante", targetZone: "Z2", mode: "dur", value: 2400 },
+        { type: "COOLDOWN", title: "Soltura", targetZone: "Z1", mode: "dur", value: 600 }
+      ]
+    },
+    {
+      id: "strength_30",
+      label: "Força & Blindagem 30'",
+      sportType: "STRENGTH",
+      title: "Força & Blindagem 30'",
+      focus: "Prevenção de lesões",
+      note: "Execução controlada focada em glúteo, core e panturrilha para blindar sua passada.",
+      blocks: [
+        { type: "WARMUP", title: "Ativação / mobilidade", targetZone: "Z1", mode: "dur", value: 300 },
+        { type: "TEMPO", title: "Circuito principal", targetZone: "Z2", mode: "dur", value: 1200 },
+        { type: "COOLDOWN", title: "Alongamento leve", targetZone: "Z1", mode: "dur", value: 300 }
+      ],
+      exercises: [
+        { name: "Agachamento Búlgaro", sets: 3, reps: "10/perna", load: "Corpo/Halter" },
+        { name: "Elevação de Panturrilha", sets: 3, reps: "15", load: "Unilateral" },
+        { name: "Prancha Abdominal", sets: 3, reps: "45s", load: "Peso corporal" }
+      ]
+    },
+    {
+      id: "hiit_hyrox",
+      label: "HIIT / Hyrox 30'",
+      sportType: "HIIT_CROSS",
+      title: "HIIT / Hyrox 30'",
+      focus: "Capacidade metabólica",
+      note: "Blocos intensos com pausa controlada. Foque em manter a qualidade do movimento.",
+      blocks: [
+        { type: "WARMUP", title: "Aquecimento dinâmico", targetZone: "Z1", mode: "dur", value: 360 },
+        { type: "INTERVAL", title: "Bloco Forte", targetZone: "Z4", mode: "dur", value: 240 },
+        { type: "RECOVERY", title: "Pausa ativa", targetZone: "Z2", mode: "dur", value: 120 },
+        { type: "INTERVAL", title: "Bloco Forte", targetZone: "Z4", mode: "dur", value: 240 },
+        { type: "RECOVERY", title: "Pausa ativa", targetZone: "Z2", mode: "dur", value: 120 },
+        { type: "INTERVAL", title: "Finalização", targetZone: "Z5", mode: "dur", value: 240 },
+        { type: "COOLDOWN", title: "Volta à calma", targetZone: "Z1", mode: "dur", value: 300 }
+      ]
+    },
+    {
+      id: "swim_1500",
+      label: "Natação Técnica 1500m",
+      sportType: "SWIM_POOL",
+      title: "Natação Técnica 1500m",
+      focus: "Braçada & aeróbico",
+      note: "Respiração bilateral e deslize longo na água. Use os intervalos para recuperar a técnica.",
+      blocks: [
+        { type: "WARMUP", title: "Aquecimento livre", targetZone: "Z1", mode: "dist", value: 300 },
+        { type: "EASY", title: "Educativos técnicos", targetZone: "Z2", mode: "dist", value: 400 },
+        { type: "TEMPO", title: "Série aeróbica", targetZone: "Z3", mode: "dist", value: 600 },
+        { type: "COOLDOWN", title: "Soltura costas/livre", targetZone: "Z1", mode: "dist", value: 200 }
       ]
     }
   ];
@@ -288,6 +390,9 @@
     events: [],
     workouts: [],
     invoices: [],
+    staff: [],
+    selectedSportType: "ROAD_RUN",
+    strengthExercises: [],
     calWeekOffset: 0,
     calSquadFilter: "all",
     activeTab: "roster",
@@ -432,6 +537,10 @@
     state.assessoria = JSON.parse(JSON.stringify(DEMO_ASSESSORIA));
     state.roster = JSON.parse(JSON.stringify(DEMO_ROSTER));
     state.inbox = JSON.parse(JSON.stringify(DEMO_INBOX));
+    state.staff = [
+      { user_id: "coach-1", display_name: "Coach Tiago", role: "owner", status: "active" },
+      { user_id: "coach-2", display_name: "Profa. Beatriz Lima", role: "assistant_coach", status: "active" }
+    ];
     state.health = [
       { user_id: "d1", display_name: "Camila Rocha", parq_cleared: true, emergency_contact_name: "Lucas Rocha", emergency_contact_phone: "(11) 99123-4411", medical_cert_status: "approved", medical_cert_expires_at: "2027-06-15", medical_cert_path: null },
       { user_id: "d2", display_name: "Rafael Mendes", parq_cleared: true, emergency_contact_name: "Ana Mendes", emergency_contact_phone: "(11) 98444-2200", medical_cert_status: "pending", medical_cert_expires_at: "2027-03-20", medical_cert_path: "demo/atestado.pdf" },
@@ -496,23 +605,31 @@
 
   async function refreshRealData() {
     const aid = state.assessoria.id;
-    const members = await apiFetch(
-      `/rest/v1/assessoria_members?assessoria_id=eq.${encodeURIComponent(aid)}&status=eq.active&role=eq.athlete&select=user_id,display_name,squad_label,share_telemetry_consent,joined_at`
-    );
+    const [members, staffRows] = await Promise.all([
+      apiFetch(
+        `/rest/v1/assessoria_members?assessoria_id=eq.${encodeURIComponent(aid)}&status=eq.active&role=eq.athlete&select=user_id,display_name,squad_label,assigned_coach_id,share_telemetry_consent,joined_at`
+      ),
+      apiFetch("/rest/v1/rpc/list_assessoria_staff", {
+        method: "POST",
+        body: JSON.stringify({ p_assessoria_id: aid })
+      }).catch(() => [])
+    ]);
+    state.staff = Array.isArray(staffRows) ? staffRows : [];
     const athleteIds = (members || []).map((m) => m.user_id);
 
     let profilesMap = {};
     let sessionsByUser = {};
     let checkinsBySession = {};
     let workoutsByUser = {};
+    const fortyTwoDaysAgoMs = Date.now() - 42 * 86400000;
 
     if (athleteIds.length > 0) {
       const idList = athleteIds.map((id) => encodeURIComponent(id)).join(",");
       const [profiles, sessions, checkins, workouts] = await Promise.all([
         apiFetch(`/rest/v1/athlete_profiles?user_id=in.(${idList})&select=user_id,vdot,max_hr,resting_hr`).catch(() => []),
-        apiFetch(`/rest/v1/run_sessions?user_id=in.(${idList})&order=started_at_ms.desc&limit=60`).catch(() => []),
-        apiFetch(`/rest/v1/post_run_checkins?user_id=in.(${idList})&limit=60`).catch(() => []),
-        apiFetch(`/rest/v1/prescribed_workouts?assessoria_id=eq.${encodeURIComponent(aid)}&status=in.(scheduled,softened)&order=scheduled_date.asc&limit=100`).catch(() => [])
+        apiFetch(`/rest/v1/run_sessions?user_id=in.(${idList})&started_at_ms=gte.${fortyTwoDaysAgoMs}&order=started_at_ms.desc&limit=500`).catch(() => []),
+        apiFetch(`/rest/v1/post_run_checkins?user_id=in.(${idList})&limit=120`).catch(() => []),
+        apiFetch(`/rest/v1/prescribed_workouts?assessoria_id=eq.${encodeURIComponent(aid)}&status=in.(scheduled,softened)&order=scheduled_date.asc&limit=200`).catch(() => [])
       ]);
 
       (profiles || []).forEach((p) => { profilesMap[p.user_id] = p; });
@@ -534,9 +651,15 @@
       const runs = sessionsByUser[m.user_id] || [];
       const latestRun = runs[0] || null;
       const latestCheckin = latestRun ? checkinsBySession[`${m.user_id}:${latestRun.id}`] : null;
+      const weekSessions = runs.filter((r) => r.started_at_ms >= weekAgoMs);
       const weeklyKm = consent
-        ? Math.round(runs.filter((r) => r.started_at_ms >= weekAgoMs).reduce((acc, r) => acc + (r.distance_meters || 0) / 1000, 0) * 10) / 10
+        ? Math.round(
+            weekSessions
+              .filter((r) => isRunningSport(r.sport_type))
+              .reduce((acc, r) => acc + (r.distance_meters || 0) / 1000, 0) * 10
+          ) / 10
         : null;
+      const weeklySessions = consent ? weekSessions.length : null;
       const compliance = consent && latestRun && latestRun.zone_compliance_percent != null
         ? latestRun.zone_compliance_percent
         : null;
@@ -560,22 +683,26 @@
         user_id: m.user_id,
         display_name: m.display_name || "Atleta",
         squad_label: m.squad_label || "Geral",
+        assigned_coach_id: m.assigned_coach_id || "",
         consent,
         vdot: prof ? Number(prof.vdot) : null,
         max_hr: prof ? prof.max_hr : null,
         resting_hr: prof ? prof.resting_hr : null,
         weekly_km: weeklyKm,
+        weekly_sessions: weeklySessions,
         compliance,
         traffic_light: light,
         reason,
         next_workout_id: nextW ? nextW.id : null,
         next_workout_title: nextW ? nextW.title : null,
-        runs: runs.slice(0, 5).map((r) => ({
+        runs42d: runs,
+        runs: runs.slice(0, 8).map((r) => ({
           id: r.id,
+          sport_type: r.sport_type || "ROAD_RUN",
           title: r.title,
           date: new Date(r.started_at_ms).toLocaleDateString("pt-BR"),
           km: Math.round((r.distance_meters || 0) / 100) / 10,
-          pace: r.avg_pace_sec_per_km ? formatPace(r.avg_pace_sec_per_km) : "--:--",
+          pace: formatMetricForRun(r),
           hr: r.avg_heart_rate_bpm || "--",
           compliance: r.zone_compliance_percent,
           grade: r.guardian_grade_pt || "Sincronizado"
@@ -624,6 +751,8 @@
       estimated_km: Number(w.estimated_km || 0),
       estimated_min: Number(w.estimated_min || 30),
       coach_note_pt: w.coach_note_pt || null,
+      sport_type: w.sport_type || "ROAD_RUN",
+      sport_extras: w.sport_extras || {},
       steps_json: w.steps_json || [],
       status: w.status || "scheduled"
     }));
@@ -805,8 +934,12 @@
       const cardsHtml = dayItems.length
         ? dayItems.map((w) => {
             const zColor = ZONE_COLORS[w.primary_zone] || "#FF4A26";
+            const sm = sportMetaOf(w.sport_type);
             return `
               <article class="ass-cal-card" draggable="true" data-workout-id="${esc(w.id)}" style="border-left-color:${zColor};">
+                <div style="display:flex;justify-content:space-between;gap:4px;align-items:center;">
+                  <span class="sport-badge ${sm.cls}" style="font-size:0.58rem;padding:1px 6px;">${esc(sm.label)}</span>
+                </div>
                 <div class="ass-cal-card-title">${esc(w.title)}</div>
                 <div class="ass-cal-card-meta">${esc(w.athlete_name)} · ${esc(w.squad_label)} · ${esc(w.primary_zone)}</div>
                 <div class="ass-cal-card-actions">
@@ -876,6 +1009,8 @@
         estimated_km: w.estimated_km || 5,
         estimated_min: w.estimated_min || 30,
         coach_note_pt: w.coach_note_pt || null,
+        sport_type: w.sport_type || "ROAD_RUN",
+        sport_extras: w.sport_extras || {},
         steps_json: w.steps_json || [],
         status: "scheduled"
       };
@@ -1210,27 +1345,34 @@
   }
 
   function computeLoadSeries(athlete) {
-    // 42 dias EWMA: CTL (tau=42), ATL (tau=7), TSB = CTL - ATL, ACWR = ATL / max(CTL,1)
+    // 42 dias EWMA real por timestamp (started_at_ms) unificado entre TODOS os esportes
     const daily = new Array(42).fill(0);
     const seed = String(athlete.user_id || "a").split("").reduce((s, c) => s + c.charCodeAt(0), 0);
     const baseWeekly = athlete.weekly_km || 28;
-    for (let i = 0; i < 42; i++) {
-      if (state.isDemo) {
+    const nowMs = Date.now();
+    if (state.isDemo) {
+      for (let i = 0; i < 42; i++) {
         const wave = 0.72 + 0.38 * Math.sin((i + seed) * 0.45);
         const isRest = (i + seed) % 7 === 0 || (i + seed) % 7 === 3;
         daily[i] = isRest ? 0 : Math.round((baseWeekly / 4.2) * 10 * wave);
-      } else {
-        daily[i] = 0;
       }
-    }
-    if (!state.isDemo && Array.isArray(athlete.runs)) {
-      athlete.runs.forEach((r, idx) => {
-        const dayIdx = Math.max(0, 41 - idx * 2);
-        daily[dayIdx] += Math.round((r.km || 5) * 10);
+    } else if (Array.isArray(athlete.runs42d)) {
+      const maxHr = Math.max(150, Number(athlete.max_hr) || 190);
+      const restHr = Math.max(35, Number(athlete.resting_hr) || 55);
+      athlete.runs42d.forEach((r) => {
+        const daysAgo = Math.floor((nowMs - Number(r.started_at_ms || 0)) / 86400000);
+        if (daysAgo < 0 || daysAgo > 41) return;
+        const idx = 41 - daysAgo;
+        const durMin = Math.max(1, (Number(r.moving_ms || r.elapsed_ms) || 1800000) / 60000);
+        const hr = Number(r.avg_heart_rate_bpm) || 0;
+        const hrReserve = hr > restHr ? Math.min(1.0, Math.max(0.15, (hr - restHr) / Math.max(40, maxHr - restHr))) : 0.6;
+        // TRIMP simplificado unificado para corrida, bike, natação, força e HIIT
+        const trimp = Math.round(durMin * hrReserve * 1.45);
+        daily[idx] += trimp;
       });
     }
-    let ctl = 28;
-    let atl = 28;
+    let ctl = state.isDemo ? 28 : Math.max(1, daily.slice(0, 14).reduce((a, b) => a + b, 0) / 14);
+    let atl = ctl;
     const series = [];
     for (let i = 0; i < 42; i++) {
       const load = daily[i];
@@ -1284,7 +1426,10 @@
     badge.style.background = brandColor;
 
     $("assTitle").textContent = a.name;
-    $("assPlanBadge").textContent = state.isDemo ? "Demo · Scale" : `${(a.plan_tier || "solo").toUpperCase()} · até ${a.max_athletes || 5}`;
+    const isPersonal = a.branding?.orgMode === "personal";
+    $("assPlanBadge").textContent = state.isDemo ? (isPersonal ? "Demo · Personal" : "Demo · Scale") : `${isPersonal ? "PERSONAL · " : ""}${(a.plan_tier || "solo").toUpperCase()} · até ${a.max_athletes || 5}`;
+    const rosterTabBtn = document.querySelector(".ass-tab[data-tab='roster']");
+    if (rosterTabBtn) rosterTabBtn.textContent = isPersonal ? "Meus Alunos" : "Semáforo & Elenco";
     $("assCodePill").textContent = a.invite_code || "ASS-DEMO";
     const metaParts = [a.city_state || "Brasil"];
     if (a.cref) metaParts.push(`CREF ${a.cref}`);
@@ -1351,11 +1496,37 @@
   function loadPreset(presetId) {
     const preset = WORKOUT_PRESETS.find((p) => p.id === presetId) || WORKOUT_PRESETS[0];
     state.activePresetId = preset.id;
+    state.selectedSportType = preset.sportType || "ROAD_RUN";
     state.blocks = preset.blocks.map((b, i) => Object.assign({ id: `blk_${i}_${Date.now()}` }, b));
+    state.strengthExercises = Array.isArray(preset.exercises)
+      ? preset.exercises.map((ex, i) => Object.assign({ id: `ex_${i}_${Date.now()}` }, ex))
+      : [{ id: `ex_0_${Date.now()}`, name: "Agachamento", sets: 3, reps: "10", load: "" }];
+    if ($("wbSportType")) $("wbSportType").value = state.selectedSportType;
     if ($("wbTitle")) $("wbTitle").value = preset.title;
     if ($("wbCoachNote")) $("wbCoachNote").value = preset.note;
     renderBuilderPresets();
     renderBuilderBlocks();
+    renderStrengthBox();
+  }
+
+  function renderStrengthBox() {
+    const box = $("wbStrengthBox");
+    const list = $("wbStrengthList");
+    if (!box || !list) return;
+    const show = isStrengthLikeSport(state.selectedSportType);
+    box.hidden = !show;
+    if (!show) return;
+    list.innerHTML = state.strengthExercises.map((ex, idx) => `
+      <div class="ass-strength-row" data-ex-idx="${idx}">
+        <input type="text" data-ex-field="name" value="${esc(ex.name)}" placeholder="Exercício" />
+        <input type="number" data-ex-field="sets" min="1" max="20" value="${Number(ex.sets) || 3}" placeholder="Séries" />
+        <input type="text" data-ex-field="reps" value="${esc(ex.reps)}" placeholder="Reps" />
+        <input type="text" data-ex-field="load" value="${esc(ex.load)}" placeholder="Carga" />
+        <button class="icon-btn ass-del-btn" type="button" data-action="remove-ex" data-idx="${idx}" aria-label="Remover exercício">
+          <svg class="ico ico-sm"><use href="#i-trash"/></svg>
+        </button>
+      </div>
+    `).join("");
   }
 
   function renderBuilderPresets() {
@@ -1488,6 +1659,34 @@
     $("brandCref").value = a.cref || "";
     $("brandIg").value = (a.branding?.instagram || "").replace(/^@+/, "");
     $("brandColor").value = safeHex(a.branding?.primaryColor);
+    const isPersonal = a.branding?.orgMode === "personal";
+    $("orgModePersonal")?.classList.toggle("is-active", isPersonal);
+    $("orgModeAssessoria")?.classList.toggle("is-active", !isPersonal);
+    renderStaffList();
+  }
+
+  function roleLabel(role) {
+    if (role === "owner") return "Proprietário";
+    if (role === "head_coach") return "Head Coach";
+    return "Treinador Assistente";
+  }
+
+  function renderStaffList() {
+    const el = $("staffList");
+    if (!el) return;
+    if (!state.staff.length) {
+      el.innerHTML = `<div class="ass-empty">Nenhum treinador listado ainda.</div>`;
+      return;
+    }
+    el.innerHTML = state.staff.map((s) => `
+      <div class="ass-staff-row">
+        <div>
+          <strong>${esc(s.display_name || "Treinador")}</strong>
+          <div class="ass-muted" style="font-size:0.78rem;">${esc(roleLabel(s.role))}</div>
+        </div>
+        <span class="ass-squad-pill">${esc(s.status === "active" ? "Ativo" : s.status)}</span>
+      </div>
+    `).join("");
   }
 
   function switchTab(tab) {
@@ -1551,6 +1750,12 @@
     if ($("athleteModalSquadSelect")) {
       $("athleteModalSquadSelect").value = athlete.squad_label || "Geral";
     }
+    const coachSel = $("athleteModalCoachSelect");
+    if (coachSel) {
+      coachSel.innerHTML = `<option value="">Sem atribuição específica</option>` +
+        state.staff.map((s) => `<option value="${esc(s.user_id)}">${esc(s.display_name)} (${esc(roleLabel(s.role))})</option>`).join("");
+      coachSel.value = athlete.assigned_coach_id || "";
+    }
 
     $("athleteModalKpis").innerHTML = `
       <div><span>Semanal</span><strong>${athlete.weekly_km != null ? `${athlete.weekly_km.toFixed(1).replace(".", ",")} km` : "—"}</strong></div>
@@ -1560,13 +1765,16 @@
     `;
 
     $("athleteModalRuns").innerHTML = athlete.runs.length
-      ? athlete.runs.map((r) => `
+      ? athlete.runs.map((r) => {
+          const sm = sportMetaOf(r.sport_type);
+          const metricStr = sm.mode === "speed" || sm.mode === "swim" || sm.mode === "hr" ? esc(r.pace) : `${esc(r.pace)}`;
+          return `
           <div class="ass-modal-run-row">
-            <div><strong>${esc(r.title)}</strong><span>${esc(r.date)} · ${esc(r.grade)}</span></div>
-            <div class="mono"><strong>${r.km} km</strong> · ${esc(r.pace)}/km · ${esc(r.hr)} bpm</div>
-          </div>
-        `).join("")
-      : `<p class="ass-muted">${athlete.consent ? "Nenhuma corrida sincronizada ainda." : "Este atleta ainda não autorizou o compartilhamento LGPD no app."}</p>`;
+            <div><span class="sport-badge ${sm.cls}" style="margin-right:6px;">${esc(sm.label)}</span><strong>${esc(r.title)}</strong><span>${esc(r.date)} · ${esc(r.grade)}</span></div>
+            <div class="mono"><strong>${r.km > 0 ? `${r.km} km` : "Indoor"}</strong> · ${metricStr} · ${esc(r.hr)} bpm</div>
+          </div>`;
+        }).join("")
+      : `<p class="ass-muted">${athlete.consent ? "Nenhuma atividade sincronizada ainda." : "Este atleta ainda não autorizou o compartilhamento LGPD no app."}</p>`;
 
     $("athleteModal").classList.add("open");
     renderLoadChart(athlete);
@@ -1712,11 +1920,15 @@
           coach_user_id: state.session.user.id,
           scheduled_date: scheduledDate,
           title,
-          focus_label: `${totals.primaryZone} · ${state.assessoria.name}`,
+          focus_label: `${sportMetaOf(state.selectedSportType).label} · ${totals.primaryZone}`,
           primary_zone: totals.primaryZone,
-          estimated_km: totals.km,
+          estimated_km: isStrengthLikeSport(state.selectedSportType) ? 0 : totals.km,
           estimated_min: totals.minutes,
           coach_note_pt: coachNote || null,
+          sport_type: state.selectedSportType || "ROAD_RUN",
+          sport_extras: isStrengthLikeSport(state.selectedSportType)
+            ? { exercises: state.strengthExercises.filter((ex) => (ex.name || "").trim()).map(({ name, sets, reps, load }) => ({ name: name.trim(), sets: Number(sets) || 3, reps: String(reps || "10"), load: String(load || "") })) }
+            : {},
           steps_json: steps,
           status: "scheduled"
         };
@@ -1804,6 +2016,60 @@
     });
 
     $("wbTitle")?.addEventListener("input", renderBuilderBlocks);
+    $("wbSportType")?.addEventListener("change", (e) => {
+      state.selectedSportType = e.target.value || "ROAD_RUN";
+      renderStrengthBox();
+    });
+    $("addStrengthExBtn")?.addEventListener("click", () => {
+      state.strengthExercises.push({ id: `ex_${Date.now()}`, name: "", sets: 3, reps: "12", load: "" });
+      renderStrengthBox();
+    });
+    $("wbStrengthList")?.addEventListener("click", (e) => {
+      const del = e.target.closest("[data-action='remove-ex']");
+      if (!del) return;
+      state.strengthExercises.splice(Number(del.dataset.idx), 1);
+      renderStrengthBox();
+    });
+    $("wbStrengthList")?.addEventListener("input", (e) => {
+      const row = e.target.closest(".ass-strength-row");
+      if (!row) return;
+      const ex = state.strengthExercises[Number(row.dataset.exIdx)];
+      const f = e.target.dataset.exField;
+      if (ex && f) ex[f] = f === "sets" ? Number(e.target.value) || 1 : e.target.value;
+    });
+    document.querySelectorAll("[data-org-mode]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const mode = btn.dataset.orgMode === "personal" ? "personal" : "assessoria";
+        state.assessoria.branding = Object.assign({}, state.assessoria.branding, { orgMode: mode });
+        renderHeader();
+        renderSettings();
+        showToast(mode === "personal" ? "Modo Personal ativado (salve a identidade para persistir)." : "Modo Assessoria ativado (salve a identidade para persistir).");
+      });
+    });
+    $("athleteModalSaveCoachBtn")?.addEventListener("click", async () => {
+      const a = state.activeModalAthlete;
+      if (!a) return;
+      const coachId = $("athleteModalCoachSelect").value || null;
+      if (state.isDemo) {
+        a.assigned_coach_id = coachId || "";
+        showToast(`Treinador responsável atualizado para ${a.display_name} (Demo).`);
+        return;
+      }
+      try {
+        await apiFetch("/rest/v1/rpc/assign_athlete_coach", {
+          method: "POST",
+          body: JSON.stringify({
+            p_assessoria_id: state.assessoria.id,
+            p_athlete_user_id: a.user_id,
+            p_coach_user_id: coachId
+          })
+        });
+        a.assigned_coach_id = coachId || "";
+        showToast("Treinador responsável atualizado!");
+      } catch (err) {
+        showToast(`Erro ao atribuir treinador: ${err.message}`, true);
+      }
+    });
 
     $("addBlockBtn")?.addEventListener("click", () => {
       state.blocks.push({ id: `blk_${Date.now()}`, type: "EASY", title: "Novo bloco", targetZone: "Z2", mode: "dur", value: 300 });

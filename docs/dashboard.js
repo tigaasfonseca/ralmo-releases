@@ -7,6 +7,26 @@
 
   const ZONE_COLORS = { 1: "#5cb6ff", 2: "#1ee884", 3: "#f5c84c", 4: "#ff8533", 5: "#ff4136" };
 
+  const SPORT_META = {
+    ROAD_RUN: { label: "Corrida", cls: "is-run", mode: "pace" },
+    TRAIL_RUN: { label: "Trail", cls: "is-run", mode: "pace" },
+    TREADMILL: { label: "Esteira", cls: "is-run", mode: "pace" },
+    WALK_HIKE: { label: "Caminhada", cls: "is-other", mode: "pace" },
+    CYCLING_OUTDOOR: { label: "Ciclismo", cls: "is-bike", mode: "speed" },
+    CYCLING_INDOOR: { label: "Bike Indoor", cls: "is-bike", mode: "speed" },
+    SWIM_POOL: { label: "Natação", cls: "is-swim", mode: "swim" },
+    SWIM_OPEN: { label: "Águas Abertas", cls: "is-swim", mode: "swim" },
+    STRENGTH: { label: "Força", cls: "is-strength", mode: "hr" },
+    HIIT_CROSS: { label: "HIIT / Hyrox", cls: "is-strength", mode: "hr" },
+    MOBILITY_YOGA: { label: "Mobilidade", cls: "is-other", mode: "hr" },
+    MULTI_SPORT: { label: "Multi-Esporte", cls: "is-other", mode: "speed" }
+  };
+  const sportMetaOf = (code) => SPORT_META[String(code || "ROAD_RUN").toUpperCase()] || SPORT_META.ROAD_RUN;
+  const formatSpeedKmh = (distM, movingMs, paceSec) => {
+    const ms = Number(movingMs) > 0 && Number(distM) > 0 ? Number(distM) / (Number(movingMs) / 1000) : paceSec > 0 ? 1000 / Number(paceSec) : 0;
+    return ms > 0 ? `${(ms * 3.6).toFixed(1).replace(".", ",")} km/h` : "-- km/h";
+  };
+
   const escapeHtml = (str) =>
     String(str ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
@@ -410,7 +430,7 @@
           <div class="activity-meta">
             <div class="activity-avatar">${isSafeAvatarUrl(run.avatarUrl) ? `<img src="${escapeHtml(run.avatarUrl)}" alt="" />` : escapeHtml(run.initials)}</div>
             <div>
-              <div class="activity-athlete">${escapeHtml(run.athlete)}</div>
+              <div class="activity-athlete">${escapeHtml(run.athlete)} <span class="sport-badge ${sportMetaOf(run.sportType).cls}">${escapeHtml(sportMetaOf(run.sportType).label)}</span></div>
               <div class="activity-date">${escapeHtml(run.dateLabel)}</div>
             </div>
           </div>
@@ -421,7 +441,7 @@
 
         <div class="activity-metrics">
           <div class="act-metric"><span>Distância</span><strong>${run.distanceKm.toFixed(2).replace(".", ",")} km</strong></div>
-          <div class="act-metric"><span>Ritmo</span><strong>${escapeHtml(run.pace)}</strong></div>
+          <div class="act-metric"><span>${sportMetaOf(run.sportType).mode === "speed" ? "Velocidade" : sportMetaOf(run.sportType).mode === "swim" ? "Ritmo 100m" : sportMetaOf(run.sportType).mode === "hr" ? "Esforço" : "Ritmo"}</span><strong>${escapeHtml(run.pace)}</strong></div>
           <div class="act-metric tier-gap-cell"><span>Ritmo Plano</span><strong>${escapeHtml(run.gap)}</strong></div>
           <div class="act-metric"><span>FC Média</span><strong class="hr-val">${run.avgHr ? escapeHtml(run.avgHr) + " bpm" : "--"}</strong></div>
         </div>
@@ -883,19 +903,29 @@
       coords.forEach((c) => { zCounts[(c[2] || 2) - 1]++; });
       const zTotal = zCounts.reduce((a, b) => a + b, 0);
       const zoneDist = zTotal > 0 ? zCounts.map((n) => Math.round((n / zTotal) * 100)) : [0, 0, 0, 0, 0];
+      const sm = sportMetaOf(r.sport_type);
+      const primaryStr =
+        sm.mode === "speed"
+          ? formatSpeedKmh(r.distance_meters, r.moving_ms || r.elapsed_ms, r.avg_pace_sec_per_km)
+          : sm.mode === "swim"
+          ? (r.avg_pace_sec_per_km ? formatPace(Math.round(r.avg_pace_sec_per_km / 10)).replace("/km", "/100m") : "--:--")
+          : sm.mode === "hr"
+          ? (r.avg_heart_rate_bpm ? `${r.avg_heart_rate_bpm} bpm` : "Indoor")
+          : formatPace(r.avg_pace_sec_per_km);
       return {
         id: r.id,
+        sportType: r.sport_type || "ROAD_RUN",
         category: km >= 10 ? "long" : "z2",
         startedAtMs: r.started_at_ms || 0,
         athlete: displayName,
         initials,
         avatarUrl: activeAvatarUrl,
-        title: r.title || "Corrida Ralmo",
+        title: r.title || "Treino Ralmo",
         dateLabel: new Date(r.started_at_ms).toLocaleDateString("pt-BR") + " · " + (r.source || "GPS"),
         distanceKm: km,
         paceSec: r.avg_pace_sec_per_km,
-        pace: formatPace(r.avg_pace_sec_per_km),
-        gap: formatPace(r.avg_pace_sec_per_km),
+        pace: primaryStr,
+        gap: sm.mode === "pace" ? formatPace(r.avg_pace_sec_per_km) : "—",
         avgHr: r.avg_heart_rate_bpm,
         elev: `+${Math.round(r.elevation_gain_meters || 0)} m`,
         grade: r.guardian_grade_pt || (comp != null ? `${comp}% no alvo` : "Sincronizada"),

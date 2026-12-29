@@ -216,9 +216,36 @@
                 <input id="wbTitle" type="text" maxlength="120" value="Limiar Anaeróbico 20'" />
               </label>
               <label class="ass-field">
+                <span>Modalidade</span>
+                <select id="wbSportType">
+                  <option value="ROAD_RUN">Corrida de Rua</option>
+                  <option value="TRAIL_RUN">Trail Run</option>
+                  <option value="TREADMILL">Esteira</option>
+                  <option value="WALK_HIKE">Caminhada / Hike</option>
+                  <option value="CYCLING_OUTDOOR">Ciclismo Estrada / MTB</option>
+                  <option value="CYCLING_INDOOR">Bike Indoor / Rolo</option>
+                  <option value="SWIM_POOL">Natação Piscina</option>
+                  <option value="SWIM_OPEN">Águas Abertas</option>
+                  <option value="STRENGTH">Força / Musculação</option>
+                  <option value="HIIT_CROSS">HIIT / Hyrox</option>
+                  <option value="MOBILITY_YOGA">Mobilidade / Core</option>
+                  <option value="MULTI_SPORT">Multi-Esporte / Brick</option>
+                </select>
+              </label>
+              <label class="ass-field">
                 <span>Data agendada</span>
                 <input id="wbDate" type="date" />
               </label>
+            </div>
+
+            <div class="ass-strength-box" id="wbStrengthBox" hidden>
+              <div class="ass-blocks-head" style="margin:0;">
+                <span class="mono ass-kicker">Exercícios de Força / Séries</span>
+                <button class="btn btn-outline btn-sm" id="addStrengthExBtn" type="button">
+                  <svg class="ico ico-sm"><use href="#i-plus"/></svg> Exercício
+                </button>
+              </div>
+              <div id="wbStrengthList"></div>
             </div>
 
             <div class="ass-blocks-head">
@@ -482,6 +509,10 @@
           <form class="ass-card" id="assBrandingForm">
             <span class="mono ass-kicker">White-Label nos Stories 9:16</span>
             <h2 class="ass-card-title">Identidade da Assessoria</h2>
+            <div class="ass-mode-row" role="group" aria-label="Modo de operação">
+              <button class="ass-chip is-active" id="orgModeAssessoria" type="button" data-org-mode="assessoria">Assessoria / Clube</button>
+              <button class="ass-chip" id="orgModePersonal" type="button" data-org-mode="personal">Personal / Treinador Individual</button>
+            </div>
             <label class="ass-field">
               <span>Nome da assessoria</span>
               <input id="brandName" type="text" required minlength="2" maxlength="120" />
@@ -508,6 +539,17 @@
             </div>
             <button class="btn btn-coral btn-full" id="brandSaveBtn" type="submit">Salvar identidade</button>
           </form>
+        </div>
+
+        <div class="ass-card" style="margin-top:16px;">
+          <div class="ass-card-head">
+            <div>
+              <span class="mono ass-kicker">Multi-Coach RBAC</span>
+              <h2 class="ass-card-title">Equipe Técnica (Staff)</h2>
+            </div>
+          </div>
+          <p class="ass-muted">Treinadores ativos vinculados a esta operação. Proprietário e Head Coach podem atribuir um treinador responsável no Raio-X de cada atleta.</p>
+          <div class="ass-staff-list" id="staffList"></div>
         </div>
 
         <div class="ass-plans-wrap">
@@ -574,6 +616,13 @@
           <option value="42K">42K</option>
         </select>
         <button class="btn btn-outline btn-sm" id="athleteModalSaveSquadBtn" type="button">Salvar turma</button>
+      </div>
+      <div class="ass-squad-inline" id="athleteModalCoachWrap">
+        <label class="ass-squad-label" for="athleteModalCoachSelect">Treinador responsável</label>
+        <select id="athleteModalCoachSelect" class="ass-cal-select">
+          <option value="">Sem atribuição específica</option>
+        </select>
+        <button class="btn btn-outline btn-sm" id="athleteModalSaveCoachBtn" type="button">Atribuir</button>
       </div>
       <div class="ass-load-box" id="athleteModalLoadBox">
         <div class="ass-load-head">

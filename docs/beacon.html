@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ralmo Live Beacon — Acompanhamento ao Vivo</title>
+  <meta name="description" content="Acompanhe em tempo real o treino de um atleta no Ralmo com mapa ao vivo, ritmo/velocidade, distância e batimento cardíaco." />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://tiles.openfreemap.org; worker-src 'self' blob:; child-src 'self' blob:; connect-src 'self' https://deokorcpgmqhewqlraiu.supabase.co https://tiles.openfreemap.org; object-src 'none'; base-uri 'self'; form-action 'self'" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' rx='6' fill='%2306070a'/%3E%3Cpath d='M4 24L11 4H16L9 24H4Z' fill='%23FF4A26'/%3E%3Cpath d='M12 24L17 10C18.2 6.8 20.6 5 24 5V9.5C22.2 9.5 21.1 10.4 20.5 12L16.3 24H12Z' fill='%23ffffff'/%3E%3Cpath d='M16.5 16H24L22.5 20H15L16.5 16Z' fill='%23FF4A26'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" integrity="sha384-MinO0mNliZ3vwppuPOUnGa+iq619pfMhLVUXfC4LHwSCvF9H+6P/KO4Q7qBOYV5V" crossorigin="anonymous" />
+  <script src="theme-init.js"></script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <svg class="svg-sprite" aria-hidden="true">
+    <defs>
+      <symbol id="ralmo-mark" viewBox="0 0 28 28">
+        <path d="M4 24L11 4H16L9 24H4Z" fill="#FF4A26"/>
+        <path d="M12 24L17 10C18.2 6.8 20.6 5 24 5V9.5C22.2 9.5 21.1 10.4 20.5 12L16.3 24H12Z" fill="currentColor"/>
+        <path d="M16.5 16H24L22.5 20H15L16.5 16Z" fill="#FF4A26"/>
+      </symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></symbol>
+    </defs>
+  </svg>
+
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-mark" aria-hidden="true"><svg><use href="#ralmo-mark"/></svg></span>
+        Ralmo
+      </a>
+      <nav class="nav-links" aria-label="Navegação principal">
+        <a href="index.html">Início</a>
+        <a href="assessoria.html">Assessorias</a>
+        <a href="privacidade.html">Privacidade</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="icon-btn" id="themeToggle" type="button" aria-label="Alternar tema">
+          <svg class="ico" id="themeIcon"><use href="#i-sun"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container beacon-page">
+    <section class="beacon-hero-bar">
+      <div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <span class="beacon-live-dot is-offline" id="beaconDot" aria-hidden="true"></span>
+          <span class="mono" style="font-size:0.74rem;letter-spacing:0.08em;text-transform:uppercase;" id="beaconStatusLabel">Conectando...</span>
+          <span class="sport-badge is-run" id="beaconSportBadge" hidden>Corrida</span>
+        </div>
+        <h1 class="cmd-name" id="beaconAthleteName" style="margin-top:6px;">Ralmo Live Beacon</h1>
+        <p class="cmd-sub" id="beaconUpdatedText">Aguardando telemetria ao vivo...</p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-outline btn-sm" id="beaconRefreshBtn" type="button">Atualizar agora</button>
+        <a class="btn btn-coral btn-sm" id="beaconGmapsBtn" href="#" target="_blank" rel="noopener noreferrer" hidden>Abrir no Google Maps</a>
+      </div>
+    </section>
+
+    <section class="beacon-state-box" id="beaconMessageBox">
+      <h2 id="beaconMsgTitle">Localizando treino ao vivo...</h2>
+      <p class="cmd-sub" id="beaconMsgDesc">Se o atleta iniciou o compartilhamento de segurança no app Ralmo, o mapa aparecerá aqui em instantes.</p>
+    </section>
+
+    <section class="beacon-grid" id="beaconLiveGrid" hidden>
+      <div class="beacon-map-wrap">
+        <div class="beacon-map" id="beaconMap" aria-label="Mapa ao vivo do atleta"></div>
+      </div>
+
+      <aside class="beacon-side-card">
+        <span class="mono ass-kicker">Telemetria em Tempo Real</span>
+        <div class="beacon-stats">
+          <div class="beacon-stat">
+            <span>Distância</span>
+            <strong id="beaconDist">0,00 km</strong>
+          </div>
+          <div class="beacon-stat">
+            <span id="beaconMetricLabel">Ritmo</span>
+            <strong id="beaconMetricVal">--:--</strong>
+          </div>
+          <div class="beacon-stat">
+            <span>Tempo</span>
+            <strong id="beaconElapsed">00:00</strong>
+          </div>
+          <div class="beacon-stat">
+            <span>Batimento</span>
+            <strong id="beaconHr">-- bpm</strong>
+          </div>
+        </div>
+        <p class="ass-hint" style="margin:0;">
+          Link temporário de segurança Ralmo. Atualiza automaticamente a cada 10 segundos e expira após 12 horas sem atividade ou quando o atleta finaliza o treino.
+        </p>
+      </aside>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <span class="mono">© 2026 RALMO LIVE BEACON · SEGURANÇA EM TEMPO REAL</span>
+      <div class="footer-links">
+        <a href="index.html">Início</a>
+        <a href="privacidade.html">Privacidade</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" integrity="sha384-SYKAG6cglRMN0RVvhNeBY0r3FYKNOJtznwA0v7B5Vp9tr31xAHsZC0DqkQ/pZDmj" crossorigin="anonymous"></script>
+  <script src="theme.js"></script>
+  <script src="beacon.js"></script>
+</body>
+</html>

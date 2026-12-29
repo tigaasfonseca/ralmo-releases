@@ -2852,3 +2852,156 @@ footer {
 @media (max-width: 640px) {
   .ass-fin-kpis { grid-template-columns: repeat(2, 1fr); }
 }
+
+/* Ralmo Wave 4: Multi-Esporte, Modo Dual Personal/Assessoria, Staff & Live Safety Beacon */
+.sport-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  border: 1px solid var(--line-strong);
+  background: var(--surface-2);
+  color: var(--text);
+}
+.sport-badge.is-run { border-color: rgba(255, 74, 38, 0.45); color: var(--coral-text); background: var(--coral-dim); }
+.sport-badge.is-bike { border-color: rgba(38, 198, 218, 0.45); color: #26c6da; background: rgba(38, 198, 218, 0.12); }
+.sport-badge.is-swim { border-color: rgba(92, 182, 255, 0.45); color: #5cb6ff; background: rgba(92, 182, 255, 0.12); }
+.sport-badge.is-strength { border-color: rgba(245, 200, 76, 0.45); color: var(--warn-text); background: var(--warn-bg); }
+.sport-badge.is-other { border-color: rgba(30, 232, 132, 0.4); color: var(--ok-text); background: var(--volt-dim); }
+
+.ass-mode-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0 14px; }
+.ass-staff-list { display: grid; gap: 8px; margin-top: 10px; }
+.ass-staff-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  border-radius: 8px;
+}
+.ass-strength-box {
+  border: 1px solid var(--line);
+  background: var(--bg);
+  padding: 12px;
+  border-radius: 8px;
+  display: grid;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.ass-strength-row {
+  display: grid;
+  grid-template-columns: 1.5fr 0.7fr 0.7fr 0.7fr auto;
+  gap: 8px;
+  align-items: center;
+}
+.ass-strength-row input {
+  width: 100%;
+  border: 1px solid var(--input-border);
+  background: var(--input-bg);
+  color: var(--text);
+  padding: 7px 9px;
+  font-size: 0.82rem;
+  border-radius: 6px;
+}
+
+/* Live Safety Beacon (beacon.html) */
+.beacon-page {
+  min-height: 100svh;
+  padding-top: 84px;
+  padding-bottom: 48px;
+  display: grid;
+  gap: 18px;
+}
+.beacon-hero-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 18px 20px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  border-radius: 10px;
+}
+.beacon-live-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #1ee884;
+  display: inline-block;
+  box-shadow: 0 0 0 0 rgba(30, 232, 132, 0.7);
+  animation: beaconPulse 1.8s infinite;
+}
+.beacon-live-dot.is-offline { background: var(--muted); animation: none; }
+@keyframes beaconPulse {
+  0% { box-shadow: 0 0 0 0 rgba(30, 232, 132, 0.7); }
+  70% { box-shadow: 0 0 0 11px rgba(30, 232, 132, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(30, 232, 132, 0); }
+}
+.beacon-grid {
+  display: grid;
+  grid-template-columns: 1fr 330px;
+  gap: 18px;
+}
+.beacon-map-wrap {
+  position: relative;
+  min-height: 460px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--surface);
+}
+.beacon-map { position: absolute; inset: 0; }
+.beacon-marker {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--coral);
+  border: 3px solid #ffffff;
+  box-shadow: 0 0 0 6px rgba(255, 74, 38, 0.28);
+}
+.beacon-side-card {
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  border-radius: 10px;
+  padding: 20px;
+  display: grid;
+  gap: 14px;
+  align-content: start;
+}
+.beacon-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.beacon-stat {
+  border: 1px solid var(--line);
+  background: var(--bg);
+  padding: 12px;
+  border-radius: 8px;
+}
+.beacon-stat span { display: block; font-family: var(--font-mono); font-size: 0.68rem; text-transform: uppercase; color: var(--muted); }
+.beacon-stat strong { display: block; font-family: var(--font-mono); font-size: 1.35rem; margin-top: 4px; color: var(--text); }
+.beacon-state-box {
+  padding: 36px 24px;
+  text-align: center;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  border-radius: 10px;
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+}
+@media (max-width: 900px) {
+  .beacon-grid { grid-template-columns: 1fr; }
+  .beacon-map-wrap { min-height: 360px; }
+  .ass-strength-row { grid-template-columns: 1fr 1fr; }
+}
