@@ -1,0 +1,18 @@
+{
+  "name": "Ralmo Aluno",
+  "short_name": "Ralmo",
+  "description": "Treinos da sua assessoria, envio de .FIT/.GPX/.TCX, PAR-Q, check-in na tenda e mensalidades Pix — direto no navegador do iPhone ou Android.",
+  "start_url": "./aluno.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#06070A",
+  "theme_color": "#FF4A26",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%2306070a'/%3E%3Cg transform='translate(28 28) scale(4.85)'%3E%3Cpath d='M4 24L11 4H16L9 24H4Z' fill='%23FF4A26'/%3E%3Cpath d='M12 24L17 10C18.2 6.8 20.6 5 24 5V9.5C22.2 9.5 21.1 10.4 20.5 12L16.3 24H12Z' fill='%23ffffff'/%3E%3Cpath d='M16.5 16H24L22.5 20H15L16.5 16Z' fill='%23FF4A26'/%3E%3C/g%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

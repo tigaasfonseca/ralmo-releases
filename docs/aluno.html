@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Ralmo Aluno — Portal Mobile (iPhone &amp; Android)</title>
+  <meta name="description" content="Veja treinos da assessoria, envie arquivos .FIT/.GPX/.TCX, preencha PAR-Q/atestado, faça check-in na tenda e copie o Pix." />
+  <meta name="theme-color" content="#FF4A26" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="manifest-aluno.json" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://deokorcpgmqhewqlraiu.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' rx='6' fill='%2306070a'/%3E%3Cpath d='M4 24L11 4H16L9 24H4Z' fill='%23FF4A26'/%3E%3Cpath d='M12 24L17 10C18.2 6.8 20.6 5 24 5V9.5C22.2 9.5 21.1 10.4 20.5 12L16.3 24H12Z' fill='%23ffffff'/%3E%3Cpath d='M16.5 16H24L22.5 20H15L16.5 16Z' fill='%23FF4A26'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script src="theme-init.js"></script>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .aluno-shell { max-width: 600px; margin: 0 auto; padding: 14px 16px 94px; display: flex; flex-direction: column; gap: 14px; }
+    .aluno-bottom-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: grid; grid-template-columns: repeat(5, 1fr); background: var(--surface, #111319); border-top: 1px solid var(--border, rgba(255,255,255,0.1)); padding: 8px 6px calc(8px + env(safe-area-inset-bottom)); }
+    .aluno-nav-btn { background: none; border: 0; color: var(--muted, #9aa0ad); font-size: 0.7rem; font-weight: 700; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; padding: 4px 2px; }
+    .aluno-nav-btn.is-active { color: #FF4A26; }
+    .aluno-toast { position: fixed; top: 72px; left: 50%; transform: translateX(-50%); z-index: 60; background: #161922; border: 1px solid rgba(255,74,38,0.55); color: #fff; padding: 10px 16px; border-radius: 999px; font-size: 0.82rem; font-weight: 600; box-shadow: 0 12px 30px rgba(0,0,0,0.45); }
+    .aluno-toast[hidden] { display: none; }
+    .aluno-rpe-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .aluno-chip { padding: 8px 6px; border-radius: 10px; border: 1px solid var(--border, rgba(255,255,255,0.12)); background: transparent; color: inherit; font-weight: 700; font-size: 0.76rem; cursor: pointer; }
+    .aluno-chip.is-active { background: #FF4A26; border-color: #FF4A26; color: #fff; }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 28 28"><path d="M4 24L11 4H16L9 24H4Z" fill="#FF4A26"/><path d="M12 24L17 10C18.2 6.8 20.6 5 24 5V9.5C22.2 9.5 21.1 10.4 20.5 12L16.3 24H12Z" fill="currentColor"/><path d="M16.5 16H24L22.5 20H15L16.5 16Z" fill="#FF4A26"/></svg>
+        </span>
+        Ralmo Aluno
+      </a>
+      <div class="nav-actions">
+        <button class="icon-btn" id="themeToggle" type="button" aria-label="Alternar tema">☀</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="aluno-toast" id="alunoToast" hidden></div>
+
+  <main class="aluno-shell">
+    <!-- Login View -->
+    <section class="ass-card" id="loginView" hidden>
+      <span class="mono ass-kicker">Web App Mobile · iPhone &amp; Android</span>
+      <h1 class="cmd-name" style="font-size:1.8rem;margin:6px 0;">Entre na sua conta Ralmo</h1>
+      <p class="ass-muted">Dica: no iPhone, toque em Compartilhar → <strong>Adicionar à Tela de Início</strong> para usar como aplicativo.</p>
+      <form id="alunoLoginForm" style="display:flex;flex-direction:column;gap:10px;margin-top:12px;">
+        <label class="ass-field"><span>E-mail</span><input id="loginEmail" type="email" required placeholder="voce@email.com" /></label>
+        <label class="ass-field"><span>Senha</span><input id="loginPassword" type="password" required minlength="6" placeholder="••••••••" /></label>
+        <button class="btn btn-coral btn-full" id="loginSubmitBtn" type="submit">Entrar</button>
+      </form>
+      <p class="ass-hint" style="margin-top:10px;">Sem conta ainda? <a href="entrar.html?modo=criar" style="text-decoration:underline;">Criar conta grátis</a></p>
+    </section>
+
+    <!-- Authenticated Views -->
+    <div id="appView" hidden style="display:flex;flex-direction:column;gap:14px;">
+      <!-- Tab 1: Treinos -->
+      <section id="tab-treinos" class="aluno-tab">
+        <div class="ass-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <div>
+              <span class="mono ass-kicker" id="alunoAssBadge">Minha Assessoria</span>
+              <h2 class="ass-card-title" id="alunoGreeting">Treinos Prescritos</h2>
+            </div>
+            <button class="btn btn-outline btn-sm" id="refreshAllBtn" type="button">Atualizar</button>
+          </div>
+        </div>
+        <div id="workoutsList" style="display:flex;flex-direction:column;gap:10px;margin-top:10px;"></div>
+      </section>
+
+      <!-- Tab 2: Importar -->
+      <section id="tab-importar" class="aluno-tab" hidden>
+        <div class="ass-card" style="display:flex;flex-direction:column;gap:12px;">
+          <span class="mono ass-kicker">Garmin · Polar · Coros · Strava</span>
+          <h2 class="ass-card-title">Enviar treino (.FIT, .GPX ou .TCX)</h2>
+          <p class="ass-muted">O arquivo é processado diretamente no seu celular com privacidade e enviado ao painel do seu treinador (com consentimento LGPD).</p>
+          <input type="file" id="activityFileInput" accept=".fit,.gpx,.tcx,application/octet-stream,application/gpx+xml,text/xml" />
+          <div id="parsedPreview" class="ass-invite-box" hidden style="flex-direction:column;align-items:flex-start;gap:6px;"></div>
+          <label class="ass-field"><span>Como foi o esforço? (RPE)</span>
+            <div class="aluno-rpe-row" id="importRpeRow">
+              <button type="button" class="aluno-chip" data-rpe="3">Leve</button>
+              <button type="button" class="aluno-chip is-active" data-rpe="5">Firme</button>
+              <button type="button" class="aluno-chip" data-rpe="7">Forte</button>
+              <button type="button" class="aluno-chip" data-rpe="9">Máx</button>
+            </div>
+          </label>
+          <label class="ass-field"><span>Incômodo / Dor</span>
+            <select id="importPainSelect" class="ass-cal-select">
+              <option value="0">Zero dor</option>
+              <option value="1">Incômodo leve</option>
+              <option value="2">Dor moderada / forte</option>
+            </select>
+          </label>
+          <button class="btn btn-coral btn-full" id="uploadParsedBtn" type="button" disabled>Enviar atividade para o Coach</button>
+        </div>
+      </section>
+
+      <!-- Tab 3: Saúde -->
+      <section id="tab-saude" class="aluno-tab" hidden>
+        <form class="ass-card" id="healthForm" style="display:flex;flex-direction:column;gap:10px;">
+          <span class="mono ass-kicker">Privado · LGPD Art. 11</span>
+          <h2 class="ass-card-title">PAR-Q &amp; Atestado Médico</h2>
+          <p class="ass-muted" id="healthStatusText">Status do atestado: não enviado</p>
+          <label style="display:flex;align-items:center;gap:8px;font-size:0.86rem;">
+            <input type="checkbox" id="parqClearedChk" /> Declaro estar apto(a) para atividade física (PAR-Q).
+          </label>
+          <label class="ass-field"><span>Contato de emergência</span><input id="emgNameInput" type="text" maxlength="80" placeholder="Nome" /></label>
+          <label class="ass-field"><span>Telefone emergência</span><input id="emgPhoneInput" type="tel" maxlength="30" placeholder="(11) 99999-9999" /></label>
+          <label class="ass-field"><span>Validade do atestado</span><input id="certExpiryInput" type="date" /></label>
+          <label class="ass-field"><span>Anexar PDF ou foto (opcional, até 8 MB)</span><input id="certFileInput" type="file" accept="application/pdf,image/*" /></label>
+          <button class="btn btn-coral btn-full" id="healthSaveBtn" type="submit">Salvar Saúde</button>
+        </form>
+      </section>
+
+      <!-- Tab 4: Tenda -->
+      <section id="tab-tenda" class="aluno-tab" hidden>
+        <div class="ass-card" style="display:flex;flex-direction:column;gap:10px;">
+          <span class="mono ass-kicker">Check-in na Tenda</span>
+          <h2 class="ass-card-title">Longões &amp; Eventos</h2>
+          <div style="display:flex;gap:8px;">
+            <input id="checkinCodeInput" type="text" placeholder="EVT-XXXXXX" style="flex:1;text-transform:uppercase;" />
+            <button class="btn btn-coral btn-sm" id="checkinSubmitBtn" type="button">Check-in</button>
+          </div>
+        </div>
+        <div id="eventsList" style="display:flex;flex-direction:column;gap:10px;margin-top:10px;"></div>
+      </section>
+
+      <!-- Tab 5: Assessoria -->
+      <section id="tab-assessoria" class="aluno-tab" hidden>
+        <div class="ass-card" style="display:flex;flex-direction:column;gap:12px;">
+          <span class="mono ass-kicker">Vínculo &amp; Mensalidades</span>
+          <h2 class="ass-card-title" id="assNameTitle">Conectar à Assessoria</h2>
+          <div id="joinAssBox" style="display:flex;flex-direction:column;gap:8px;">
+            <input id="assCodeInput" type="text" placeholder="ASS-XXXX" style="text-transform:uppercase;" />
+            <label style="display:flex;align-items:center;gap:8px;font-size:0.84rem;">
+              <input type="checkbox" id="assConsentChk" /> Autorizo compartilhar treinos e FC com meu treinador (LGPD).
+            </label>
+            <button class="btn btn-coral btn-full" id="joinAssBtn" type="button">Entrar com código</button>
+          </div>
+          <div id="memberBox" hidden style="display:flex;flex-direction:column;gap:10px;">
+            <p class="ass-muted" id="memberMeta"></p>
+            <label style="display:flex;align-items:center;gap:8px;font-size:0.84rem;">
+              <input type="checkbox" id="memberConsentToggle" /> Compartilhamento com treinador ativo
+            </label>
+            <div id="invoiceBox" hidden class="ass-invite-box" style="flex-direction:column;align-items:flex-start;gap:8px;"></div>
+          </div>
+          <button class="btn btn-outline btn-full" id="logoutBtn" type="button">Sair da conta</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <nav class="aluno-bottom-nav" id="alunoBottomNav" hidden aria-label="Navegação do Aluno">
+    <button class="aluno-nav-btn is-active" data-tab="treinos" type="button">Treinos</button>
+    <button class="aluno-nav-btn" data-tab="importar" type="button">Importar</button>
+    <button class="aluno-nav-btn" data-tab="saude" type="button">Saúde</button>
+    <button class="aluno-nav-btn" data-tab="tenda" type="button">Tenda</button>
+    <button class="aluno-nav-btn" data-tab="assessoria" type="button">Assessoria</button>
+  </nav>
+
+  <script src="theme.js"></script>
+  <script src="auth.js"></script>
+  <script src="aluno.js"></script>
+</body>
+</html>

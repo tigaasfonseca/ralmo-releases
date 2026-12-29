@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Convite Ralmo — Entre na sua Assessoria ou Evento</title>
+  <meta name="description" content="Abra seu código de convite direto no app Ralmo Android ou no Web App do Aluno (iPhone/iOS)." />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://api.github.com; object-src 'none'; base-uri 'self'; form-action 'self'" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' rx='6' fill='%2306070a'/%3E%3Cpath d='M4 24L11 4H16L9 24H4Z' fill='%23FF4A26'/%3E%3Cpath d='M12 24L17 10C18.2 6.8 20.6 5 24 5V9.5C22.2 9.5 21.1 10.4 20.5 12L16.3 24H12Z' fill='%23ffffff'/%3E%3Cpath d='M16.5 16H24L22.5 20H15L16.5 16Z' fill='%23FF4A26'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script src="theme-init.js"></script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 28 28"><path d="M4 24L11 4H16L9 24H4Z" fill="#FF4A26"/><path d="M12 24L17 10C18.2 6.8 20.6 5 24 5V9.5C22.2 9.5 21.1 10.4 20.5 12L16.3 24H12Z" fill="currentColor"/><path d="M16.5 16H24L22.5 20H15L16.5 16Z" fill="#FF4A26"/></svg>
+        </span>
+        Ralmo
+      </a>
+      <nav class="nav-links">
+        <a href="index.html">Início</a>
+        <a href="aluno.html">Web App Aluno</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container" style="min-height:76vh;display:flex;align-items:center;justify-content:center;padding:40px 20px;">
+    <section class="ass-card" style="max-width:480px;width:100%;text-align:center;display:flex;flex-direction:column;gap:14px;">
+      <span class="mono ass-kicker" id="inviteKind">Convite Ralmo</span>
+      <h1 class="cmd-name" style="font-size:2rem;margin:0;" id="inviteHeading">Entre com 1 toque</h1>
+      <p class="ass-muted" id="inviteSub">Use o código abaixo no app Ralmo (Android) ou abra direto no navegador (iPhone / iOS).</p>
+      <div class="ass-invite-box" style="justify-content:center;flex-direction:column;gap:10px;padding:18px;">
+        <strong class="mono" style="font-size:1.75rem;letter-spacing:0.06em;" id="inviteCodeDisplay">RALMO</strong>
+        <button class="btn btn-outline btn-sm" id="copyCodeBtn" type="button">Copiar código</button>
+      </div>
+      <a class="btn btn-coral btn-full" id="openAppBtn" href="run.ralmo.app://join">Abrir no App Ralmo (Android)</a>
+      <a class="btn btn-outline btn-full" id="openPwaBtn" href="aluno.html">Continuar no Navegador / iPhone (PWA)</a>
+      <a class="ass-hint" style="text-decoration:underline;" href="https://github.com/tigaasfonseca/ralmo-releases/releases/latest">Ainda não tem o app Android? Baixar APK oficial</a>
+    </section>
+  </main>
+
+  <script src="theme.js"></script>
+  <script src="c.js"></script>
+</body>
+</html>

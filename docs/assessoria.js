@@ -1767,7 +1767,8 @@
     const a = state.assessoria;
     if (!a) return;
     $("settingsInviteCode").textContent = a.invite_code;
-    const msg = encodeURIComponent(`Bora treinar com a ${a.name} no Ralmo! Baixe o app, vá em Grupos > Assessoria e use o código: ${a.invite_code}`);
+    const inviteLink = `https://ralmo.com.br/c.html?code=${encodeURIComponent(a.invite_code)}`;
+    const msg = encodeURIComponent(`Bora treinar com a ${a.name} no Ralmo! Abra o convite (Android ou iPhone): ${inviteLink} — código: ${a.invite_code}`);
     $("whatsappInviteLink").href = `https://wa.me/?text=${msg}`;
 
     $("brandName").value = a.name || "";
