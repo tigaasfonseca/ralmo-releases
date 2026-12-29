@@ -17,17 +17,17 @@
 
   const SPORT_META = {
     ROAD_RUN: { label: "Corrida", cls: "is-run", mode: "pace", isRunning: true },
-    TRAIL_RUN: { label: "Trail", cls: "is-run", mode: "pace", isRunning: true },
-    TREADMILL: { label: "Esteira", cls: "is-run", mode: "pace", isRunning: true },
-    WALK_HIKE: { label: "Caminhada", cls: "is-other", mode: "pace", isRunning: false },
+    TRAIL_RUN: { label: "Trilha", cls: "is-run", mode: "pace", isRunning: true },
+    TREADMILL_RUN: { label: "Esteira", cls: "is-run", mode: "pace", isRunning: true },
+    WALKING: { label: "Caminhada", cls: "is-other", mode: "pace", isRunning: false },
     CYCLING_OUTDOOR: { label: "Ciclismo", cls: "is-bike", mode: "speed", isRunning: false },
-    CYCLING_INDOOR: { label: "Bike Indoor", cls: "is-bike", mode: "speed", isRunning: false },
-    SWIM_POOL: { label: "Natação", cls: "is-swim", mode: "swim", isRunning: false },
-    SWIM_OPEN: { label: "Águas Abertas", cls: "is-swim", mode: "swim", isRunning: false },
+    CYCLING_INDOOR: { label: "Spinning", cls: "is-bike", mode: "speed", isRunning: false },
+    SWIM_POOL: { label: "Piscina", cls: "is-swim", mode: "swim", isRunning: false },
+    SWIM_OPEN_WATER: { label: "Águas Abertas", cls: "is-swim", mode: "swim", isRunning: false },
     STRENGTH: { label: "Força", cls: "is-strength", mode: "hr", isRunning: false },
-    HIIT_CROSS: { label: "HIIT / Hyrox", cls: "is-strength", mode: "hr", isRunning: false },
-    MOBILITY_YOGA: { label: "Mobilidade", cls: "is-other", mode: "hr", isRunning: false },
-    MULTI_SPORT: { label: "Multi-Esporte", cls: "is-other", mode: "speed", isRunning: false }
+    HIIT_HYROX: { label: "HIIT / Hyrox", cls: "is-strength", mode: "hr", isRunning: false },
+    COURT_SPORT: { label: "Quadra", cls: "is-other", mode: "hr", isRunning: false },
+    TRIATHLON: { label: "Triathlon", cls: "is-other", mode: "speed", isRunning: false }
   };
   function sportMetaOf(code) {
     return SPORT_META[String(code || "ROAD_RUN").toUpperCase()] || SPORT_META.ROAD_RUN;
@@ -36,7 +36,7 @@
     return Boolean(sportMetaOf(code).isRunning);
   }
   function isStrengthLikeSport(code) {
-    return code === "STRENGTH" || code === "HIIT_CROSS" || code === "MOBILITY_YOGA";
+    return code === "STRENGTH" || code === "HIIT_HYROX" || code === "COURT_SPORT";
   }
   function formatMetricForRun(r) {
     const sm = sportMetaOf(r.sport_type);
@@ -182,7 +182,7 @@
     {
       id: "hiit_hyrox",
       label: "HIIT / Hyrox 30'",
-      sportType: "HIIT_CROSS",
+      sportType: "HIIT_HYROX",
       title: "HIIT / Hyrox 30'",
       focus: "Capacidade metabólica",
       note: "Blocos intensos com pausa controlada. Foque em manter a qualidade do movimento.",

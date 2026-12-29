@@ -9,17 +9,17 @@
 
   const SPORT_META = {
     ROAD_RUN: { label: "Corrida", cls: "is-run", mode: "pace" },
-    TRAIL_RUN: { label: "Trail", cls: "is-run", mode: "pace" },
-    TREADMILL: { label: "Esteira", cls: "is-run", mode: "pace" },
-    WALK_HIKE: { label: "Caminhada", cls: "is-other", mode: "pace" },
+    TRAIL_RUN: { label: "Trilha", cls: "is-run", mode: "pace" },
+    TREADMILL_RUN: { label: "Esteira", cls: "is-run", mode: "pace" },
+    WALKING: { label: "Caminhada", cls: "is-other", mode: "pace" },
     CYCLING_OUTDOOR: { label: "Ciclismo", cls: "is-bike", mode: "speed" },
-    CYCLING_INDOOR: { label: "Bike Indoor", cls: "is-bike", mode: "speed" },
+    CYCLING_INDOOR: { label: "Spinning", cls: "is-bike", mode: "speed" },
     SWIM_POOL: { label: "Natação Piscina", cls: "is-swim", mode: "swim" },
-    SWIM_OPEN: { label: "Águas Abertas", cls: "is-swim", mode: "swim" },
+    SWIM_OPEN_WATER: { label: "Águas Abertas", cls: "is-swim", mode: "swim" },
     STRENGTH: { label: "Força", cls: "is-strength", mode: "hr" },
-    HIIT_CROSS: { label: "HIIT / Hyrox", cls: "is-strength", mode: "hr" },
-    MOBILITY_YOGA: { label: "Mobilidade", cls: "is-other", mode: "hr" },
-    MULTI_SPORT: { label: "Multi-Esporte", cls: "is-other", mode: "speed" }
+    HIIT_HYROX: { label: "HIIT / Hyrox", cls: "is-strength", mode: "hr" },
+    COURT_SPORT: { label: "Quadra / Coletivo", cls: "is-other", mode: "hr" },
+    TRIATHLON: { label: "Triathlon", cls: "is-other", mode: "speed" }
   };
 
   let map = null;
