@@ -1235,43 +1235,159 @@
   }
 
   function buildQrSvg(code) {
-    // Matriz visual deterministica 21x21 com finders oficiais (zero CDN externo / CSP-safe)
-    const size = 21;
-    const grid = Array.from({ length: size }, () => Array(size).fill(false));
-    function finder(r0, c0) {
-      for (let r = 0; r < 7; r++) {
-        for (let c = 0; c < 7; c++) {
+    // Gerador real ISO/IEC 18004 (Byte mode, ECC Level M, versoes 1..3 -> ate 42 bytes, zero CDN externo)
+    const text = String(code || "EVT-000000");
+    const utf8 = typeof TextEncoder !== "undefined"
+      ? Array.from(new TextEncoder().encode(text))
+      : Array.from(unescape(encodeURIComponent(text))).map((c) => c.charCodeAt(0));
+    const specs = [
+      { ver: 1, size: 21, dataBytes: 16, eccBytes: 10, align: [] },
+      { ver: 2, size: 25, dataBytes: 28, eccBytes: 16, align: [18] },
+      { ver: 3, size: 29, dataBytes: 44, eccBytes: 26, align: [22] }
+    ];
+    const spec = specs.find((sp) => utf8.length <= sp.dataBytes - 2) || specs[2];
+    const payloadBytes = utf8.slice(0, spec.dataBytes - 2);
+    const size = spec.size;
+
+    // 1. Codifica bitstream (Mode 0100 + length 8-bit + bytes + terminator + pad 0xEC/0x11)
+    const bits = [];
+    const pushBits = (val, n) => { for (let i = n - 1; i >= 0; i--) bits.push((val >>> i) & 1); };
+    pushBits(0b0100, 4);
+    pushBits(payloadBytes.length, 8);
+    payloadBytes.forEach((b) => pushBits(b, 8));
+    const maxBits = spec.dataBytes * 8;
+    pushBits(0, Math.min(4, maxBits - bits.length));
+    while (bits.length % 8 !== 0) bits.push(0);
+    const data = [];
+    for (let i = 0; i < bits.length; i += 8) {
+      let byte = 0;
+      for (let j = 0; j < 8; j++) byte = (byte << 1) | bits[i + j];
+      data.push(byte);
+    }
+    const pads = [0xEC, 0x11];
+    for (let p = 0; data.length < spec.dataBytes; p++) data.push(pads[p & 1]);
+
+    // 2. Reed-Solomon sobre GF(256) pol = 0x11D
+    const exp = new Uint8Array(512);
+    const log = new Uint8Array(256);
+    let x = 1;
+    for (let i = 0; i < 255; i++) {
+      exp[i] = x;
+      log[x] = i;
+      x = (x << 1) ^ (x & 0x80 ? 0x11D : 0);
+    }
+    for (let i = 255; i < 512; i++) exp[i] = exp[i - 255];
+    const gfMul = (a, b) => (a === 0 || b === 0 ? 0 : exp[log[a] + log[b]]);
+    let gen = [1];
+    for (let i = 0; i < spec.eccBytes; i++) {
+      const next = new Array(gen.length + 1).fill(0);
+      for (let j = 0; j < gen.length; j++) {
+        next[j] ^= gen[j];
+        next[j + 1] ^= gfMul(gen[j], exp[i]);
+      }
+      gen = next;
+    }
+    const ecc = new Array(spec.eccBytes).fill(0);
+    for (const d of data) {
+      const factor = d ^ ecc[0];
+      ecc.shift();
+      ecc.push(0);
+      for (let j = 0; j < spec.eccBytes; j++) ecc[j] ^= gfMul(gen[j + 1], factor);
+    }
+    const allBytes = data.concat(ecc);
+
+    // 3. Monta matriz com finder, separadores, timing, alignment e dark module
+    const mat = Array.from({ length: size }, () => Array(size).fill(null));
+    const isFunc = Array.from({ length: size }, () => Array(size).fill(false));
+    const setFunc = (r, c, v) => {
+      if (r >= 0 && r < size && c >= 0 && c < size) {
+        mat[r][c] = v;
+        isFunc[r][c] = true;
+      }
+    };
+    const drawFinder = (r0, c0) => {
+      for (let r = -1; r <= 7; r++) {
+        for (let c = -1; c <= 7; c++) {
+          const inCore = r >= 0 && r <= 6 && c >= 0 && c <= 6;
           const border = r === 0 || r === 6 || c === 0 || c === 6;
-          const inner = r >= 2 && r <= 4 && c >= 2 && c <= 4;
-          grid[r0 + r][c0 + c] = border || inner;
+          const center = r >= 2 && r <= 4 && c >= 2 && c <= 4;
+          setFunc(r0 + r, c0 + c, inCore && (border || center));
+        }
+      }
+    };
+    drawFinder(0, 0);
+    drawFinder(0, size - 7);
+    drawFinder(size - 7, 0);
+    for (let i = 8; i < size - 8; i++) {
+      setFunc(6, i, i % 2 === 0);
+      setFunc(i, 6, i % 2 === 0);
+    }
+    for (const center of spec.align) {
+      for (let dr = -2; dr <= 2; dr++) {
+        for (let dc = -2; dc <= 2; dc++) {
+          setFunc(center + dr, center + dc, Math.max(Math.abs(dr), Math.abs(dc)) !== 1);
         }
       }
     }
-    finder(0, 0);
-    finder(0, size - 7);
-    finder(size - 7, 0);
-    let h = 2166136261;
-    const s = String(code || "EVT-000000");
-    for (let i = 0; i < s.length; i++) {
-      h ^= s.charCodeAt(i);
-      h = Math.imul(h, 16777619);
+    // Reserva format info + dark module
+    for (let i = 0; i < 9; i++) {
+      if (!isFunc[8][i]) setFunc(8, i, false);
+      if (!isFunc[i][8]) setFunc(i, 8, false);
     }
-    for (let r = 0; r < size; r++) {
-      for (let c = 0; c < size; c++) {
-        const inFinder = (r < 8 && c < 8) || (r < 8 && c >= size - 8) || (r >= size - 8 && c < 8);
-        if (inFinder) continue;
-        h ^= (r * 31 + c * 17);
-        h = Math.imul(h, 16777619);
-        grid[r][c] = (h >>> 0) % 3 !== 0;
+    for (let i = 0; i < 8; i++) {
+      setFunc(8, size - 1 - i, false);
+      setFunc(size - 1 - i, 8, false);
+    }
+    setFunc(4 * spec.ver + 9, 8, true);
+
+    // 4. Preenche dados em zigue-zague (mask 0: (r + c) % 2 === 0)
+    const stream = [];
+    allBytes.forEach((b) => pushBitsTo(stream, b, 8));
+    function pushBitsTo(arr, val, n) { for (let i = n - 1; i >= 0; i--) arr.push((val >>> i) & 1); }
+    let bi = 0;
+    let up = true;
+    for (let col = size - 1; col > 0; col -= 2) {
+      if (col === 6) col -= 1;
+      for (let step = 0; step < size; step++) {
+        const r = up ? size - 1 - step : step;
+        for (let dx = 0; dx < 2; dx++) {
+          const c = col - dx;
+          if (isFunc[r][c]) continue;
+          const raw = bi < stream.length ? stream[bi++] === 1 : false;
+          const masked = ((r + c) % 2 === 0) ? !raw : raw;
+          mat[r][c] = masked;
+        }
       }
+      up = !up;
     }
+
+    // 5. Format Info BCH(15,5) para ECC M (00) + Mask 0 (000) XOR 0x5412
+    const fmtData = (0b00 << 3) | 0b000;
+    let rem = fmtData << 10;
+    for (let i = 14; i >= 10; i--) {
+      if (rem & (1 << i)) rem ^= 0x537 << (i - 10);
+    }
+    const fmt = ((fmtData << 10) | rem) ^ 0x5412;
+    const fmtBit = (i) => ((fmt >>> i) & 1) === 1;
+    // Copia 1 (ao redor do finder superior esquerdo)
+    const coords1 = [
+      [8, 0], [8, 1], [8, 2], [8, 3], [8, 4], [8, 5], [8, 7], [8, 8],
+      [7, 8], [5, 8], [4, 8], [3, 8], [2, 8], [1, 8], [0, 8]
+    ];
+    coords1.forEach(([r, c], i) => { mat[r][c] = fmtBit(14 - i); });
+    // Copia 2 (finder inferior esquerdo + superior direito)
+    for (let i = 0; i < 7; i++) mat[size - 1 - i][8] = fmtBit(14 - i);
+    for (let i = 0; i < 8; i++) mat[8][size - 8 + i] = fmtBit(7 - i);
+
+    const quiet = 4;
+    const total = size + quiet * 2;
     let rects = "";
     for (let r = 0; r < size; r++) {
       for (let c = 0; c < size; c++) {
-        if (grid[r][c]) rects += `<rect x="${c}" y="${r}" width="1" height="1" fill="#0E1015"/>`;
+        if (mat[r][c]) rects += `<rect x="${c + quiet}" y="${r + quiet}" width="1" height="1" fill="#0E1015"/>`;
       }
     }
-    return `<svg viewBox="0 0 ${size} ${size}" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges"><rect width="${size}" height="${size}" fill="#FFFFFF"/>${rects}</svg>`;
+    return `<svg viewBox="0 0 ${total} ${total}" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges"><rect width="${total}" height="${total}" fill="#FFFFFF"/>${rects}</svg>`;
   }
 
   function renderHealth() {
@@ -1651,7 +1767,7 @@
     const a = state.assessoria;
     if (!a) return;
     $("settingsInviteCode").textContent = a.invite_code;
-    const msg = encodeURIComponent(`Bora treinar com a ${a.name} no Ralmo! Baixe o app, vá em Evolução > Comunidade BR > Minha Assessoria e use o código: ${a.invite_code}`);
+    const msg = encodeURIComponent(`Bora treinar com a ${a.name} no Ralmo! Baixe o app, vá em Grupos > Assessoria e use o código: ${a.invite_code}`);
     $("whatsappInviteLink").href = `https://wa.me/?text=${msg}`;
 
     $("brandName").value = a.name || "";
@@ -1790,6 +1906,22 @@
       if (btn) btn.addEventListener("click", () => openSignedMedicalDoc(hRec.medical_cert_path));
     }
     renderModalMap(athlete);
+    if (!state.isDemo && athlete.consent && athlete.runs && athlete.runs.length > 0 && (!athlete.route || athlete.route.length < 2)) {
+      const latestSessionId = athlete.runs[0].id;
+      if (latestSessionId) {
+        apiFetch(
+          `/rest/v1/run_route_points?user_id=eq.${encodeURIComponent(athlete.user_id)}&session_id=eq.${encodeURIComponent(latestSessionId)}&select=latitude,longitude&order=timestamp_ms.asc&limit=200`
+        ).then((pts) => {
+          const coords = (pts || [])
+            .filter((p) => p && Number.isFinite(Number(p.latitude)) && Number.isFinite(Number(p.longitude)))
+            .map((p) => [Number(p.longitude), Number(p.latitude)]);
+          if (coords.length >= 2 && state.activeModalAthlete?.user_id === athlete.user_id) {
+            athlete.route = coords;
+            renderModalMap(athlete);
+          }
+        }).catch(() => {});
+      }
+    }
   }
 
   async function openSignedMedicalDoc(path) {
