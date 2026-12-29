@@ -49,6 +49,18 @@
   </header>
 
   <main class="container beacon-page">
+    <section class="sos-banner" id="sosBanner" hidden role="alert" aria-live="assertive">
+      <div>
+        <strong class="sos-banner-title">🆘 ALERTA SOS ATIVO</strong>
+        <p id="sosBannerMeta" class="sos-banner-meta">O atleta acionou um pedido de ajuda durante o treino.</p>
+      </div>
+      <div class="sos-banner-actions">
+        <a class="btn btn-sm sos-call-btn" href="tel:192">SAMU 192</a>
+        <a class="btn btn-sm sos-call-btn" href="tel:190">Polícia 190</a>
+        <a class="btn btn-sm sos-maps-btn" id="sosMapsBtn" href="#" target="_blank" rel="noopener noreferrer" hidden>Abrir no Mapa</a>
+      </div>
+    </section>
+
     <section class="beacon-hero-bar">
       <div>
         <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">

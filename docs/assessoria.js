@@ -1107,6 +1107,7 @@
           </div>
           <div class="ass-fin-row-actions">
             ${inv.status !== "paid" ? `<button class="btn btn-coral btn-sm" type="button" data-inv-action="paid" data-id="${esc(inv.id)}">Marcar pago</button>` : ""}
+            ${inv.invoice_url ? `<a class="btn btn-outline btn-sm" href="${esc(inv.invoice_url)}" target="_blank" rel="noopener noreferrer">Abrir Boleto/Link</a>` : (inv.status !== "paid" ? `<button class="btn btn-outline btn-sm" type="button" data-inv-action="asaas-charge" data-id="${esc(inv.id)}">Emitir Asaas</button>` : "")}
             ${inv.pix_payload ? `<button class="btn btn-outline btn-sm" type="button" data-inv-action="copy-pix" data-id="${esc(inv.id)}">Copiar Pix</button>` : ""}
             <a class="btn btn-outline btn-sm" href="https://wa.me/?text=${waText}" target="_blank" rel="noopener noreferrer">WhatsApp</a>
             ${inv.status !== "waived" && inv.status !== "paid" ? `<button class="btn btn-outline btn-sm" type="button" data-inv-action="waived" data-id="${esc(inv.id)}">Isentar</button>` : ""}
@@ -2591,19 +2592,92 @@
       });
     }
 
-    // Fase 3: Financeiro Pix
+    // Fase 3: Financeiro Pix + Asaas v3
+    async function callAsaasFn(payload) {
+      const token = state.session?.access_token;
+      if (!token) throw new Error("Entre na sua conta para configurar o Asaas.");
+      const resp = await fetch(`${SUPABASE_URL}/functions/v1/ralmo-asaas-charge`, {
+        method: "POST",
+        headers: {
+          apikey: SUPABASE_KEY,
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(payload)
+      });
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok) throw new Error(data.error || `HTTP ${resp.status}`);
+      return data;
+    }
+
     $("savePixConfigBtn")?.addEventListener("click", savePixConfig);
     $("pixConfigForm")?.addEventListener("submit", (e) => {
       e.preventDefault();
       generateMonthlyInvoices();
     });
-    $("invoicesList")?.addEventListener("click", (e) => {
+    $("asaasConfigForm")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const box = $("asaasStatusBox");
+      if (state.isDemo) {
+        if (box) box.textContent = "Modo Demo: no painel real, sua chave é criptografada via Supabase Edge Function.";
+        showToast("Asaas disponível fora do modo Demo.");
+        return;
+      }
+      const apiKey = ($("asaasApiKey")?.value || "").trim();
+      const environment = $("asaasEnv")?.value || "sandbox";
+      try {
+        const res = await callAsaasFn({ action: "save_config", assessoriaId: state.assessoria.id, apiKey, environment });
+        if ($("asaasApiKey")) $("asaasApiKey").value = "";
+        if (box) {
+          box.innerHTML = `<strong>Asaas ativo (${esc(res.environment)})</strong> · Final ****${esc(res.last4)}.<br/>Webhook URL: <code class="mono">${esc(res.webhookUrl)}</code><br/>Token (copie agora, exibido 1×): <code class="mono">${esc(res.webhookToken)}</code>`;
+        }
+        showToast("Configuração Asaas salva com segurança!");
+      } catch (err) {
+        showToast(`Erro Asaas: ${err.message}`, true);
+      }
+    });
+    $("checkAsaasStatusBtn")?.addEventListener("click", async () => {
+      const box = $("asaasStatusBox");
+      if (state.isDemo) {
+        if (box) box.textContent = "Modo Demo: gateway Asaas pronto para ativação.";
+        return;
+      }
+      try {
+        const res = await callAsaasFn({ action: "status", assessoriaId: state.assessoria.id });
+        if (box) {
+          box.innerHTML = res.configured
+            ? `<strong>Asaas configurado (${esc(res.environment)})</strong> · Webhook: <code class="mono">${esc(res.webhookUrl)}</code>`
+            : "Ainda não configurado. Cole sua API Key do Asaas acima.";
+        }
+      } catch (err) {
+        showToast(`Erro ao checar status: ${err.message}`, true);
+      }
+    });
+    $("invoicesList")?.addEventListener("click", async (e) => {
       const btn = e.target.closest("[data-inv-action]");
       if (!btn) return;
       const invId = btn.dataset.id;
       const act = btn.dataset.invAction;
       if (act === "paid" || act === "waived") {
         updateInvoiceStatus(invId, act);
+      } else if (act === "asaas-charge") {
+        if (state.isDemo) {
+          showToast("Emissão Asaas disponível fora do modo Demo.");
+          return;
+        }
+        try {
+          btn.disabled = true;
+          btn.textContent = "Emitindo...";
+          const res = await callAsaasFn({ action: "create_charge", assessoriaId: state.assessoria.id, invoiceId: invId, billingType: "PIX" });
+          const idx = state.invoices.findIndex((i) => i.id === invId);
+          if (idx >= 0 && res.invoice) state.invoices[idx] = res.invoice;
+          renderFinance();
+          showToast("Cobrança Pix/Link emitida no Asaas!");
+        } catch (err) {
+          showToast(`Erro ao emitir Asaas: ${err.message}`, true);
+          btn.disabled = false;
+          btn.textContent = "Emitir Asaas";
+        }
       } else if (act === "copy-pix") {
         const inv = state.invoices.find((i) => i.id === invId);
         if (inv && inv.pix_payload) {

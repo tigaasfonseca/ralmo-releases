@@ -473,6 +473,30 @@
             </div>
           </form>
 
+          <form class="ass-card" id="asaasConfigForm" style="grid-column: 1 / -1;">
+            <span class="mono ass-kicker">Cobrança Automática · Gateway Asaas v3</span>
+            <h2 class="ass-card-title">Asaas (Pix Dinâmico, Boleto &amp; Cartão)</h2>
+            <p class="ass-muted">Sua chave Asaas é salva criptografada no servidor (nunca exposta no navegador). O webhook dá baixa automática quando o aluno paga.</p>
+            <div class="ass-field-row">
+              <label class="ass-field">
+                <span>Ambiente</span>
+                <select id="asaasEnv">
+                  <option value="sandbox">Sandbox (Testes)</option>
+                  <option value="production">Produção (Real)</option>
+                </select>
+              </label>
+              <label class="ass-field">
+                <span>API Key do Asaas</span>
+                <input id="asaasApiKey" type="password" autocomplete="off" placeholder="$aact_..." />
+              </label>
+            </div>
+            <div class="ass-fin-actions-row">
+              <button class="btn btn-coral btn-sm" id="saveAsaasConfigBtn" type="submit">Salvar Asaas</button>
+              <button class="btn btn-outline btn-sm" id="checkAsaasStatusBtn" type="button">Verificar status</button>
+            </div>
+            <div class="ass-hint" id="asaasStatusBox" style="margin-top:8px;">Configure sua conta Asaas para emitir Pix QR, boleto e link de cartão direto por cobrança.</div>
+          </form>
+
           <div class="ass-card">
             <div class="ass-card-head">
               <div>

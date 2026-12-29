@@ -3005,3 +3005,28 @@ footer {
   .beacon-map-wrap { min-height: 360px; }
   .ass-strength-row { grid-template-columns: 1fr 1fr; }
 }
+
+/* Onda 3: Banner pulsante de ALERTA SOS no Beacon */
+@keyframes ralmoSosPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.55); }
+  50% { box-shadow: 0 0 0 10px rgba(220, 38, 38, 0); }
+}
+.sos-banner {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 20px;
+  margin-bottom: 16px;
+  border-radius: 10px;
+  background: #b91c1c;
+  color: #fff;
+  border: 2px solid #fca5a5;
+  animation: ralmoSosPulse 1.6s infinite;
+}
+.sos-banner-title { font-size: 1.05rem; letter-spacing: 0.04em; display: block; }
+.sos-banner-meta { margin: 4px 0 0; font-size: 0.88rem; color: #fee2e2; }
+.sos-banner-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.sos-call-btn { background: #fff; color: #991b1b; font-weight: 800; border: none; }
+.sos-maps-btn { background: rgba(255,255,255,0.18); color: #fff; border: 1px solid rgba(255,255,255,0.6); font-weight: 700; }

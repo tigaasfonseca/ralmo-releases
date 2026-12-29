@@ -54,6 +54,7 @@
     $("beaconGmapsBtn").hidden = true;
     $("beaconDot").classList.toggle("is-offline", Boolean(offline));
     $("beaconStatusLabel").textContent = offline ? "Encerrado / Inativo" : "Aguardando";
+    if ($("sosBanner")) $("sosBanner").hidden = true;
   }
 
   function ensureMap(lat, lon) {
@@ -90,8 +91,29 @@
 
     const meta = SPORT_META[data.sport_type] || SPORT_META.ROAD_RUN;
     $("beaconDot").classList.remove("is-offline");
-    $("beaconStatusLabel").textContent = "Ao vivo";
+    $("beaconStatusLabel").textContent = data.sos_active ? "ALERTA SOS ATIVO" : "Ao vivo";
     $("beaconAthleteName").textContent = data.athlete_name || "Atleta Ralmo";
+
+    const sosBanner = $("sosBanner");
+    if (sosBanner) {
+      if (data.sos_active) {
+        sosBanner.hidden = false;
+        const trig = data.sos_triggered_at ? new Date(data.sos_triggered_at).toLocaleTimeString("pt-BR") : "";
+        const parts = [];
+        if (data.sos_note) parts.push(`Obs.: ${data.sos_note}`);
+        if (trig) parts.push(`Acionado às ${trig}`);
+        $("sosBannerMeta").textContent = parts.length ? parts.join(" · ") : "O atleta acionou um pedido de ajuda durante o treino.";
+        const sosMaps = $("sosMapsBtn");
+        if (data.lat != null && data.lon != null && sosMaps) {
+          sosMaps.hidden = false;
+          sosMaps.href = `https://www.google.com/maps?q=${encodeURIComponent(`${data.lat},${data.lon}`)}`;
+        } else if (sosMaps) {
+          sosMaps.hidden = true;
+        }
+      } else {
+        sosBanner.hidden = true;
+      }
+    }
 
     const badge = $("beaconSportBadge");
     badge.hidden = false;
