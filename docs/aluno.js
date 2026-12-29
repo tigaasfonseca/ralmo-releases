@@ -69,7 +69,7 @@
     if (code === 1) return sub === 1 ? "TREADMILL_RUN" : sub === 3 ? "TRAIL_RUN" : "ROAD_RUN";
     if (code === 2) return sub === 6 || sub === 58 ? "CYCLING_INDOOR" : "CYCLING_OUTDOOR";
     if (code === 5) return sub === 18 ? "SWIM_OPEN_WATER" : "SWIM_POOL";
-    if (code === 10) return sub === 20 ? "STRENGTH" : sub === 26 ? "HIIT_HYROX" : "COURT_SPORT";
+    if (code === 10) return sub === 20 ? "STRENGTH" : sub === 26 ? "HIIT_HYROX" : sub === 43 ? "MOBILITY_YOGA" : "COURT_SPORT";
     if (code === 11) return "WALKING";
     if (code === 18) return "TRIATHLON";
     return "ROAD_RUN";
@@ -84,6 +84,7 @@
     if (t.includes("cycl") || t.includes("bike") || t.includes("ride")) return "CYCLING_OUTDOOR";
     if (t.includes("strength") || t.includes("weight")) return "STRENGTH";
     if (t.includes("hiit") || t.includes("hyrox")) return "HIIT_HYROX";
+    if (t.includes("yoga") || t.includes("mobil") || t.includes("stretch") || t.includes("pilates")) return "MOBILITY_YOGA";
     if (t.includes("swim")) return t.includes("open") ? "SWIM_OPEN_WATER" : "SWIM_POOL";
     return "ROAD_RUN";
   }

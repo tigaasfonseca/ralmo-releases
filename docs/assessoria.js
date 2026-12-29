@@ -26,6 +26,7 @@
     SWIM_OPEN_WATER: { label: "Águas Abertas", cls: "is-swim", mode: "swim", isRunning: false },
     STRENGTH: { label: "Força", cls: "is-strength", mode: "hr", isRunning: false },
     HIIT_HYROX: { label: "HIIT / Hyrox", cls: "is-strength", mode: "hr", isRunning: false },
+    MOBILITY_YOGA: { label: "Mobilidade", cls: "is-strength", mode: "hr", isRunning: false },
     COURT_SPORT: { label: "Quadra", cls: "is-other", mode: "hr", isRunning: false },
     TRIATHLON: { label: "Triathlon", cls: "is-other", mode: "speed", isRunning: false }
   };
@@ -36,7 +37,7 @@
     return Boolean(sportMetaOf(code).isRunning);
   }
   function isStrengthLikeSport(code) {
-    return code === "STRENGTH" || code === "HIIT_HYROX" || code === "COURT_SPORT";
+    return code === "STRENGTH" || code === "HIIT_HYROX" || code === "MOBILITY_YOGA" || code === "COURT_SPORT";
   }
   function formatMetricForRun(r) {
     const sm = sportMetaOf(r.sport_type);

@@ -18,6 +18,7 @@
     SWIM_OPEN_WATER: { label: "Águas Abertas", cls: "is-swim", mode: "swim" },
     STRENGTH: { label: "Força", cls: "is-strength", mode: "hr" },
     HIIT_HYROX: { label: "HIIT / Hyrox", cls: "is-strength", mode: "hr" },
+    MOBILITY_YOGA: { label: "Mobilidade", cls: "is-strength", mode: "hr" },
     COURT_SPORT: { label: "Quadra", cls: "is-other", mode: "hr" },
     TRIATHLON: { label: "Triathlon", cls: "is-other", mode: "speed" }
   };
