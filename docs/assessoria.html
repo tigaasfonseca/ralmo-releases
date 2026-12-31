@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Ralmo Assessorias — Painel do Treinador</title>
-  <meta name="description" content="Sistema de gestão para assessorias e treinadores de corrida: semáforo automático de carga, construtor visual de treinos com envio para Android, Wear OS, Garmin, Polar e Coros, caixa de feedback Inbox Zero e White-Label nos Stories." />
+  <meta name="description" content="Sistema de gestão para assessorias e treinadores de corrida: semáforo automático de carga, construtor visual de treinos com envio para Android e Wear OS, caixa de feedback Inbox Zero e White-Label nos Stories." />
   <meta property="og:title" content="Ralmo Assessorias — Painel do Treinador" />
-  <meta property="og:description" content="Prescreva treinos por zona e VDOT, acompanhe o semáforo da equipe e mande recados falados direto no fone do aluno." />
+  <meta property="og:description" content="Prescreva treinos por zona e VDOT, acompanhe o semáforo da equipe e envie recados para o aluno." />
   <meta property="og:image" content="https://ralmo.com.br/img/hero-02-coast.jpg" />
   <meta property="og:url" content="https://ralmo.com.br/assessoria.html" />
   <meta property="og:type" content="website" />
@@ -98,7 +98,7 @@
           <span class="mono ass-kicker">Ralmo Assessorias · Coach Solo Grátis</span>
           <h1 class="ass-setup-title">Monte o painel da sua assessoria em 1 minuto.</h1>
           <p class="ass-setup-sub">
-            Prescreva treinos adaptados por VDOT e Z1–Z5, envie recados falados direto no fone do aluno (Clara &amp; Lucas) e sincronize automaticamente com Android e relógios esportivos (Wear OS, Garmin, Polar e Coros).
+            Prescreva treinos adaptados por VDOT e Z1–Z5, envie recados para o aluno e sincronize com Android e Wear OS. Atividades de outros relógios entram por arquivo .FIT, .GPX ou .TCX.
           </p>
           <ul class="ass-setup-list">
             <li><svg class="ico ico-sm"><use href="#i-check"/></svg> Semáforo automático (🟢🟡🔴) com botão 1-clique para aliviar treino</li>
@@ -113,7 +113,7 @@
           <h2 class="ass-card-title">Criar minha Assessoria</h2>
           <label class="ass-field">
             <span>Nome da assessoria</span>
-            <input id="createAssName" type="text" required minlength="2" maxlength="120" placeholder="Ex.: Ibirapuera Run Club" />
+            <input id="createAssName" type="text" required minlength="2" maxlength="120" placeholder="Ex.: nome da sua assessoria" />
           </label>
           <div class="ass-field-row">
             <label class="ass-field">
@@ -128,7 +128,7 @@
           <div class="ass-field-row">
             <label class="ass-field">
               <span>@instagram</span>
-              <input id="createAssIg" type="text" maxlength="40" placeholder="ibirapuerarun" />
+              <input id="createAssIg" type="text" maxlength="40" placeholder="suaassessoria" />
             </label>
             <label class="ass-field">
               <span>Cor da marca</span>
@@ -149,10 +149,10 @@
           <div>
             <div class="cmd-name-row">
               <h1 class="cmd-name" id="assTitle">Ralmo Demo Club</h1>
-              <span class="status-chip" id="assPlanBadge">Demo · Scale</span>
+              <span class="status-chip" id="assPlanBadge">Demo</span>
               <span class="ass-code-pill" id="assCodePill">ASS-DEMO</span>
             </div>
-            <p class="cmd-sub" id="assMeta">São Paulo, SP · CREF 091245-G/SP · @ralmodemorun</p>
+            <p class="cmd-sub" id="assMeta">São Paulo, SP · @ralmodemorun</p>
           </div>
         </div>
         <div class="kpi-strip">
@@ -260,7 +260,7 @@
             <div class="ass-blocks-list" id="wbBlocksList"></div>
 
             <label class="ass-field">
-              <span>Recado do Treinador (lido no fone pela Clara/Lucas na largada!)</span>
+              <span>Recado do treinador (aparece na tela do aluno)</span>
               <textarea id="wbCoachNote" rows="2" maxlength="280" placeholder="Ex.: Hoje segura a primeira metade em Z2 e solta firme só nos blocos de Z4. Tô de olho no seu batimento!"></textarea>
             </label>
           </div>
@@ -306,11 +306,11 @@
             </label>
 
             <button class="btn btn-coral btn-full" id="wbPublishBtn" type="button">
-              <svg class="ico ico-sm"><use href="#i-send"/></svg> Prescrever e enviar pro App + Relógio
+              <svg class="ico ico-sm"><use href="#i-send"/></svg> Prescrever e enviar para o app
             </button>
 
             <p class="ass-hint">
-              Quando o aluno abrir o Ralmo, o treino aparece no card <strong>"Treino do seu Treinador"</strong> e já sincroniza com relógios Wear OS (Galaxy, Pixel e +).
+              Quando o aluno abrir o Ralmo, o treino aparece no card <strong>"Treino do seu Treinador"</strong> e o aluno pode enviá-lo ao relógio Wear OS com um toque.
             </p>
           </aside>
         </div>
@@ -320,7 +320,7 @@
       <section class="ass-panel" id="panel-inbox" role="tabpanel" hidden>
         <div class="ass-inbox-head">
           <div>
-            <span class="mono ass-kicker">Inbox Zero · Resposta instantânea no app do aluno</span>
+            <span class="mono ass-kicker">Inbox Zero · Resposta no app do aluno</span>
             <h2 class="ass-card-title">Caixa de Feedback Pós-Treino</h2>
           </div>
           <div class="ass-shortcuts mono">
@@ -579,33 +579,20 @@
 
         <div class="ass-plans-wrap">
           <div class="ass-plans-head">
-            <span class="mono ass-kicker">SaaS B2B2C · Sem taxa de 30% das lojas</span>
+            <span class="mono ass-kicker">Planos</span>
             <h2 class="ass-card-title">Planos para Assessorias</h2>
           </div>
           <div class="ass-plans-grid">
             <article class="ass-plan-card is-current">
-              <span class="price-tier">PLG</span>
+              <span class="price-tier">Grátis</span>
               <h3>Coach Solo</h3>
               <div class="price-num">R$ 0</div>
               <p class="price-sub">Até 5 alunos ativos · prescrição, semáforo e Stories White-Label (@instagram · powered by RALMO).</p>
             </article>
             <article class="ass-plan-card">
-              <span class="price-tier">Starter</span>
-              <h3>Até 30 alunos</h3>
-              <div class="price-num">R$ 89<small>/mês</small></div>
-              <p class="price-sub">R$ 74/mês no anual · 2 coaches, Ralmo Pro p/ alunos ativos e Stories White-Label (@instagram · powered by RALMO).</p>
-            </article>
-            <article class="ass-plan-card is-featured">
-              <span class="price-tier">Mais popular</span>
-              <h3>Pro · 80 alunos</h3>
-              <div class="price-num">R$ 199<small>/mês</small></div>
-              <p class="price-sub">R$ 169/mês no anual · 5 coaches, lote por VDOT e relatórios completos.</p>
-            </article>
-            <article class="ass-plan-card">
-              <span class="price-tier">Scale</span>
-              <h3>Até 200 alunos</h3>
-              <div class="price-num">R$ 379<small>/mês</small></div>
-              <p class="price-sub">R$ 319/mês no anual · staff ilimitado + White-Label exclusivo (sem marca d'água Ralmo).</p>
+              <span class="price-tier">Em breve</span>
+              <h3>Mais de 5 alunos</h3>
+              <p class="price-sub">Planos maiores ainda não estão à venda. Escreva para tigaasfonseca@gmail.com.</p>
             </article>
           </div>
         </div>

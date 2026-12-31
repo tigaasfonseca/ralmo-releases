@@ -439,7 +439,7 @@
     }
 
     wlSubmitBtn.disabled = true;
-    wlSubmitBtn.textContent = "Salvando vaga...";
+    wlSubmitBtn.textContent = "Enviando...";
     try {
       const resp = await fetch("https://deokorcpgmqhewqlraiu.supabase.co/rest/v1/beta_waitlist", {
         method: "POST",
@@ -457,12 +457,12 @@
       });
       if (resp.status === 201 || resp.status === 200 || resp.status === 204) {
         wlAlert.className = "auth-alert is-success";
-        wlAlert.textContent = "Vaga garantida! Assim que liberarmos o Teste Fechado na Google Play, você recebe o convite no seu Gmail.";
+        wlAlert.textContent = "Você está na lista do teste fechado. O convite chega no seu Gmail.";
         wlAlert.hidden = false;
         wlForm.reset();
       } else if (resp.status === 409) {
         wlAlert.className = "auth-alert is-success";
-        wlAlert.textContent = "Vaga garantida! Assim que liberarmos o Teste Fechado na Google Play, você recebe o convite no seu Gmail.";
+        wlAlert.textContent = "Você está na lista do teste fechado. O convite chega no seu Gmail.";
         wlAlert.hidden = false;
         wlForm.reset();
       } else {
@@ -474,7 +474,7 @@
       wlAlert.hidden = false;
     } finally {
       wlSubmitBtn.disabled = false;
-      wlSubmitBtn.textContent = "Garantir minha vaga";
+      wlSubmitBtn.textContent = "Entrar na lista";
     }
   });
   // 12. Preserve signed-in visual state on landing page header & mobile drawer

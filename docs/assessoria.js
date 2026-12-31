@@ -215,13 +215,13 @@
 
   const DEMO_ASSESSORIA = {
     id: "demo-assessoria",
-    name: "Ibirapuera Run Club",
+    name: "Ralmo Demo Club",
     city_state: "São Paulo, SP",
-    cref: "091245-G/SP",
+    cref: "",
     invite_code: "ASS-DEMO",
     plan_tier: "scale",
     max_athletes: 200,
-    branding: { primaryColor: "#FF4A26", instagram: "ibirapuerarun" }
+    branding: { primaryColor: "#FF4A26", instagram: "ralmodemorun" }
   };
 
   const DEMO_ROSTER = [
@@ -562,13 +562,13 @@
       { id: "dw6", athlete_user_id: "d4", athlete_name: "Bruno Carvalho", squad_label: "42K", scheduled_date: formatTodayIso(5), title: "Longão 24 km (Maratona)", primary_zone: "Z2", estimated_km: 24.0, status: "scheduled" }
     ];
     const demoMonth = currentMonthIso();
-    const demoPix = buildPixBrCode({ key: "pix@ibirapuerarun.com.br", beneficiary: "IBIRAPUERA RUN CLUB", city: "SAO PAULO", amountReais: 150, txid: `RALMO${demoMonth.replace("-", "")}` });
-    state.assessoria.branding.pix = { key: "pix@ibirapuerarun.com.br", beneficiary: "IBIRAPUERA RUN CLUB", city: "SAO PAULO", defaultFee: 150, dueDay: 10 };
+    const demoPix = buildPixBrCode({ key: "exemplo@exemplo.invalid", beneficiary: "RALMO DEMO CLUB", city: "SAO PAULO", amountReais: 150, txid: `RALMO${demoMonth.replace("-", "")}` });
+    state.assessoria.branding.pix = { key: "exemplo@exemplo.invalid", beneficiary: "RALMO DEMO CLUB", city: "SAO PAULO", defaultFee: 150, dueDay: 10 };
     state.invoices = [
       { id: "di1", athlete_user_id: "d1", athlete_name: "Camila Rocha", reference_month: demoMonth, amount_cents: 15000, due_date: `${demoMonth}-10`, status: "paid", pix_payload: demoPix },
       { id: "di2", athlete_user_id: "d2", athlete_name: "Rafael Mendes", reference_month: demoMonth, amount_cents: 15000, due_date: `${demoMonth}-10`, status: "pending", pix_payload: demoPix },
       { id: "di3", athlete_user_id: "d3", athlete_name: "Juliana Alves", reference_month: demoMonth, amount_cents: 15000, due_date: `${demoMonth}-10`, status: "paid", pix_payload: demoPix },
-      { id: "di4", athlete_user_id: "d4", athlete_name: "Bruno Carvalho", reference_month: demoMonth, amount_cents: 18000, due_date: `${demoMonth}-05`, status: "overdue", pix_payload: buildPixBrCode({ key: "pix@ibirapuerarun.com.br", beneficiary: "IBIRAPUERA RUN CLUB", city: "SAO PAULO", amountReais: 180, txid: `RALMO${demoMonth.replace("-", "")}B` }) },
+      { id: "di4", athlete_user_id: "d4", athlete_name: "Bruno Carvalho", reference_month: demoMonth, amount_cents: 18000, due_date: `${demoMonth}-05`, status: "overdue", pix_payload: buildPixBrCode({ key: "exemplo@exemplo.invalid", beneficiary: "RALMO DEMO CLUB", city: "SAO PAULO", amountReais: 180, txid: `RALMO${demoMonth.replace("-", "")}B` }) },
       { id: "di5", athlete_user_id: "d5", athlete_name: "Larissa Souza", reference_month: demoMonth, amount_cents: 15000, due_date: `${demoMonth}-10`, status: "pending", pix_payload: demoPix }
     ];
     $("assDemoBanner").hidden = false;
@@ -1545,7 +1545,7 @@
 
     $("assTitle").textContent = a.name;
     const isPersonal = a.branding?.orgMode === "personal";
-    $("assPlanBadge").textContent = state.isDemo ? (isPersonal ? "Demo · Personal" : "Demo · Scale") : `${isPersonal ? "PERSONAL · " : ""}${(a.plan_tier || "solo").toUpperCase()} · até ${a.max_athletes || 5}`;
+    $("assPlanBadge").textContent = state.isDemo ? (isPersonal ? "Demo · Personal" : "Demo") : `${isPersonal ? "PERSONAL · " : ""}${(a.plan_tier || "solo").toUpperCase()} · até ${a.max_athletes || 5}`;
     const rosterTabBtn = document.querySelector(".ass-tab[data-tab='roster']");
     if (rosterTabBtn) rosterTabBtn.textContent = isPersonal ? "Meus Alunos" : "Semáforo & Elenco";
     $("assCodePill").textContent = a.invite_code || "ASS-DEMO";
@@ -1849,7 +1849,7 @@
       });
       await refreshRealData();
       renderAll();
-      showToast(`Treino de ${athlete.display_name} suavizado no app + relógio!`);
+      showToast(`Treino de ${athlete.display_name} suavizado. O aluno verá ao atualizar o app.`);
     } catch (err) {
       showToast(`Erro ao suavizar treino: ${err.message}`, true);
     }
@@ -2402,15 +2402,16 @@
           return;
         }
         try {
-          await apiFetch(`/rest/v1/athlete_anamnesis?assessoria_id=eq.${encodeURIComponent(state.assessoria.id)}&user_id=eq.${encodeURIComponent(uid)}`, {
+          const updated = await apiFetch(`/rest/v1/athlete_anamnesis?assessoria_id=eq.${encodeURIComponent(state.assessoria.id)}&user_id=eq.${encodeURIComponent(uid)}`, {
             method: "PATCH",
-            headers: { Prefer: "return=minimal" },
+            headers: { Prefer: "return=representation" },
             body: JSON.stringify({
               medical_cert_status: "approved",
               reviewed_by: state.session.user.id,
               reviewed_at: new Date().toISOString()
             })
           });
+          if (!updated?.length) throw new Error("só o proprietário ou o head coach podem aprovar");
           rec.medical_cert_status = "approved";
           renderHealth();
           showToast(`Atestado de ${rec.display_name} aprovado!`);

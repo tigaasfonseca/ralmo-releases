@@ -9,7 +9,7 @@
   info.textContent =
     "Você está conectado como " +
     (session.user?.email || "atleta") +
-    ". Ao confirmar, sua conta e todos os dados na nuvem serão removidos imediatamente.";
+    ". Ao confirmar, sua conta e os dados ligados a ela serão removidos da nuvem. Veja acima o que pode permanecer.";
   btn.addEventListener("click", async () => {
     if (!window.confirm("Tem certeza que deseja excluir sua conta Ralmo definitivamente? Essa ação não pode ser desfeita.")) {
       return;
@@ -19,7 +19,7 @@
     try {
       await window.RalmoAuth.deleteCloudAccount();
       fb.className = "auth-alert is-success";
-      fb.textContent = "Conta e dados excluídos definitivamente da nuvem.";
+      fb.textContent = "Conta excluída. Veja acima o que pode permanecer.";
       fb.hidden = false;
       btn.hidden = true;
     } catch (err) {

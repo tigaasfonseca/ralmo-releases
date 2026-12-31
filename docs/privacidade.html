@@ -32,26 +32,46 @@
   <main class="container doc-page">
     <article class="doc-card">
       <h1>Política de Privacidade</h1>
-      <p class="doc-meta">RALMO · ANDROID, WEAR OS E PAINEL WEB · ATUALIZADA EM 28 DE DEZEMBRO DE 2026</p>
-      <div class="highlight-box"><p><strong>Resumo direto:</strong> seus dados de corrida e saúde pertencem a você. Nunca vendemos dados pessoais ou biométricos, não exibimos anúncios e seguimos integralmente a <strong>LGPD (Lei 13.709/2018)</strong> e a política de <strong>Uso Limitado (Limited Use) do Google Health Connect</strong>.</p></div>
-      <h2>1. Dados coletados e finalidade</h2>
+      <p class="doc-meta">RALMO · ANDROID, WEAR OS E PAINEL WEB · ATUALIZADA EM 31 DE DEZEMBRO DE 2026</p>
+      <div class="highlight-box"><p><strong>Resumo direto:</strong> não vendemos dados pessoais, não exibimos anúncios e você pode pedir a exclusão da conta quando quiser. Abaixo está o que é coletado, para onde vai e como desligar.</p></div>
+      <h2>1. Dados tratados e para quê</h2>
       <ul>
-        <li><strong>Localização GPS (durante a corrida):</strong> calcular distância, ritmo, altimetria e desenhar o mapa da sua rota.</li>
-        <li><strong>Frequência cardíaca e cadência:</strong> identificar zonas de esforço, acionar alertas de proteção em tempo real e acompanhar sua carga semanal.</li>
-        <li><strong>Google Health Connect (opcional):</strong> leitura de exercícios, distância, frequência cardíaca, <strong>sono</strong>, <strong>variabilidade da frequência cardíaca</strong> e <strong>frequência cardíaca de repouso</strong> para calcular sua prontidão matinal; gravação de exercícios, distância, frequência cardíaca, rota do treino, velocidade e passos gerados no Ralmo.</li>
-        <li><strong>Conta, perfil e lista de testes:</strong> nome, e-mail, foto de perfil opcional, medidas físicas (idade, peso e altura), nível de corrida, tênis cadastrados, check-in pós-treino e — apenas quando você se inscreve — dados voluntários da lista de testes beta (nome, Gmail e modelo de relógio).</li>
+        <li><strong>Conta e perfil:</strong> nome, e-mail, foto opcional, idade, sexo biológico, peso, altura, nível, histórico de lesão, respostas de saúde e tênis. Para criar a conta e montar o plano.</li>
+        <li><strong>Treinos:</strong> localização GPS e rota, distância, ritmo, frequência cardíaca, cadência, esforço e dor informados. Para registrar o treino, desenhar o mapa e acompanhar a carga.</li>
+        <li><strong>Health Connect (se você autorizar):</strong> lê exercícios, distância, frequência cardíaca, sono, variabilidade e frequência de repouso; grava os treinos feitos no Ralmo.</li>
+        <li><strong>Ficha de saúde da assessoria (se você preencher):</strong> questionário de prontidão, observações, tipo sanguíneo, alergias, nome e telefone do contato de emergência e atestado.</li>
+        <li><strong>Pagamentos de assessoria (se usados):</strong> CPF ou CNPJ e dados da cobrança, processados pela Asaas.</li>
+        <li><strong>Lista de testes:</strong> nome, Gmail, nível e relógio (opcional).</li>
       </ul>
-      <h2>2. Onde seus dados ficam protegidos</h2>
+      <p>Bases legais (LGPD): execução do serviço que você pede e, para dados de saúde, localização ao vivo e compartilhamentos, o seu consentimento.</p>
+      <h2>2. Onde os dados ficam</h2>
       <ul>
-        <li><strong>No seu aparelho primeiro:</strong> armazenamento privado no próprio dispositivo, protegido contra backups automáticos externos.</li>
-        <li><strong>Na nuvem (opcional):</strong> servidores seguros localizados no Brasil (São Paulo), com dados criptografados em trânsito e acesso restrito exclusivamente à sua conta.</li>
-        <li><strong>Voz do treinador (opcional):</strong> quando você ativa a voz dinâmica, apenas o texto curto da orientação é processado em servidor seguro do Ralmo para gerar o áudio na hora, sem venda nem compartilhamento com terceiros.</li>
+        <li><strong>No aparelho:</strong> sem conta, os treinos ficam no seu celular.</li>
+        <li><strong>Na nuvem:</strong> com a conta conectada, o aplicativo sincroniza perfil e treinos com nosso servidor (Supabase, em São Paulo).</li>
       </ul>
-      <h2>3. Conformidade Google Health Connect (Uso Limitado)</h2>
-      <p>O uso e a transferência de informações recebidas do Google Health Connect obedecem à <a href="https://support.google.com/googleplay/android-developer/answer/12991134" target="_blank" rel="noopener noreferrer">Política de Dados de Usuário do Health Connect</a>, incluindo todos os requisitos de <strong>Uso Limitado (Limited Use)</strong>. Nunca vendemos esses dados, não os usamos para anúncios e você pode revogar qualquer permissão a qualquer momento nas configurações do Health Connect.</p>
-      <h2>4. Seus direitos pela LGPD</h2>
-      <p>Você tem direito a acessar, corrigir, exportar seus treinos em <strong>.FIT 2.0</strong> ou <strong>.GPX 1.1</strong>, revogar consentimentos e solicitar a exclusão definitiva da sua conta e dados em <a href="excluir-conta.html">Excluir Conta e Dados</a>.</p>
-      <h2>5. Contato e Encarregado de Dados (DPO)</h2>
+      <h2>3. Serviços de terceiros</h2>
+      <ul>
+        <li><strong>Voz na nuvem:</strong> em algumas versões e funções, com a conta conectada, ela vem <strong>ligada</strong>. O texto da frase, que pode incluir seu nome, ritmo ou batimentos, é enviado ao Google (Gemini) pelo nosso servidor, e o áudio gerado fica guardado nele. Para desligar, procure “Voz neural dinâmica na nuvem” nos ajustes de voz. Com chave própria do Google ou da ElevenLabs, o texto vai direto a esse serviço.</li>
+        <li><strong>Mapas e rotas:</strong> OpenFreeMap e Esri (imagens do mapa), OSRM e Overpass (rotas e locais próximos) recebem sua posição aproximada ou coordenadas quando você usa essas funções.</li>
+        <li><strong>Outros:</strong> Google (login e Google Play), Intervals.icu (só se você conectar), Asaas (cobranças de assessoria), GitHub (verificação de atualização), Google Fonts e unpkg (páginas do site).</li>
+      </ul>
+      <p>Alguns desses serviços processam dados fora do Brasil.</p>
+      <h2>4. Quem vê seus dados</h2>
+      <ul>
+        <li><strong>Assessoria (se você entrar em uma):</strong> a equipe recebe o esforço, a dor, a aderência e o comentário dos treinos, mesmo com o compartilhamento pausado. Com o compartilhamento ligado, vê também treinos, rota e frequência cardíaca. A ficha de saúde e o atestado que você enviar ficam disponíveis para a equipe responsável.</li>
+        <li><strong>Localização ao vivo (se você ativar):</strong> nome, posição, ritmo e batimentos ficam visíveis para quem tiver o link, sem o corte das zonas de privacidade.</li>
+        <li><strong>Feed (se você publicar):</strong> a publicação feita ao salvar o treino é pública.</li>
+        <li><strong>Fotos:</strong> fotos de perfil e de treino ficam em endereços que abrem para quem tiver o link.</li>
+      </ul>
+      <h2>5. Health Connect</h2>
+      <p>O uso das informações recebidas do Health Connect segue a <a href="https://support.google.com/googleplay/android-developer/answer/12991134" target="_blank" rel="noopener noreferrer">política de dados do Health Connect</a>, incluindo os requisitos de Uso Limitado. Não vendemos esses dados nem os usamos para anúncios. Você pode revogar as permissões quando quiser.</p>
+      <h2>6. Por quanto tempo e como excluir</h2>
+      <p>Mantemos os dados enquanto a conta existir. Em <a href="excluir-conta.html">Excluir conta</a> você apaga a conta, os treinos e os arquivos enviados. Registros de cobrança podem ser mantidos pela Asaas conforme a lei, e os dados que ficam no seu aparelho saem quando você apaga o aplicativo. Os áudios de voz guardados no servidor não são ligados à sua conta; peça a remoção por e-mail.</p>
+      <h2>7. Seus direitos</h2>
+      <p>Você pode acessar, corrigir, exportar seus treinos (.FIT ou .GPX), revogar consentimentos, pedir a exclusão e sair da lista de testes. Escreva para o contato abaixo.</p>
+      <h2>8. Idade</h2>
+      <p>O Ralmo é para pessoas com 14 anos ou mais. Menores de 18 devem usar com autorização dos responsáveis.</p>
+      <h2>9. Contato e encarregado de dados</h2>
       <p>Responsável: <strong>Tigaas.Dev</strong> · E-mail: <a href="mailto:tigaasfonseca@gmail.com"><strong>tigaasfonseca@gmail.com</strong></a></p>
     </article>
   </main>

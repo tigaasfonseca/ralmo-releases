@@ -336,7 +336,7 @@
     const COPY = {
       signin: {
         title: "Bem-vindo de volta ao ritmo",
-        sub: "Use a mesma conta do app Android para ver suas corridas, mapas e evolução.",
+        sub: "Use a mesma conta do app Android para ver seus treinos, mapas e evolução.",
         submit: "Entrar e sincronizar",
         loading: "Entrando...",
         pwAuto: "current-password"

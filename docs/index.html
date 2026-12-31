@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ralmo — Treinador brasileiro de corrida</title>
-  <meta name="description" content="Aplicativo Android e Wear OS de corrida com vozes reais brasileiras em 10 sotaques, guardião de esforço metro a metro, Health Connect universal e mapas por zona cardíaca." />
-  <meta property="og:title" content="Ralmo — Seu treinador brasileiro de corrida" />
-  <meta property="og:description" content="Vozes reais em 10 sotaques, guardião de esforço metro a metro, mapas por zona cardíaca e integração universal com relógios e apps de saúde." />
+  <title>Ralmo — App de treino de corrida e outros esportes</title>
+  <meta name="description" content="App Android e Wear OS com treinador de voz na corrida, treinos guiados de força, HIIT, mobilidade e pilates e registro de outros esportes. Em teste fechado." />
+  <meta property="og:title" content="Ralmo — App de treino de corrida e outros esportes" />
+  <meta property="og:description" content="App Android e Wear OS com treinador de voz na corrida, treinos guiados de força, HIIT, mobilidade e pilates e registro de outros esportes. Em teste fechado." />
   <meta property="og:image" content="https://ralmo.com.br/img/hero-02-coast.jpg" />
   <meta property="og:url" content="https://ralmo.com.br/" />
   <meta property="og:type" content="website" />
@@ -55,9 +55,7 @@
       </a>
       <nav class="nav-links" aria-label="Navegação principal">
         <a href="#engenharia">Recursos</a>
-        <a href="#vozes">Vozes BR</a>
-        <a href="#comparativo">Comparativo</a>
-        <a href="#planos">Planos</a>
+        <a href="#planos">Preço</a>
         <a href="assessoria.html">Assessorias</a>
         <a href="dashboard.html">Painel Web</a>
       </nav>
@@ -76,9 +74,7 @@
 
   <div class="mobile-drawer" id="mobileDrawer" aria-label="Menu mobile">
     <a href="#engenharia">Recursos</a>
-    <a href="#vozes">Vozes BR</a>
-    <a href="#comparativo">Comparativo</a>
-    <a href="#planos">Planos</a>
+    <a href="#planos">Preço</a>
     <a href="dashboard.html">Painel Web</a>
     <a href="assessoria.html">Assessorias</a>
     <a href="entrar.html">Entrar / Criar conta</a>
@@ -113,21 +109,20 @@
           </div>
           <h1 class="hero-title">Cada metro<br/>sob <em>controle.</em></h1>
           <p class="hero-desc">
-            Treinador de corrida brasileiro para Android e Wear OS. Vozes reais em 10 sotaques, proteção ativa do batimento cardíaco e mapas vetoriais coloridos por zona.
+            Treinador de voz na corrida (Clara e Lucas, vozes criadas por IA), treinos guiados de força, HIIT, mobilidade e pilates e registro de bike, natação e mais. Android e Wear OS, em teste fechado.
           </p>
           <div class="hero-ctas">
-            <a class="btn btn-coral" href="dashboard.html">
-              Explorar Painel Web
+            <button class="btn btn-coral" type="button" data-open-waitlist>
+              Quero testar no Android
               <svg class="ico ico-sm btn-arrow"><use href="#i-arrow"/></svg>
-            </a>
-            <button class="btn btn-outline-light" type="button" data-open-waitlist>
-              Quero testar na Google Play
             </button>
+            <a class="btn btn-outline-light" href="dashboard.html">Ver o Painel Web</a>
           </div>
         </div>
 
         <!-- Compact Broadcast HUD (deixa o atleta protagonista na foto!) -->
         <aside class="hud-card" aria-label="Telemetria de demonstração">
+          <div class="hud-loc" style="margin-bottom:8px">EXEMPLO</div>
           <div class="hud-top">
             <span id="hudZone">Z2 · NO CONTROLE</span>
             <span class="hud-loc" id="hudClock">00:34:18</span>
@@ -167,47 +162,25 @@
       </div>
     </section>
 
-    <!-- FAIXA DE NÚMEROS -->
-    <section class="stats-band" aria-label="Resumo técnico">
-      <div class="container stats-grid">
-        <div class="stat-cell" data-reveal>
-          <strong data-count="50">50</strong>
-          <span>Áudios de estúdio offline</span>
-        </div>
-        <div class="stat-cell" data-reveal style="--stagger:1">
-          <strong data-count="10">10</strong>
-          <span>Sotaques regionais do Brasil</span>
-        </div>
-        <div class="stat-cell" data-reveal style="--stagger:2">
-          <strong data-count="13" data-suffix="+">13+</strong>
-          <span>Relógios &amp; apps via Health Connect</span>
-        </div>
-        <div class="stat-cell" data-reveal style="--stagger:3">
-          <strong data-count="10">10</strong>
-          <span>Provas brasileiras no calendário</span>
-        </div>
-      </div>
-    </section>
-
     <!-- BANDA CLARA EDITORIAL: 4 Pilares com Micro-Interfaces Vivas -->
     <section class="band-paper" id="engenharia">
       <div class="container">
         <div class="section-head" data-reveal>
-          <span class="kicker">Engenharia de corrida</span>
-          <h2 class="display-h2">Feito para quem leva o próximo quilômetro a sério.</h2>
-          <p class="lead">Telemetria limpa, proteção inteligente e interoperabilidade total — da sua primeira caminhada até a maratona.</p>
+          <span class="kicker">Treino completo</span>
+          <h2 class="display-h2">Corrida, força, bike e mais no mesmo app.</h2>
+          <p class="lead">Na corrida, planos da sua primeira caminhada até a maratona, com voz, mapa por zona e exportação dos seus dados.</p>
         </div>
 
         <div class="bento">
           <!-- Guardião com curva real de FC em SVG -->
           <article class="bento-card span-7 spotlight-card" data-reveal>
             <div>
-              <span class="card-tag"><svg class="ico ico-sm"><use href="#i-ecg"/></svg> Guardião em tempo real</span>
+              <span class="card-tag"><svg class="ico ico-sm"><use href="#i-ecg"/></svg> Controle de esforço</span>
               <h3>Segura a largada antes de quebrar.</h3>
-              <p>Acompanha esforço, picos súbitos de FC e ritmo oscilando a cada segundo. Sugere desacelerar ou caminhar 60 segundos sem culpa.</p>
+              <p>Com sensor de batimentos (cinta Bluetooth ou relógio), acompanha o coração e o ritmo e pode sugerir desacelerar ou caminhar 60 segundos. Sem o sensor, orienta só pelo ritmo. Não é dispositivo médico.</p>
             </div>
             <div class="guardian-viz">
-              <svg viewBox="0 0 520 112" preserveAspectRatio="xMidYMid meet" aria-label="Curva de batimento cardíaco controlada pelo guardião">
+              <svg viewBox="0 0 520 112" preserveAspectRatio="xMidYMid meet" aria-label="Curva de batimento cardíaco (ilustração)">
                 <line x1="0" y1="54" x2="520" y2="54" stroke="#ff4a26" stroke-width="1.2" stroke-dasharray="5 5"/>
                 <text x="6" y="47" font-family="JetBrains Mono" font-size="10" fill="#ff4a26">TETO Z2 · 148 BPM</text>
                 <path class="gv-curve" d="M0 92 L55 78 L98 30 L138 22 L175 26 L214 58 L268 62 L340 60 L415 62 L470 59 L520 61" fill="none" stroke-width="2.4" stroke-linejoin="round"/>
@@ -247,11 +220,11 @@
           </article>
 
           <!-- Health Connect Universal -->
-          <article class="bento-card span-5 spotlight-card" data-reveal>
+          <article class="bento-card span-12 spotlight-card" data-reveal>
             <div>
               <span class="card-tag"><svg class="ico ico-sm"><use href="#i-watch"/></svg> Health Connect</span>
-              <h3>Um app para qualquer relógio.</h3>
-              <p>Importa treinos, sono, variabilidade cardíaca e repouso para adaptar a carga do dia.</p>
+              <h3>Seus dados pelo Health Connect.</h3>
+              <p>Se você autorizar, lê treinos, sono, variabilidade e frequência de repouso que outros apps gravam no Health Connect para ajustar a carga do dia.</p>
             </div>
             <div class="wordmark-grid">
               <div class="wordmark-cell">Samsung Health</div>
@@ -265,77 +238,6 @@
             </div>
           </article>
 
-          <!-- Provas BR com fotografia real -->
-          <article class="bento-card photo-card span-7 spotlight-card" data-reveal style="--stagger:1">
-            <img class="card-bg-img" src="img/hero-02-coast.jpg" alt="" loading="lazy" decoding="async" />
-            <div class="card-scrim" aria-hidden="true"></div>
-            <div class="card-inner">
-              <span class="card-tag"><svg class="ico ico-sm"><use href="#i-flag"/></svg> Calendário Nacional</span>
-              <h3>Treine com data real para as grandes provas do Brasil.</h3>
-              <p>Selecione sua prova e o Ralmo ajusta automaticamente semanas, taper e ritmo alvo em negative split.</p>
-              <div class="race-strip">
-                <div class="race-chip"><strong>São Silvestre · SP</strong><span>15K</span></div>
-                <div class="race-chip"><strong>Volta da Pampulha · MG</strong><span>18K</span></div>
-                <div class="race-chip"><strong>Maratona do Rio · RJ</strong><span>42K</span></div>
-                <div class="race-chip"><strong>SP City Marathon · SP</strong><span>42K</span></div>
-              </div>
-            </div>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- ESTÚDIO DE VOZ REAL (Web Audio API Canvas HiDPI!) -->
-    <section class="band-ink" id="vozes">
-      <div class="container">
-        <div class="section-head" data-reveal>
-          <span class="kicker">Áudio real do aplicativo</span>
-          <h2 class="display-h2">Voz humana. Sotaque de casa.</h2>
-          <p class="lead">Ouça agora os áudios reais embutidos no Ralmo. A onda abaixo reage em tempo real ao som de cada voz.</p>
-        </div>
-
-        <div class="voice-grid" data-reveal>
-          <div class="voice-controls">
-            <div class="persona-tabs" role="tablist" aria-label="Escolha o treinador">
-              <button class="persona-btn active" type="button" data-persona="clara">Clara</button>
-              <button class="persona-btn" type="button" data-persona="lucas">Lucas</button>
-            </div>
-            <div class="accent-grid">
-              <button class="accent-btn active" type="button" data-accent="sp">Paulista</button>
-              <button class="accent-btn" type="button" data-accent="rj">Carioca</button>
-              <button class="accent-btn" type="button" data-accent="mg">Mineiro</button>
-              <button class="accent-btn" type="button" data-accent="rs">Gaúcho</button>
-              <button class="accent-btn" type="button" data-accent="ba">Baiano</button>
-              <button class="accent-btn" type="button" data-accent="ne">Nordestino</button>
-            </div>
-            <div class="cue-row">
-              <button class="cue-btn" id="playHotStartBtn" type="button">
-                <svg class="ico ico-sm"><use href="#i-ecg"/></svg>
-                Alerta largada rápida
-              </button>
-              <button class="cue-btn" id="playPraiseBtn" type="button">
-                <svg class="ico ico-sm"><use href="#i-check"/></svg>
-                Elogio paciência Z2
-              </button>
-            </div>
-          </div>
-
-          <div class="console-panel">
-            <div class="console-top">
-              <span class="label" id="playerLabel">Clara · Sotaque Paulista</span>
-              <span class="time mono" id="playerTime">0:00 / 0:00</span>
-            </div>
-            <canvas class="voice-canvas" id="voiceCanvas" height="96" aria-label="Visualizador de frequência da voz"></canvas>
-            <p class="console-quote" id="playerQuote">“Boa, tô gostando de ver! Ritmo bem redondinho e coração tranquilo, segue firme que hoje o treino vai render demais.”</p>
-            <div class="console-foot">
-              <button class="btn btn-coral btn-sm" id="playVoiceBtn" type="button">
-                <svg class="ico ico-sm" id="playVoiceIcon"><use href="#i-play"/></svg>
-                <span id="playVoiceText">Ouvir amostra</span>
-              </button>
-              <span class="mono console-meta">50 CLIPES .M4A · OFFLINE</span>
-            </div>
-            <audio id="voiceAudio" preload="none"></audio>
-          </div>
         </div>
       </div>
     </section>
@@ -354,122 +256,23 @@
       </div>
     </section>
 
-    <!-- COMPARATIVO + PLANOS (BANDA CLARA) -->
-    <section class="band-paper" id="comparativo">
+    <!-- PREÇO (BANDA CLARA) -->
+    <section class="band-paper" id="planos">
       <div class="container">
         <div class="section-head" data-reveal>
-          <span class="kicker">Comparativo direto</span>
-          <h2 class="display-h2">Ralmo no cenário brasileiro.</h2>
+          <span class="kicker">Quanto custa</span>
+          <h2 class="display-h2">Grátis durante o teste fechado.</h2>
+          <p class="lead">Sem anúncios. Se um plano pago for lançado, avisaremos antes e nada será cobrado sem você assinar.</p>
+          <button class="btn btn-coral" type="button" data-open-waitlist style="margin-top:22px">Quero testar no Android</button>
         </div>
 
-        <div class="table-wrap" data-reveal>
-          <table class="compare">
-            <thead>
-              <tr>
-                <th>Recurso</th>
-                <th class="ralmo-col">Ralmo</th>
-                <th>Strava</th>
-                <th>Runna</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>Coach de voz com 10 sotaques brasileiros</td>
-                <td class="ralmo-col"><span class="cell-ok"><svg class="ico ico-sm"><use href="#i-check"/></svg> 50 áudios offline</span></td>
-                <td>Indisponível</td>
-                <td>Inglês / sintético</td>
-              </tr>
-              <tr>
-                <td>Guardião de esforço e pausa 60s em tempo real</td>
-                <td class="ralmo-col"><span class="cell-ok"><svg class="ico ico-sm"><use href="#i-check"/></svg> Metro a metro</span></td>
-                <td>Indisponível</td>
-                <td>Apenas ritmo alvo</td>
-              </tr>
-              <tr>
-                <td>Prontidão matinal via Health Connect universal</td>
-                <td class="ralmo-col"><span class="cell-ok"><svg class="ico ico-sm"><use href="#i-check"/></svg> 13+ apps/relógios</span></td>
-                <td>Indisponível</td>
-                <td>Limitado</td>
-              </tr>
-              <tr>
-                <td>Mapa vetorial colorido por zona cardíaca</td>
-                <td class="ralmo-col"><span class="cell-ok"><svg class="ico ico-sm"><use href="#i-check"/></svg> App + Web grátis</span></td>
-                <td>Somente pago</td>
-                <td>Indisponível</td>
-              </tr>
-              <tr>
-                <td>Exportação aberta .FIT 2.0 e .GPX 1.1</td>
-                <td class="ralmo-col"><span class="cell-ok"><svg class="ico ico-sm"><use href="#i-check"/></svg> Sem lock-in</span></td>
-                <td>Restrito</td>
-                <td>Indisponível</td>
-              </tr>
-              <tr>
-                <td>Mensalidade no Brasil</td>
-                <td class="ralmo-col"><span class="cell-coral">R$ 19,90/mês (R$ 12,49 anual)</span></td>
-                <td>~R$ 22,90/mês</td>
-                <td>~R$ 39,90/mês</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-        <div id="planos" style="margin-top:88px;">
-          <div class="section-head" data-reveal>
-            <span class="kicker">Planos</span>
-            <h2 class="display-h2">Comece grátis. Evolua no seu ritmo.</h2>
+        <div class="ass-demo-banner" data-reveal style="margin-top:20px;">
+          <div>
+            <strong>Para assessorias e treinadores de corrida</strong>
+            <span>Painel web com semáforo da equipe e envio de treinos para os alunos. Grátis até 5 alunos.</span>
           </div>
-
-          <div class="billing-switch" data-reveal>
-            <button class="billing-btn active" type="button" data-plan="annual">Anual · -37%</button>
-            <button class="billing-btn" type="button" data-plan="monthly">Mensal</button>
-          </div>
-
-          <div class="pricing-grid" data-reveal>
-            <article class="price-card spotlight-card">
-              <div>
-                <span class="price-tier">Essencial</span>
-                <h3>Ralmo Grátis</h3>
-                <div class="price-num">R$ 0</div>
-                <p class="price-sub">Sem anúncios. Tudo para registrar sua evolução.</p>
-                <ul class="price-list">
-                  <li><svg class="ico ico-sm"><use href="#i-check"/></svg> GPS celular + app Galaxy Watch / Wear OS</li>
-                  <li><svg class="ico ico-sm"><use href="#i-check"/></svg> Cintas Bluetooth e Health Connect universal</li>
-                  <li><svg class="ico ico-sm"><use href="#i-check"/></svg> Mapa real colorido por zona cardíaca</li>
-                  <li><svg class="ico ico-sm"><use href="#i-check"/></svg> Exportação aberta .FIT 2.0 e .GPX 1.1</li>
-                </ul>
-              </div>
-              <button class="btn btn-outline btn-full" type="button" data-open-waitlist>Quero testar na Google Play</button>
-            </article>
-
-            <article class="price-card featured spotlight-card">
-              <div>
-                <span class="price-tier">Completo</span>
-                <h3>Ralmo Pro</h3>
-                <div class="price-num" id="proPrice">R$ 12,49<small>/mês</small></div>
-                <p class="price-sub" id="proSub">Cobrado R$ 149,90/ano · Cancele quando quiser na Google Play.</p>
-                <ul class="price-list">
-                  <li><svg class="ico ico-sm"><use href="#i-check"/></svg> Vozes Clara e Lucas com 10 sotaques brasileiros</li>
-                  <li><svg class="ico ico-sm"><use href="#i-check"/></svg> Planos adaptativos 5K, 10K, 15K, 18K, 21K e 42K</li>
-                  <li><svg class="ico ico-sm"><use href="#i-check"/></svg> Guardião metro a metro + Férias e Proteção</li>
-                  <li><svg class="ico ico-sm"><use href="#i-check"/></svg> Prontidão matinal + backup seguro em nuvem</li>
-                  <li><svg class="ico ico-sm"><use href="#i-check"/></svg> Estúdio completo de cards e vídeo replay</li>
-                </ul>
-              </div>
-              <a class="btn btn-coral btn-full" href="dashboard.html">
-                Abrir Painel Web
-                <svg class="ico ico-sm btn-arrow"><use href="#i-arrow"/></svg>
-              </a>
-            </article>
-          </div>
-
-          <div class="ass-demo-banner" data-reveal style="margin-top:20px;">
-            <div>
-              <strong>Para Assessorias e Treinadores de Corrida</strong>
-              <span>Semáforo automático da equipe, prescrição em lote por VDOT direto no Android e relógios (Wear OS, Garmin, Polar e +) e Stories White-Label. Grátis até 5 alunos.</span>
-            </div>
-            <div class="ass-demo-actions">
-              <a class="btn btn-coral btn-sm" href="assessoria.html">Abrir Painel de Assessorias</a>
-            </div>
+          <div class="ass-demo-actions">
+            <a class="btn btn-coral btn-sm" href="assessoria.html">Abrir Painel de Assessorias</a>
           </div>
         </div>
       </div>
@@ -500,7 +303,7 @@
         </button>
       </div>
       <h2 class="auth-heading" id="waitlistTitle" style="font-size:1.85rem;">Entre para o Teste Fechado na Google Play</h2>
-      <p class="auth-sub">Informe seu nome e Gmail. Assim que a Google Play liberar o acesso oficial (~23 MB), enviamos o link direto da loja.</p>
+      <p class="auth-sub">Informe seu nome e Gmail para receber o convite do teste fechado no Google Play.</p>
       <div class="auth-alert" id="waitlistAlert" hidden role="alert"></div>
       <form class="auth-form" id="waitlistForm">
         <div class="auth-field">
@@ -519,9 +322,9 @@
           <label for="wlLevel">Nível atual</label>
           <div class="auth-input-wrap">
             <select id="wlLevel">
-              <option value="BEGINNER">Iniciante (0 a 5 km)</option>
-              <option value="INTERMEDIATE">Intermediário (5 a 10 km)</option>
-              <option value="ADVANCED">Avançado (10 km, 21K ou 42K)</option>
+              <option value="BEGINNER">Iniciante</option>
+              <option value="INTERMEDIATE">Intermediário</option>
+              <option value="ADVANCED">Avançado</option>
             </select>
           </div>
         </div>
@@ -531,10 +334,10 @@
             <input id="wlWatch" type="text" maxlength="80" placeholder="Ex.: Galaxy Watch, Garmin, Amazfit ou só celular" style="padding-left:12px;" />
           </div>
         </div>
-        <button class="btn btn-coral btn-full auth-submit" id="waitlistSubmitBtn" type="submit">Garantir minha vaga</button>
+        <button class="btn btn-coral btn-full auth-submit" id="waitlistSubmitBtn" type="submit">Entrar na lista</button>
       </form>
       <p class="auth-legal">
-        <span>Seu Gmail é privado e usado exclusivamente para liberar o convite oficial do Ralmo no Google Play Console (LGPD).</span>
+        <span>Usamos seus dados só para o convite e o teste. Veja a <a href="privacidade.html">Política de Privacidade</a>. Para sair da lista, escreva para tigaasfonseca@gmail.com.</span>
       </p>
     </div>
   </div>
