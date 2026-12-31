@@ -1,0 +1,28 @@
+.ms-hero{padding:104px 0 56px;background:var(--bg)}
+.ms-hero-grid{display:grid;grid-template-columns:1fr 1.05fr;gap:40px;align-items:center}
+.ms-hero-copy p{font-size:1.1rem;color:var(--text-soft);margin:20px 0 28px;max-width:460px}
+.ms-mosaic{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ms-mosaic img{width:100%;height:100%;object-fit:cover;aspect-ratio:4/3;display:block}
+.ms-mosaic .ms-m1{grid-column:1/-1}
+.ms-hero .hero-title{color:var(--text)}
+.ms-sec{padding:80px 0;scroll-margin-top:60px}
+.ms-group{font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;font-size:1.6rem;margin:44px 0 16px;padding-left:12px;border-left:4px solid var(--coral)}
+.ms-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.ms-card,.ms-box,.ms-feature{border:1px solid rgba(127,127,127,.22)}
+.ms-card img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;display:block}
+.ms-card div,.ms-box{padding:18px}
+.ms h4{font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;font-size:1.35rem;line-height:1.1;margin:0 0 6px}
+.ms-card p,.ms-box p,.ms-feature p{margin:0;opacity:.8;font-size:.95rem}
+.ms-feature{display:grid;grid-template-columns:1.2fr 1fr;align-items:center}
+.ms-feature img{width:100%;height:100%;max-height:360px;object-fit:cover;display:block}
+.ms-feature div{padding:28px}
+.ms-boxes{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.ms-box a,.ms-note a{color:var(--coral-text);text-decoration:underline}
+.ms-note{margin-top:22px;font-size:.9rem;opacity:.75}
+.ms-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding:0;margin:0 0 28px;list-style-position:inside}
+.ms-steps li{border-top:3px solid var(--coral);padding:16px 4px}
+.ms-faq details{border-bottom:1px solid rgba(127,127,127,.3);padding:16px 0;max-width:720px}
+.ms-faq summary{cursor:pointer;font-weight:600}
+.ms-faq details p{margin:10px 0 0;opacity:.85}
+@media (max-width:900px){.ms-hero-grid,.ms-feature{grid-template-columns:1fr}.ms-grid{grid-template-columns:1fr 1fr}.ms-steps{grid-template-columns:1fr}}
+@media (max-width:560px){.ms-hero{padding:80px 0 40px}.ms-hero-grid{gap:24px}.ms-hero .hero-title{font-size:2.9rem}.ms-sec{padding:56px 0}.ms-card div{padding:12px}.ms h4{font-size:1.15rem}.ms-card p{font-size:.85rem}}

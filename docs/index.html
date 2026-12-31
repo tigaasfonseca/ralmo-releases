@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ralmo — App de treino de corrida e outros esportes</title>
-  <meta name="description" content="App Android e Wear OS com treinador de voz na corrida, treinos guiados de força, HIIT, mobilidade e pilates e registro de outros esportes. Em teste fechado." />
-  <meta property="og:title" content="Ralmo — App de treino de corrida e outros esportes" />
-  <meta property="og:description" content="App Android e Wear OS com treinador de voz na corrida, treinos guiados de força, HIIT, mobilidade e pilates e registro de outros esportes. Em teste fechado." />
-  <meta property="og:image" content="https://ralmo.com.br/img/hero-02-coast.jpg" />
+  <title>Ralmo — Todos os seus treinos em um só app</title>
+  <meta name="description" content="Registre 14 modalidades, com planos e treinos guiados. Android, com app para Wear OS. Em teste fechado." />
+  <meta property="og:title" content="Ralmo — Todos os seus treinos em um só app" />
+  <meta property="og:description" content="Registre 14 modalidades, com planos e treinos guiados. Android, com app para Wear OS. Em teste fechado." />
+  <meta property="og:image" content="https://ralmo.com.br/img/ms-compartilhar.jpg" />
   <meta property="og:url" content="https://ralmo.com.br/" />
   <meta property="og:type" content="website" />
   <meta name="twitter:card" content="summary_large_image" />
@@ -18,9 +18,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="preload" as="image" href="img/hero-runner.jpg" fetchpriority="high" />
+  <link rel="preload" as="image" href="img/ms-hero-grande.jpg" fetchpriority="high" />
   <script src="theme-init.js"></script>
   <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="pagina.css" />
 </head>
 <body>
   <!-- Sprite SVG Linear (zero emojis em todo o portal) -->
@@ -47,24 +48,24 @@
     </defs>
   </svg>
 
-  <header class="navbar navbar--over-hero" id="topNavbar">
+  <header class="navbar" id="topNavbar">
     <div class="container nav-inner">
       <a class="brand" href="index.html">
         <span class="brand-mark" aria-hidden="true"><svg><use href="#ralmo-mark"/></svg></span>
         Ralmo
       </a>
       <nav class="nav-links" aria-label="Navegação principal">
-        <a href="#engenharia">Recursos</a>
-        <a href="#planos">Preço</a>
-        <a href="assessoria.html">Assessorias</a>
-        <a href="dashboard.html">Painel Web</a>
+        <a href="#esportes">Esportes</a>
+        <a href="#planos">Planos</a>
+        <a href="#testar">Como testar</a>
+        <a href="#perguntas">Perguntas</a>
       </nav>
       <div class="nav-actions">
         <button class="icon-btn" id="themeToggle" type="button" aria-label="Alternar tema">
           <svg class="ico" id="themeIcon"><use href="#i-sun"/></svg>
         </button>
         <a class="btn btn-outline-light btn-sm nav-entrar" href="entrar.html">Entrar</a>
-        <a class="btn btn-coral btn-sm" href="dashboard.html">Abrir Painel</a>
+        <button class="btn btn-coral btn-sm" type="button" data-open-waitlist>Testar</button>
         <button class="icon-btn mobile-menu-btn" id="mobileMenuBtn" type="button" aria-label="Abrir menu">
           <svg class="ico"><use href="#i-menu"/></svg>
         </button>
@@ -73,215 +74,122 @@
   </header>
 
   <div class="mobile-drawer" id="mobileDrawer" aria-label="Menu mobile">
-    <a href="#engenharia">Recursos</a>
-    <a href="#planos">Preço</a>
+    <a href="#esportes">Esportes</a>
+    <a href="#planos">Planos</a>
+    <a href="#testar">Como testar</a>
+    <a href="#perguntas">Perguntas</a>
     <a href="dashboard.html">Painel Web</a>
     <a href="assessoria.html">Assessorias</a>
     <a href="entrar.html">Entrar / Criar conta</a>
-    <a href="privacidade.html">Privacidade</a>
   </div>
 
-  <main>
-    <!-- HERO FULL-BLEED SLIDESHOW (4 Cenas Reais de Corrida!) -->
-    <section class="hero-wrap" id="heroWrap">
-      <div class="hero-stage" aria-hidden="true">
-        <figure class="hero-slide is-active" data-slide="0" data-kb="zoom-in">
-          <img src="img/hero-runner.jpg" alt="" fetchpriority="high" decoding="sync" />
-        </figure>
-        <figure class="hero-slide" data-slide="1" data-kb="pan-left">
-          <img src="img/hero-02-coast.jpg" alt="" decoding="async" />
-        </figure>
-        <figure class="hero-slide" data-slide="2" data-kb="zoom-out">
-          <img src="img/hero-03-urban.jpg" alt="" decoding="async" />
-        </figure>
-        <figure class="hero-slide" data-slide="3" data-kb="pan-right">
-          <img src="img/hero-04-track.jpg" alt="" decoding="async" />
-        </figure>
-      </div>
-      <div class="hero-overlay" aria-hidden="true"></div>
-      <div class="hero-grain" aria-hidden="true"></div>
-
-      <div class="container hero-content">
-        <div class="hero-copy">
-          <div class="hero-meta-line">
-            <span class="sep"></span>
-            <span id="heroSceneMeta">IBIRAPUERA, SP · 06:14 · Z2 BASE</span>
-          </div>
-          <h1 class="hero-title">Cada metro<br/>sob <em>controle.</em></h1>
-          <p class="hero-desc">
-            Treinador de voz na corrida (Clara e Lucas, vozes criadas por IA), treinos guiados de força, HIIT, mobilidade e pilates e registro de bike, natação e mais. Android e Wear OS, em teste fechado.
-          </p>
-          <div class="hero-ctas">
-            <button class="btn btn-coral" type="button" data-open-waitlist>
-              Quero testar no Android
-              <svg class="ico ico-sm btn-arrow"><use href="#i-arrow"/></svg>
-            </button>
-            <a class="btn btn-outline-light" href="dashboard.html">Ver o Painel Web</a>
-          </div>
+  <main class="ms">
+    <section class="ms-hero">
+      <div class="container ms-hero-grid">
+        <div class="ms-hero-copy">
+          <h1 class="hero-title">Todos os seus treinos. <em>Um só app.</em></h1>
+          <p>Registre 14 modalidades, com planos e treinos guiados. Android, com app para Wear OS. Em teste fechado.</p>
+          <button class="btn btn-coral" type="button" data-open-waitlist>Quero testar no Android <svg class="ico ico-sm btn-arrow"><use href="#i-arrow"/></svg></button>
         </div>
-
-        <!-- Compact Broadcast HUD (deixa o atleta protagonista na foto!) -->
-        <aside class="hud-card" aria-label="Telemetria de demonstração">
-          <div class="hud-loc" style="margin-bottom:8px">EXEMPLO</div>
-          <div class="hud-top">
-            <span id="hudZone">Z2 · NO CONTROLE</span>
-            <span class="hud-loc" id="hudClock">00:34:18</span>
-          </div>
-          <div class="hud-main">
-            <div class="hud-pace" id="hudPace">04:52<span>/KM</span></div>
-            <div class="hud-hr" id="hudHr">146 BPM</div>
-          </div>
-          <svg class="hud-ecg" viewBox="0 0 260 34" aria-hidden="true">
-            <path d="M0 20 L38 20 L48 20 L56 8 L64 29 L73 14 L82 20 L132 20 L142 20 L150 6 L159 30 L168 14 L177 20 L260 20"/>
-          </svg>
-          <div class="hud-cue" id="hudCue">
-            Clara: “Paciência impecável em Z2. Ombros soltos até o km 8.”
-          </div>
-        </aside>
-      </div>
-
-      <div class="hero-dock-bar">
-        <div class="container hero-dock" role="tablist" aria-label="Cenas de corrida">
-          <button class="scene-tab is-active" role="tab" aria-selected="true" data-scene="0" type="button">
-            <span class="scene-meta"><em>01</em> Amanhecer · Z2</span>
-            <span class="scene-bar"><i></i></span>
-          </button>
-          <button class="scene-tab" role="tab" aria-selected="false" data-scene="1" type="button">
-            <span class="scene-meta"><em>02</em> Orla · Longão</span>
-            <span class="scene-bar"><i></i></span>
-          </button>
-          <button class="scene-tab" role="tab" aria-selected="false" data-scene="2" type="button">
-            <span class="scene-meta"><em>03</em> Asfalto · Limiar Z4</span>
-            <span class="scene-bar"><i></i></span>
-          </button>
-          <button class="scene-tab" role="tab" aria-selected="false" data-scene="3" type="button">
-            <span class="scene-meta"><em>04</em> Pista · Intervalado Z5</span>
-            <span class="scene-bar"><i></i></span>
-          </button>
+        <div class="ms-mosaic">
+          <img class="ms-m1" src="img/ms-hero-grande.jpg" alt="Nadador visto debaixo d'água" fetchpriority="high"/>
+          <img src="img/ms-hero-a.jpg" alt="Silhueta de corredor na rua"/>
+          <img src="img/ms-hero-b.jpg" alt="Pessoa caminhando em uma trilha"/>
         </div>
       </div>
     </section>
 
-    <!-- BANDA CLARA EDITORIAL: 4 Pilares com Micro-Interfaces Vivas -->
-    <section class="band-paper" id="engenharia">
+    <section class="band-ink ms-sec" id="esportes">
       <div class="container">
-        <div class="section-head" data-reveal>
-          <span class="kicker">Treino completo</span>
-          <h2 class="display-h2">Corrida, força, bike e mais no mesmo app.</h2>
-          <p class="lead">Na corrida, planos da sua primeira caminhada até a maratona, com voz, mapa por zona e exportação dos seus dados.</p>
+        <div class="section-head" data-reveal><span class="kicker">14 modalidades</span><h2 class="display-h2">Escolha o seu esporte.</h2><p class="lead">Treine com voz, siga treinos guiados ou registre o que fizer.</p></div>
+        <h3 class="ms-group">Corra com treinador de voz</h3>
+        <div class="ms-feature" data-reveal>
+          <img src="img/ms-corrida.jpg" alt="Corredor na pista" loading="lazy" width="800" height="600"/>
+          <div><h4>Rua, trilha e esteira</h4><p>Clara e Lucas, vozes criadas por IA, acompanham a sua corrida. Na esteira, a distância vem de um sensor ou é estimada.</p></div>
         </div>
-
-        <div class="bento">
-          <!-- Guardião com curva real de FC em SVG -->
-          <article class="bento-card span-7 spotlight-card" data-reveal>
-            <div>
-              <span class="card-tag"><svg class="ico ico-sm"><use href="#i-ecg"/></svg> Controle de esforço</span>
-              <h3>Segura a largada antes de quebrar.</h3>
-              <p>Com sensor de batimentos (cinta Bluetooth ou relógio), acompanha o coração e o ritmo e pode sugerir desacelerar ou caminhar 60 segundos. Sem o sensor, orienta só pelo ritmo. Não é dispositivo médico.</p>
-            </div>
-            <div class="guardian-viz">
-              <svg viewBox="0 0 520 112" preserveAspectRatio="xMidYMid meet" aria-label="Curva de batimento cardíaco (ilustração)">
-                <line x1="0" y1="54" x2="520" y2="54" stroke="#ff4a26" stroke-width="1.2" stroke-dasharray="5 5"/>
-                <text x="6" y="47" font-family="JetBrains Mono" font-size="10" fill="#ff4a26">TETO Z2 · 148 BPM</text>
-                <path class="gv-curve" d="M0 92 L55 78 L98 30 L138 22 L175 26 L214 58 L268 62 L340 60 L415 62 L470 59 L520 61" fill="none" stroke-width="2.4" stroke-linejoin="round"/>
-                <circle cx="138" cy="22" r="5" fill="#ff4a26"/>
-                <rect class="gv-badge-bg" x="148" y="8" width="150" height="22" rx="2"/>
-                <text class="gv-badge-txt" x="156" y="22" font-family="JetBrains Mono" font-size="9.5">ALERTA · PAUSA 60S</text>
-                <circle class="gv-ok" cx="340" cy="60" r="4.5"/>
-              </svg>
-              <div class="guardian-legend">
-                <span>00:00 LARGADA</span>
-                <span>00:12 INTERVENÇÃO</span>
-                <span>00:40 Z2 ESTABILIZADA</span>
-              </div>
-            </div>
-          </article>
-
-          <!-- Mapas Z1–Z5 -->
-          <article class="bento-card dark-card span-5 spotlight-card" data-reveal style="--stagger:1">
-            <div>
-              <span class="card-tag"><svg class="ico ico-sm"><use href="#i-route"/></svg> MapLibre Vetorial</span>
-              <h3>Cada trecho pintado pelo esforço.</h3>
-              <p>Rota real em Z1–Z5 no detalhe da corrida, ao vivo no modo corrida e no Painel Web.</p>
-            </div>
-            <div class="route-viz">
-              <svg viewBox="0 0 320 128" fill="none" aria-label="Traçado colorido por zona cardíaca">
-                <g class="rv-grid" stroke-width="1">
-                  <path d="M0 32H320M0 64H320M0 96H320M80 0V128M160 0V128M240 0V128"/>
-                </g>
-                <path d="M22 102 C56 102, 74 34, 128 38 C178 42, 184 96, 232 76 C264 62, 274 26, 298 26" stroke="#5cb6ff" stroke-width="5" stroke-linecap="round" stroke-dasharray="62 340"/>
-                <path d="M22 102 C56 102, 74 34, 128 38 C178 42, 184 96, 232 76 C264 62, 274 26, 298 26" stroke="#1ee884" stroke-width="5" stroke-linecap="round" stroke-dasharray="110 340" stroke-dashoffset="-62"/>
-                <path d="M22 102 C56 102, 74 34, 128 38 C178 42, 184 96, 232 76 C264 62, 274 26, 298 26" stroke="#f5c84c" stroke-width="5" stroke-linecap="round" stroke-dasharray="74 340" stroke-dashoffset="-172"/>
-                <path d="M22 102 C56 102, 74 34, 128 38 C178 42, 184 96, 232 76 C264 62, 274 26, 298 26" stroke="#ff4a26" stroke-width="5" stroke-linecap="round" stroke-dasharray="110 340" stroke-dashoffset="-246"/>
-                <circle class="rv-dot" cx="22" cy="102" r="5.5" fill="#1ee884" stroke-width="2"/>
-                <circle class="rv-dot" cx="298" cy="26" r="6" fill="#ff4a26" stroke-width="2"/>
-              </svg>
-            </div>
-          </article>
-
-          <!-- Health Connect Universal -->
-          <article class="bento-card span-12 spotlight-card" data-reveal>
-            <div>
-              <span class="card-tag"><svg class="ico ico-sm"><use href="#i-watch"/></svg> Health Connect</span>
-              <h3>Seus dados pelo Health Connect.</h3>
-              <p>Se você autorizar, lê treinos, sono, variabilidade e frequência de repouso que outros apps gravam no Health Connect para ajustar a carga do dia.</p>
-            </div>
-            <div class="wordmark-grid">
-              <div class="wordmark-cell">Samsung Health</div>
-              <div class="wordmark-cell">Garmin Connect</div>
-              <div class="wordmark-cell">Amazfit / Zepp</div>
-              <div class="wordmark-cell">Polar Flow</div>
-              <div class="wordmark-cell">Fitbit</div>
-              <div class="wordmark-cell">COROS</div>
-              <div class="wordmark-cell">Mi Fitness</div>
-              <div class="wordmark-cell">Strava</div>
-            </div>
-          </article>
-
+        <h3 class="ms-group">Treinos guiados na tela, com avisos de voz</h3>
+        <div class="ms-grid">
+          <article class="ms-card" data-reveal><img src="img/ms-forca.jpg" alt="Flexão de braço" loading="lazy" width="700" height="525"/><div><h4>Força</h4><p>Passo a passo com o tempo de cada parte.</p></div></article>
+          <article class="ms-card" data-reveal><img src="img/ms-hiit.jpg" alt="Exercício no tapete em casa" loading="lazy" width="700" height="525"/><div><h4>HIIT</h4><p>Blocos curtos com tempo de descanso.</p></div></article>
+          <article class="ms-card" data-reveal><img src="img/ms-mobilidade.jpg" alt="Alongamento no chão" loading="lazy" width="700" height="525"/><div><h4>Mobilidade e yoga</h4><p>Rotinas para soltar o corpo.</p></div></article>
+          <article class="ms-card" data-reveal><img src="img/ms-pilates.jpg" alt="Prancha lateral no tapete" loading="lazy" width="700" height="525"/><div><h4>Pilates</h4><p>Rotinas de solo, sem aparelho.</p></div></article>
         </div>
+        <h3 class="ms-group">Acompanhe e registre</h3>
+        <div class="ms-grid">
+          <article class="ms-card" data-reveal><img src="img/ms-caminhada.jpg" alt="Pessoa caminhando ao sol" loading="lazy" width="700" height="525"/><div><h4>Caminhada</h4><p>Ao ar livre, com o seu percurso.</p></div></article>
+          <article class="ms-card" data-reveal><img src="img/ms-bike.jpg" alt="Ciclista na estrada" loading="lazy" width="700" height="525"/><div><h4>Bike e bike indoor</h4><p>Na estrada ou na sala.</p></div></article>
+          <article class="ms-card" data-reveal><img src="img/ms-natacao.jpg" alt="Nadador visto de baixo" loading="lazy" width="700" height="525"/><div><h4>Natação</h4><p>Piscina e águas abertas.</p></div></article>
+          <article class="ms-card" data-reveal><img src="img/ms-quadra.jpg" alt="Jogo de vôlei em quadra" loading="lazy" width="700" height="525"/><div><h4>Quadra e triathlon</h4><p>Jogo, treino coletivo ou multiesporte.</p></div></article>
+        </div>
+        <p class="ms-note">No relógio Wear OS há 11 das 14 modalidades: águas abertas, quadra e triathlon ficam no celular.</p>
       </div>
     </section>
 
-    <!-- FAIXA INTERSTITIAL FOTOGRÁFICA -->
-    <section class="interstitial" aria-label="Manifesto Ralmo">
-      <img src="img/hero-04-track.jpg" id="parallaxImg" alt="" loading="lazy" decoding="async" />
-      <div class="interstitial-scrim" aria-hidden="true"></div>
-      <div class="container interstitial-inner" data-reveal>
-        <span class="kicker">Painel Web + Android + Wear OS</span>
-        <h2 class="manifesto-h2">Seus treinos merecem um painel à altura.</h2>
-        <a class="btn btn-coral" href="dashboard.html">
-          Abrir Painel do Atleta
-          <svg class="ico ico-sm btn-arrow"><use href="#i-arrow"/></svg>
-        </a>
-      </div>
-    </section>
-
-    <!-- PREÇO (BANDA CLARA) -->
-    <section class="band-paper" id="planos">
+    <section class="band-paper ms-sec" id="planos">
       <div class="container">
-        <div class="section-head" data-reveal>
-          <span class="kicker">Quanto custa</span>
-          <h2 class="display-h2">Grátis durante o teste fechado.</h2>
-          <p class="lead">Sem anúncios. Se um plano pago for lançado, avisaremos antes e nada será cobrado sem você assinar.</p>
-          <button class="btn btn-coral" type="button" data-open-waitlist style="margin-top:22px">Quero testar no Android</button>
+        <div class="section-head" data-reveal><span class="kicker">Planos</span><h2 class="display-h2">Um plano para o seu objetivo.</h2><p class="lead">Diga quais esportes pratica e o que quer alcançar.</p></div>
+        <div class="ms-boxes">
+          <article class="ms-box" data-reveal><h4>Correr</h4><p>Do zero à maratona: 5K a 42K.</p></article>
+          <article class="ms-box" data-reveal><h4>Pedalar</h4><p>Semanas organizadas para o ciclismo.</p></article>
+          <article class="ms-box" data-reveal><h4>Caminhar e cuidar da saúde</h4><p>Ritmo tranquilo, para começar ou voltar.</p></article>
+          <article class="ms-box" data-reveal><h4>Força e HIIT</h4><p>Sessões distribuídas pela semana.</p></article>
+          <article class="ms-box" data-reveal><h4>Misturar esportes</h4><p>Seu esporte principal com força, pilates ou mobilidade na semana.</p></article>
         </div>
+      </div>
+    </section>
 
-        <div class="ass-demo-banner" data-reveal style="margin-top:20px;">
-          <div>
-            <strong>Para assessorias e treinadores de corrida</strong>
-            <span>Painel web com semáforo da equipe e envio de treinos para os alunos. Grátis até 5 alunos.</span>
-          </div>
-          <div class="ass-demo-actions">
-            <a class="btn btn-coral btn-sm" href="assessoria.html">Abrir Painel de Assessorias</a>
-          </div>
+    <section class="band-ink ms-sec" id="corrida">
+      <div class="container">
+        <div class="section-head" data-reveal><span class="kicker">Na corrida</span><h2 class="display-h2">O treinador vai junto.</h2></div>
+        <div class="ms-boxes">
+          <article class="ms-box" data-reveal><h4>Voz durante o treino</h4><p>Clara ou Lucas, vozes criadas por IA.</p></article>
+          <article class="ms-box" data-reveal><h4>Controle de esforço</h4><p>Com sensor de batimentos, pode sugerir desacelerar ou caminhar. Sem sensor, usa só o ritmo. Não é dispositivo médico.</p></article>
+          <article class="ms-box" data-reveal><h4>Mapa por zona</h4><p>Com sensor, o percurso aparece colorido pela zona cardíaca.</p></article>
         </div>
+      </div>
+    </section>
+
+    <section class="band-paper ms-sec" id="dados">
+      <div class="container">
+        <div class="section-head" data-reveal><span class="kicker">Seus dados</span><h2 class="display-h2">O que você treina continua seu.</h2></div>
+        <div class="ms-boxes">
+          <article class="ms-box" data-reveal><h4>Health Connect</h4><p>Se você autorizar, lê treinos, batimentos e sono, e grava os treinos do Ralmo.</p></article>
+          <article class="ms-box" data-reveal><h4>Exportação</h4><p>Arquivos .FIT e, quando há percurso de GPS, .GPX.</p></article>
+          <article class="ms-box" data-reveal><h4>Painel web</h4><p>Com a conta conectada, veja seus treinos no computador. <a href="dashboard.html">Abrir o painel</a></p></article>
+          <article class="ms-box" data-reveal><h4>Compartilhar</h4><p>Cards para mostrar o treino.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="band-ink ms-sec" id="testar">
+      <div class="container">
+        <div class="section-head" data-reveal><span class="kicker">Teste fechado</span><h2 class="display-h2">Como entrar.</h2></div>
+        <ol class="ms-steps">
+          <li data-reveal><strong>Deixe nome e Gmail.</strong> Diga também o seu esporte principal.</li>
+          <li data-reveal><strong>Receba o convite do Google Play</strong> no Gmail informado.</li>
+          <li data-reveal><strong>Instale e treine.</strong> Depois conte o que achou.</li>
+        </ol>
+        <button class="btn btn-coral" type="button" data-open-waitlist>Quero testar no Android <svg class="ico ico-sm btn-arrow"><use href="#i-arrow"/></svg></button>
+      </div>
+    </section>
+
+    <section class="band-paper ms-sec" id="perguntas">
+      <div class="container ms-faq">
+        <div class="section-head" data-reveal><span class="kicker">Perguntas</span><h2 class="display-h2">Antes de entrar.</h2></div>
+        <details><summary>Quanto custa?</summary><p>É grátis durante o teste fechado e não tem anúncios. Se houver plano pago, avisaremos antes e nada será cobrado sem você assinar.</p></details>
+        <details><summary>Funciona no iPhone?</summary><p>O aplicativo é só para Android e Wear OS.</p></details>
+        <details><summary>Preciso de relógio?</summary><p>Não. O celular basta para começar.</p></details>
+        <details><summary>Preciso de sensor de batimentos?</summary><p>Não. Sem sensor, a orientação na corrida usa só o ritmo.</p></details>
+        <details><summary>Nunca treinei. Serve para mim?</summary><p>Na corrida há um plano do zero aos 5K. Em caso de dúvida sobre a saúde, consulte um profissional antes.</p></details>
+        <details><summary>Qual a idade mínima?</summary><p>14 anos. Menores de 18 precisam de autorização dos responsáveis.</p></details>
+        <p class="ms-note">Tem assessoria ou é treinador de corrida? <a href="assessoria.html">Conheça o painel de assessorias</a>.</p>
       </div>
     </section>
   </main>
 
   <footer>
     <div class="container footer-inner">
-      <span class="mono">© 2026 RALMO · TIGAAS.DEV · RUN.RALMO.APP</span>
+      <span class="mono">© 2026 RALMO · TIGAAS.DEV · RALMO.COM.BR</span>
       <div class="footer-links">
         <a href="dashboard.html">Painel Web</a>
         <a href="assessoria.html">Assessorias</a>
@@ -303,7 +211,7 @@
         </button>
       </div>
       <h2 class="auth-heading" id="waitlistTitle" style="font-size:1.85rem;">Entre para o Teste Fechado na Google Play</h2>
-      <p class="auth-sub">Informe seu nome e Gmail para receber o convite do teste fechado no Google Play.</p>
+      <p class="auth-sub">Informe seu nome e Gmail para receber o convite do teste fechado no Google Play. É preciso ter 14 anos ou mais; menores de 18, com autorização dos responsáveis.</p>
       <div class="auth-alert" id="waitlistAlert" hidden role="alert"></div>
       <form class="auth-form" id="waitlistForm">
         <div class="auth-field">
@@ -316,6 +224,14 @@
           <label for="wlGmail">E-mail Google / Gmail</label>
           <div class="auth-input-wrap">
             <input id="wlGmail" type="email" required maxlength="180" placeholder="seuemail@gmail.com" style="padding-left:12px;" />
+          </div>
+        </div>
+        <div class="auth-field">
+          <label for="wlSport">Esporte principal</label>
+          <div class="auth-input-wrap">
+            <select id="wlSport">
+              <option value="">Selecione</option><option>Corrida</option><option>Caminhada</option><option>Ciclismo</option><option>Força</option><option>HIIT</option><option>Mobilidade e yoga</option><option>Pilates</option><option>Natação</option><option>Quadra</option><option>Triathlon</option>
+            </select>
           </div>
         </div>
         <div class="auth-field">

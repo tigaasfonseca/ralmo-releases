@@ -429,6 +429,7 @@
     const fullName = (document.getElementById("wlName")?.value || "").trim();
     const gmail = (document.getElementById("wlGmail")?.value || "").trim().toLowerCase();
     const runnerLevel = document.getElementById("wlLevel")?.value || "BEGINNER";
+    const mainSport = document.getElementById("wlSport")?.value || null;
     const watchModel = (document.getElementById("wlWatch")?.value || "").trim() || null;
 
     if (fullName.length < 2 || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(gmail)) {
@@ -452,7 +453,8 @@
           full_name: fullName,
           gmail,
           runner_level: runnerLevel,
-          watch_model: watchModel
+          watch_model: watchModel,
+          main_sport: mainSport
         })
       });
       if (resp.status === 201 || resp.status === 200 || resp.status === 204) {
