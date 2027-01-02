@@ -4,15 +4,15 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Painel do Atleta — Ralmo</title>
-  <meta name="description" content="Painel web do Ralmo com mapas vetoriais MapLibre coloridos por zona cardíaca, prontidão Whoop-style, gráfico semanal interativo e sincronização segura em nuvem." />
+  <meta name="description" content="Veja no computador os treinos da sua conta Ralmo: mapa, tempo, distância e batimento." />
   <meta property="og:title" content="Painel do Atleta — Ralmo" />
-  <meta property="og:description" content="Acompanhe suas corridas reais, mapas por zona cardíaca e evolução sincronizados com Android e Wear OS." />
+  <meta property="og:description" content="Veja no computador os treinos da sua conta Ralmo." />
   <meta property="og:image" content="https://ralmo.com.br/img/hero-02-coast.jpg" />
   <meta property="og:url" content="https://ralmo.com.br/dashboard.html" />
   <meta property="og:type" content="website" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://deokorcpgmqhewqlraiu.supabase.co https://lh3.googleusercontent.com https://platform-lookaside.fbsbx.com https://graph.facebook.com https://tiles.openfreemap.org; worker-src 'self' blob:; child-src 'self' blob:; connect-src 'self' https://deokorcpgmqhewqlraiu.supabase.co https://tiles.openfreemap.org https://api.github.com; object-src 'none'; base-uri 'self'; form-action 'self'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://deokorcpgmqhewqlraiu.supabase.co https://lh3.googleusercontent.com https://platform-lookaside.fbsbx.com https://graph.facebook.com https://tiles.openfreemap.org; worker-src 'self' blob:; child-src 'self' blob:; connect-src 'self' https://deokorcpgmqhewqlraiu.supabase.co https://tiles.openfreemap.org; object-src 'none'; base-uri 'self'; form-action 'self'" />
   <link rel="canonical" href="https://ralmo.com.br/dashboard.html" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' rx='6' fill='%2306070a'/%3E%3Cpath d='M4 24L11 4H16L9 24H4Z' fill='%23FF4A26'/%3E%3Cpath d='M12 24L17 10C18.2 6.8 20.6 5 24 5V9.5C22.2 9.5 21.1 10.4 20.5 12L16.3 24H12Z' fill='%23ffffff'/%3E%3Cpath d='M16.5 16H24L22.5 20H15L16.5 16Z' fill='%23FF4A26'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -86,11 +86,11 @@
   <main class="container dash-page">
     <!-- Banner discreto exibido apenas em ?demo=1 -->
     <div id="demoBanner" hidden style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 16px;margin-bottom:16px;border:1px solid var(--coral-line);background:var(--coral-dim);">
-      <span style="font-size:0.86rem;color:var(--text);">Você está explorando o <strong>Modo Demonstração</strong> com corridas de exemplo.</span>
+      <span style="font-size:0.86rem;color:var(--text);">Você está explorando o <strong>Modo Demonstração</strong> com treinos de exemplo.</span>
       <a class="btn btn-coral btn-sm" href="entrar.html?modo=criar">Criar conta grátis</a>
     </div>
 
-    <!-- Athlete Command Header (Strava + Whoop) -->
+    <!-- Cabeçalho -->
     <section class="cmd-header" aria-label="Resumo do atleta">
       <div class="cmd-athlete">
         <div class="cmd-avatar" id="athleteAvatar">AD<span class="avatar-cam-hint" aria-hidden="true">Foto</span></div>
@@ -111,47 +111,14 @@
       </div>
 
       <div class="kpi-strip">
-        <div class="kpi-cell tier-readiness"><span>Prontidão</span><strong class="is-volt" id="kpiReadiness">88%</strong></div>
-        <div class="kpi-cell"><span>Semana</span><strong class="is-coral" id="kpiWeekKm">32,3 / 40</strong></div>
+        <div class="kpi-cell"><span>Semana</span><strong class="is-coral" id="kpiWeekKm">32,3 km</strong></div>
         <div class="kpi-cell"><span>Sequência</span><strong id="kpiStreak">6 sem</strong></div>
-        <div class="kpi-cell tier-perf-only"><span>Fôlego</span><strong id="kpiVdot">44.0</strong></div>
+        <div class="kpi-cell tier-perf-only"><span>Índice de ritmo</span><strong id="kpiVdot">44.0</strong></div>
       </div>
     </section>
 
     <div class="dash-layout">
-      <!-- ESQUERDA: Prontidão Whoop + Meta + Prova Alvo -->
-      <aside class="dash-sticky">
-        <div class="dash-card tier-readiness-card">
-          <div class="dash-card-title">
-            <h3>Prontidão Matinal</h3>
-            <span class="meta">HOJE</span>
-          </div>
-          <div class="gauge-wrap">
-            <svg class="gauge-svg" viewBox="0 0 140 104" aria-label="Medidor de prontidão matinal">
-              <path class="gauge-track" d="M 20 90 A 52 52 0 1 1 120 90" />
-              <path class="gauge-arc" id="readinessArc" d="M 20 90 A 52 52 0 1 1 120 90" stroke-dasharray="228" stroke-dashoffset="27" />
-              <text class="gauge-val" x="70" y="66" id="readinessScore">88</text>
-              <text class="gauge-lbl" x="70" y="84" id="readinessLbl">CORPO VOANDO</text>
-            </svg>
-          </div>
-          <div class="bio-grid">
-            <div class="bio-cell"><span>Sono</span><strong id="bioSleep">7h42</strong></div>
-            <div class="bio-cell tier-hrv-cell"><span>VFC</span><strong id="bioHrv">64 ms</strong></div>
-            <div class="bio-cell"><span>Repouso</span><strong id="bioRhr">52 bpm</strong></div>
-          </div>
-        </div>
 
-        <div class="dash-card">
-          <div class="dash-card-title">
-            <h3>Meta Semanal</h3>
-            <span class="meta mono" id="weekPctText">81%</span>
-          </div>
-          <div class="bar-row-lbl">
-            <span>Volume acumulado</span>
-            <strong id="weekKmText">32,3 / 40 km</strong>
-          </div>
-          <div class="progress-track"><div class="progress-fill" id="weekKmBar"></div></div>
-        </div>
 
         <div class="dash-card">
           <div class="dash-card-title">
@@ -167,15 +134,13 @@
       <section aria-label="Feed de atividades">
         <div class="feed-toolbar">
           <div class="filter-chips" role="tablist" aria-label="Filtrar corridas">
-            <button class="chip-btn active" type="button" data-filter="all">Todas</button>
-            <button class="chip-btn" type="button" data-filter="z2">Z2 Base</button>
-            <button class="chip-btn" type="button" data-filter="tempo">Tempo</button>
-            <button class="chip-btn" type="button" data-filter="long">10 km+</button>
+            <button class="chip-btn active" type="button" data-filter="all">Todos</button>
+            <button class="chip-btn" type="button" data-filter="long">10 km ou mais</button>
           </div>
           <div class="toolbar-right">
             <label class="search-box">
               <svg class="ico ico-sm"><use href="#i-search"/></svg>
-              <input type="search" id="feedSearch" placeholder="Buscar corrida..." />
+              <input type="search" id="feedSearch" placeholder="Buscar treino" />
             </label>
             <select class="sort-select" id="feedSort" aria-label="Ordenar corridas">
               <option value="recent">Recentes</option>
@@ -201,41 +166,17 @@
           </div>
         </div>
 
-        <div class="dash-card">
-          <div class="dash-card-title">
-            <h3>Desafios do Mês</h3>
-            <span class="meta">DEZ</span>
-          </div>
-          <div class="bar-row-lbl"><span>Meta 50 km no mês</span><strong id="ch50">52/50 km</strong></div>
-          <div class="progress-track"><div class="progress-fill green" id="ch50Bar"></div></div>
-          <div class="bar-row-lbl"><span>Rei da Disciplina</span><strong id="chDisc">3/4</strong></div>
-          <div class="progress-track"><div class="progress-fill" id="chDiscBar"></div></div>
-          <div class="bar-row-lbl"><span>Explorador de Subidas</span><strong id="chElev">240/300 m</strong></div>
-          <div class="progress-track"><div class="progress-fill" id="chElevBar"></div></div>
-        </div>
 
-        <div class="dash-card">
-          <div class="dash-card-title">
-            <h3>Ranking do Grupo</h3>
-            <span class="meta">SEMANA</span>
-          </div>
-          <div id="groupRankingList">
-            <div class="rank-row me"><span>#1 Atleta Demo (você)</span><span class="mono">32,3 km</span></div>
-            <div class="rank-row"><span>#2 Camila Rocha</span><span class="mono">28,4 km</span></div>
-            <div class="rank-row"><span>#3 Rafael Mendes</span><span class="mono">22,1 km</span></div>
-            <div class="rank-row"><span>#4 Juliana Alves</span><span class="mono">16,8 km</span></div>
-          </div>
-        </div>
 
         <div class="dash-card">
           <div class="dash-card-title">
             <h3>Provas Brasileiras</h3>
             <span class="meta">2027</span>
           </div>
-          <div class="race-mini"><div><strong>Meia de SP</strong><div class="activity-date">Abr · São Paulo, SP</div></div><span class="race-dist">21K</span></div>
-          <div class="race-mini"><div><strong>Maratona do Rio</strong><div class="activity-date">Jun · Rio de Janeiro, RJ</div></div><span class="race-dist">42K</span></div>
-          <div class="race-mini"><div><strong>Volta da Pampulha</strong><div class="activity-date">Dez · Belo Horizonte, MG</div></div><span class="race-dist">18K</span></div>
-          <div class="race-mini"><div><strong>São Silvestre</strong><div class="activity-date">31/Dez · São Paulo, SP</div></div><span class="race-dist">15K</span></div>
+          <div class="race-mini"><div><strong>Meia Internacional de SP</strong><div class="activity-date">24/jan · São Paulo, SP</div></div><span class="race-dist">21K</span></div>
+          <div class="race-mini"><div><strong>Maratona do Rio</strong><div class="activity-date">30/mai · Rio de Janeiro, RJ</div></div><span class="race-dist">42K</span></div>
+          <div class="race-mini"><div><strong>Volta da Pampulha</strong><div class="activity-date">dez, dia a confirmar · Belo Horizonte, MG</div></div><span class="race-dist">18K</span></div>
+          <div class="race-mini"><div><strong>São Silvestre</strong><div class="activity-date">31/dez · São Paulo, SP</div></div><span class="race-dist">15K</span></div>
         </div>
       </aside>
     </div>
@@ -270,9 +211,9 @@
             </svg>
           </div>
           <ul class="auth-trust-list">
-            <li><svg class="ico ico-sm"><use href="#i-check"/></svg> Mesma conta do app Android &amp; Galaxy Watch</li>
-            <li><svg class="ico ico-sm"><use href="#i-check"/></svg> Mapas vetoriais por zona cardíaca grátis</li>
-            <li><svg class="ico ico-sm"><use href="#i-check"/></svg> Backup criptografado em São Paulo · LGPD</li>
+            <li><svg class="ico ico-sm"><use href="#i-check"/></svg> A mesma conta do app Android</li>
+            <li><svg class="ico ico-sm"><use href="#i-check"/></svg> Mapa, tempo, distância e batimento de cada treino</li>
+            <li><svg class="ico ico-sm"><use href="#i-check"/></svg> Treinos guardados com criptografia, em São Paulo</li>
           </ul>
         </div>
       </div>
@@ -286,8 +227,8 @@
           </button>
         </div>
 
-        <h2 class="auth-heading" id="authModalTitle" data-auth-title>Bem-vindo de volta ao ritmo</h2>
-        <p class="auth-sub" data-auth-subtitle>Use a mesma conta do app Android para ver suas corridas, mapas e evolução.</p>
+        <h2 class="auth-heading" id="authModalTitle" data-auth-title>Entre na sua conta</h2>
+        <p class="auth-sub" data-auth-subtitle>Use a mesma conta do app para ver seus treinos e mapas.</p>
 
         <div data-google-auth-wrap hidden style="margin-bottom:14px;">
           <button class="btn-google-oauth btn-full" data-google-auth-btn type="button">
@@ -354,7 +295,12 @@
             <button class="auth-link-btn" data-auth-view="recover" type="button">Esqueci minha senha</button>
           </div>
 
-          <button class="btn btn-coral btn-full auth-submit" id="loginSubmitBtn" data-auth-submit type="submit">Entrar e sincronizar</button>
+          <label class="auth-check" data-field-terms hidden style="align-items:flex-start;margin:0 0 14px;">
+          <input type="checkbox" data-input-terms style="margin-top:2px;" />
+          <span>Tenho 18 anos ou mais. Aceito os <a href="termos.html" target="_blank" rel="noopener">Termos de Uso</a>. Li a <a href="privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a>.</span>
+        </label>
+
+        <button class="btn btn-coral btn-full auth-submit" id="loginSubmitBtn" data-auth-submit type="submit">Entrar</button>
 
           <div class="auth-back-wrap" data-auth-back-wrap hidden>
             <button class="auth-link-btn" data-auth-view="signin" type="button">← Voltar para entrar</button>
@@ -376,7 +322,7 @@
 
         <p class="auth-legal">
           <svg class="ico ico-sm"><use href="#i-shield"/></svg>
-          <span>Ao continuar, você concorda com nossos <a href="termos.html">Termos</a> e <a href="privacidade.html">Privacidade</a>.</span>
+          <span>Leia os <a href="termos.html">Termos de Uso</a> e a <a href="privacidade.html">Política de Privacidade</a>.</span>
         </p>
       </div>
     </div>
@@ -403,7 +349,7 @@
 
   <footer>
     <div class="container footer-inner">
-      <span class="mono">© 2026 RALMO · TIGAAS.DEV · RUN.RALMO.APP</span>
+      <span class="mono">© 2027 Ralmo · ralmo.com.br</span>
       <div class="footer-links">
         <a href="index.html">Início</a>
         <a href="privacidade.html">Privacidade</a>

@@ -1,4 +1,4 @@
-// Ralmo Assessorias — Cockpit do Treinador (Supabase Multi-Tenant + Modo Demo)
+// Painel do treinador
 (function () {
   "use strict";
 
@@ -143,7 +143,7 @@
       sportType: "ROAD_RUN",
       title: "Regenerativo Pós-Prova",
       focus: "Recuperação",
-      note: "Zero pressa hoje! Esse treino serve apenas para soltar as pernas e acelerar a recuperação.",
+      note: "Zero pressa hoje. Treino leve, só para soltar as pernas.",
       blocks: [
         { type: "EASY", title: "Trote bem leve", targetZone: "Z1", mode: "dur", value: 1500 },
         { type: "COOLDOWN", title: "Caminhada final", targetZone: "Z1", mode: "dur", value: 300 }
@@ -164,11 +164,11 @@
     },
     {
       id: "strength_30",
-      label: "Força & Blindagem 30'",
+      label: "Força para correr 30'",
       sportType: "STRENGTH",
-      title: "Força & Blindagem 30'",
-      focus: "Prevenção de lesões",
-      note: "Execução controlada focada em glúteo, core e panturrilha para blindar sua passada.",
+      title: "Força para correr 30'",
+      focus: "Força",
+      note: "Glúteo, tronco e panturrilha para uma passada mais firme.",
       blocks: [
         { type: "WARMUP", title: "Ativação / mobilidade", targetZone: "Z1", mode: "dur", value: 300 },
         { type: "TEMPO", title: "Circuito principal", targetZone: "Z2", mode: "dur", value: 1200 },
@@ -236,7 +236,7 @@
       weekly_km: 38.4,
       compliance: 68,
       traffic_light: "red",
-      reason: "Incômodo leve no joelho + FC alta no último treino",
+      reason: "Último treino: esforço 9 de 10",
       next_workout_id: "dw1",
       next_workout_title: "Tiros 6×1000m (Z4)",
       runs: [
@@ -255,7 +255,7 @@
       weekly_km: 41.0,
       compliance: 81,
       traffic_light: "yellow",
-      reason: "ACWR 1.38 · carga semanal subiu rápido",
+      reason: "Último treino: esforço 8 de 10",
       next_workout_id: "dw2",
       next_workout_title: "Limiar 20' (Z4)",
       runs: [
@@ -274,7 +274,7 @@
       weekly_km: 19.6,
       compliance: 95,
       traffic_light: "green",
-      reason: "Disciplina impecável em Z2 nas últimas 3 semanas",
+      reason: "Último treino: esforço 4 de 10",
       next_workout_id: "dw3",
       next_workout_title: "Progressivo 5 km",
       runs: [
@@ -293,7 +293,7 @@
       weekly_km: 64.2,
       compliance: 92,
       traffic_light: "green",
-      reason: "Desacoplamento cardíaco de apenas +2.1% no longão",
+      reason: "Último treino: esforço 6 de 10",
       next_workout_id: "dw4",
       next_workout_title: "Longão 24 km (Maratona)",
       runs: [
@@ -312,7 +312,7 @@
       weekly_km: 11.4,
       compliance: 88,
       traffic_light: "yellow",
-      reason: "Largada acelerada nos primeiros 500 m",
+      reason: "Último treino: esforço 8 de 10",
       next_workout_id: "dw5",
       next_workout_title: "Caminhada + Trote 30'",
       runs: [
@@ -330,8 +330,8 @@
       resting_hr: null,
       weekly_km: null,
       compliance: null,
-      traffic_light: "green",
-      reason: "Aguardando opt-in LGPD no app para liberar telemetria",
+      traffic_light: "none",
+      reason: "Ainda não autorizou",
       next_workout_id: null,
       next_workout_title: "Rodagem Base Z2",
       runs: [],
@@ -347,10 +347,10 @@
       workout_title: "Rodagem Parque Villa-Lobos",
       when: "Hoje · 07:02",
       compliance_percent: 68,
-      rpe: 8,
+      rpe: 9,
       pain_level: 1,
       traffic_light: "red",
-      athlete_comment: "Senti o joelho direito pesar no km 6 e o batimento subiu mesmo reduzindo.",
+      athlete_comment: "Cansei no fim, mas terminei.",
       coach_comment: ""
     },
     {
@@ -360,7 +360,7 @@
       workout_title: "Tempo Run Marginal",
       when: "Ontem · 07:45",
       compliance_percent: 81,
-      rpe: 7,
+      rpe: 8,
       pain_level: 0,
       traffic_light: "yellow",
       athlete_comment: "Fechei os últimos 2 km bem forte! Pernas um pouco pesadas hoje.",
@@ -387,7 +387,6 @@
     assessoria: null,
     roster: [],
     inbox: [],
-    health: [],
     events: [],
     workouts: [],
     invoices: [],
@@ -467,10 +466,17 @@
     return json;
   }
 
+  // A cor sai só do esforço que a pessoa marcou. Sem resposta, cinza.
+  function effortLight(rpe) {
+    const n = Number(rpe);
+    if (!n) return "none";
+    return n >= 9 ? "red" : n === 8 ? "yellow" : "green";
+  }
   function lightMeta(light) {
-    if (light === "red") return { label: "Atenção", cls: "is-red", dot: "🔴", rank: 0 };
-    if (light === "yellow") return { label: "Observar", cls: "is-yellow", dot: "🟡", rank: 1 };
-    return { label: "No ritmo", cls: "is-green", dot: "🟢", rank: 2 };
+    if (light === "red") return { label: "Esforço 9 ou 10", cls: "is-red", dot: "🔴", rank: 0 };
+    if (light === "yellow") return { label: "Esforço 8", cls: "is-yellow", dot: "🟡", rank: 1 };
+    if (light === "green") return { label: "Esforço até 7", cls: "is-green", dot: "🟢", rank: 2 };
+    return { label: "Sem resposta", cls: "", dot: "⚪", rank: 3 };
   }
 
   function initials(name) {
@@ -524,6 +530,10 @@
       enterDemoMode();
       return;
     }
+    if (!(await auth.ensureTerms(sess))) {
+      window.location.replace("entrar.html");
+      return;
+    }
 
     try {
       await loadRealAssessoria();
@@ -541,13 +551,6 @@
     state.staff = [
       { user_id: "coach-1", display_name: "Coach Tiago", role: "owner", status: "active" },
       { user_id: "coach-2", display_name: "Profa. Beatriz Lima", role: "assistant_coach", status: "active" }
-    ];
-    state.health = [
-      { user_id: "d1", display_name: "Camila Rocha", parq_cleared: true, emergency_contact_name: "Lucas Rocha", emergency_contact_phone: "(11) 99123-4411", medical_cert_status: "approved", medical_cert_expires_at: "2027-06-15", medical_cert_path: null },
-      { user_id: "d2", display_name: "Rafael Mendes", parq_cleared: true, emergency_contact_name: "Ana Mendes", emergency_contact_phone: "(11) 98444-2200", medical_cert_status: "pending", medical_cert_expires_at: "2027-03-20", medical_cert_path: "demo/atestado.pdf" },
-      { user_id: "d3", display_name: "Juliana Alves", parq_cleared: true, emergency_contact_name: "Paulo Alves", emergency_contact_phone: "(11) 97222-9911", medical_cert_status: "approved", medical_cert_expires_at: "2027-09-10", medical_cert_path: null },
-      { user_id: "d4", display_name: "Bruno Carvalho", parq_cleared: true, emergency_contact_name: "Carla Carvalho", emergency_contact_phone: "(11) 99988-1122", medical_cert_status: "expired", medical_cert_expires_at: "2026-11-30", medical_cert_path: null },
-      { user_id: "d5", display_name: "Larissa Souza", parq_cleared: false, emergency_contact_name: "—", emergency_contact_phone: "—", medical_cert_status: "missing", medical_cert_expires_at: null, medical_cert_path: null }
     ];
     state.events = [
       { id: "de1", title: "Longão da Equipe · Ibirapuera", event_type: "longao", event_date: formatTodayIso(5), start_time_label: "06:30", location_name: "Portão 7 · Parque Ibirapuera", tent_notes: "Hidratação, melzinho e guarda-volumes.", checkin_code: "EVT-IBI72K", going_count: 14, checked_in_count: 0 },
@@ -627,9 +630,9 @@
     if (athleteIds.length > 0) {
       const idList = athleteIds.map((id) => encodeURIComponent(id)).join(",");
       const [profiles, sessions, checkins, workouts] = await Promise.all([
-        apiFetch(`/rest/v1/athlete_profiles?user_id=in.(${idList})&select=user_id,vdot,max_hr,resting_hr`).catch(() => []),
+        apiFetch("/rest/v1/rpc/coach_athlete_numbers", { method: "POST", body: JSON.stringify({ p_user_ids: athleteIds }) }).catch(() => []),
         apiFetch(`/rest/v1/run_sessions?user_id=in.(${idList})&started_at_ms=gte.${fortyTwoDaysAgoMs}&order=started_at_ms.desc&limit=500`).catch(() => []),
-        apiFetch(`/rest/v1/post_run_checkins?user_id=in.(${idList})&limit=120`).catch(() => []),
+        apiFetch("/rest/v1/rpc/coach_athlete_efforts", { method: "POST", body: JSON.stringify({ p_user_ids: athleteIds }) }).catch(() => []),
         apiFetch(`/rest/v1/prescribed_workouts?assessoria_id=eq.${encodeURIComponent(aid)}&status=in.(scheduled,softened)&order=scheduled_date.asc&limit=200`).catch(() => [])
       ]);
 
@@ -664,20 +667,9 @@
       const compliance = consent && latestRun && latestRun.zone_compliance_percent != null
         ? latestRun.zone_compliance_percent
         : null;
-      const pain = latestCheckin ? Number(latestCheckin.pain_level || 0) : 0;
-      const rpe = latestCheckin ? Number(latestCheckin.rpe || 0) : 0;
-
-      let light = "green";
-      let reason = consent ? "Evolução consistente dentro do planejado" : "Aguardando opt-in LGPD no app";
-      if (consent) {
-        if (pain >= 2 || (compliance != null && compliance < 65) || rpe >= 9) {
-          light = "red";
-          reason = pain >= 2 ? "Dor reportada no check-in pós-treino" : "Aderência baixa ou esforço muito alto no último treino";
-        } else if (pain === 1 || (compliance != null && compliance < 82) || rpe >= 8) {
-          light = "yellow";
-          reason = pain === 1 ? "Incômodo leve reportado" : "Vale observar carga e recuperação";
-        }
-      }
+      const rpe = consent && latestCheckin ? Number(latestCheckin.rpe || 0) : 0;
+      const light = effortLight(rpe);
+      const reason = !consent ? "Ainda não autorizou" : rpe ? `Último treino: esforço ${rpe} de 10` : "Sem resposta ainda";
 
       const nextW = (workoutsByUser[m.user_id] || [])[0] || null;
       return {
@@ -686,7 +678,7 @@
         squad_label: m.squad_label || "Geral",
         assigned_coach_id: m.assigned_coach_id || "",
         consent,
-        vdot: prof ? Number(prof.vdot) : null,
+        vdot: prof && prof.vdot != null ? Number(prof.vdot) : null,
         max_hr: prof ? prof.max_hr : null,
         resting_hr: prof ? prof.resting_hr : null,
         weekly_km: weeklyKm,
@@ -726,16 +718,14 @@
       when: new Date(f.created_at).toLocaleDateString("pt-BR"),
       compliance_percent: f.compliance_percent,
       rpe: f.rpe,
-      pain_level: f.pain_level,
-      traffic_light: f.traffic_light || "green",
+      traffic_light: effortLight(f.rpe),
       athlete_comment: f.athlete_comment || "Sem observação registrada.",
       coach_comment: f.coach_comment || ""
     }));
 
     const calFrom = formatTodayIso(-14);
     const calTo = formatTodayIso(42);
-    const [anamRows, eventRows, calWorkoutRows, invoiceRows] = await Promise.all([
-      apiFetch(`/rest/v1/athlete_anamnesis?assessoria_id=eq.${encodeURIComponent(aid)}`).catch(() => []),
+    const [eventRows, calWorkoutRows, invoiceRows] = await Promise.all([
       apiFetch(`/rest/v1/team_events?assessoria_id=eq.${encodeURIComponent(aid)}&order=event_date.asc&limit=40`).catch(() => []),
       apiFetch(`/rest/v1/prescribed_workouts?assessoria_id=eq.${encodeURIComponent(aid)}&scheduled_date=gte.${calFrom}&scheduled_date=lte.${calTo}&order=scheduled_date.asc&limit=200`).catch(() => []),
       apiFetch(`/rest/v1/athlete_invoices?assessoria_id=eq.${encodeURIComponent(aid)}&order=due_date.desc&limit=120`).catch(() => [])
@@ -768,21 +758,6 @@
       pix_payload: inv.pix_payload || null,
       paid_at: inv.paid_at || null
     }));
-    const anamMap = {};
-    (anamRows || []).forEach((a) => { anamMap[a.user_id] = a; });
-    state.health = state.roster.map((r) => {
-      const a = anamMap[r.user_id] || {};
-      return {
-        user_id: r.user_id,
-        display_name: r.display_name,
-        parq_cleared: Boolean(a.parq_cleared),
-        emergency_contact_name: a.emergency_contact_name || "—",
-        emergency_contact_phone: a.emergency_contact_phone || "—",
-        medical_cert_status: a.medical_cert_status || "missing",
-        medical_cert_expires_at: a.medical_cert_expires_at || null,
-        medical_cert_path: a.medical_cert_path || null
-      };
-    });
 
     const eventIds = (eventRows || []).map((e) => e.id);
     let checkinsByEvent = {};
@@ -823,7 +798,6 @@
     renderBuilderBlocks();
     renderAthleteSelect();
     renderInbox();
-    renderHealth();
     renderEvents();
     renderCalendar();
     renderFinance();
@@ -1229,12 +1203,6 @@
     }
   }
 
-  function certBadgeMeta(status) {
-    if (status === "approved") return { label: "Válido", cls: "is-green" };
-    if (status === "pending") return { label: "Aguardando aprovação", cls: "is-yellow" };
-    if (status === "expired") return { label: "Vencido", cls: "is-red" };
-    return { label: "Pendente", cls: "is-red" };
-  }
 
   function buildQrSvg(code) {
     // Gerador real ISO/IEC 18004 (Byte mode, ECC Level M, versoes 1..3 -> ate 42 bytes, zero CDN externo)
@@ -1392,44 +1360,6 @@
     return `<svg viewBox="0 0 ${total} ${total}" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges"><rect width="${total}" height="${total}" fill="#FFFFFF"/>${rects}</svg>`;
   }
 
-  function renderHealth() {
-    const kpiEl = $("healthKpis");
-    const listEl = $("healthList");
-    if (!listEl) return;
-    const approved = state.health.filter((h) => h.medical_cert_status === "approved").length;
-    const pending = state.health.filter((h) => h.medical_cert_status === "pending").length;
-    const missing = state.health.length - approved - pending;
-    if (kpiEl) {
-      kpiEl.innerHTML = `<span>Válidos: <strong>${approved}</strong></span><span>Aprovar: <strong>${pending}</strong></span><span>Pendentes: <strong>${missing}</strong></span>`;
-    }
-    if (!state.health.length) {
-      listEl.innerHTML = `<div class="ass-empty"><strong>Nenhum atleta cadastrado</strong><p>Assim que seus alunos entrarem com o código, o PAR-Q e atestado aparecem aqui.</p></div>`;
-      return;
-    }
-    listEl.innerHTML = state.health.map((h) => {
-      const meta = certBadgeMeta(h.medical_cert_status);
-      return `
-        <article class="ass-athlete-row ${meta.cls}">
-          <div class="ass-athlete-main">
-            <div class="ass-athlete-avatar">${esc(initials(h.display_name))}</div>
-            <div class="ass-athlete-info">
-              <div class="ass-athlete-top">
-                <strong>${esc(h.display_name)}</strong>
-                <span class="ass-light-pill ${meta.cls}">${esc(meta.label)}</span>
-                <span class="ass-squad-pill">${h.parq_cleared ? "PAR-Q OK" : "PAR-Q Pendente"}</span>
-              </div>
-              <p class="ass-athlete-reason">Emergência: ${esc(h.emergency_contact_name)} · ${esc(h.emergency_contact_phone)}${h.medical_cert_expires_at ? ` · Validade: ${esc(h.medical_cert_expires_at)}` : ""}</p>
-            </div>
-          </div>
-          <div></div>
-          <div class="ass-athlete-actions">
-            ${h.medical_cert_path ? `<button class="btn btn-outline btn-sm" type="button" data-health-action="signed-url" data-uid="${esc(h.user_id)}">Ver atestado (60s)</button>` : ""}
-            ${h.medical_cert_status === "pending" ? `<button class="btn btn-coral btn-sm" type="button" data-health-action="approve" data-uid="${esc(h.user_id)}">Aprovar</button>` : ""}
-          </div>
-        </article>
-      `;
-    }).join("");
-  }
 
   function renderEvents() {
     const el = $("eventsList");
@@ -1503,8 +1433,11 @@
 
   function renderLoadChart(athlete) {
     const chartEl = $("athleteLoadChart");
-    const verdictEl = $("athleteLoadVerdict");
     if (!chartEl) return;
+    if (!state.isDemo && !(Number(athlete.max_hr) && Number(athlete.resting_hr))) {
+      chartEl.innerHTML = '<p class="ass-muted">O gráfico só aparece com o batimento máximo e o de repouso do aluno.</p>';
+      return;
+    }
     const series = computeLoadSeries(athlete);
     const last = series[series.length - 1];
     const maxVal = Math.max(60, ...series.map((p) => Math.max(p.ctl, p.atl))) * 1.15;
@@ -1515,12 +1448,6 @@
     const yOf = (v) => h - pad - (Math.max(0, v) / maxVal) * (h - pad * 2);
     const ctlPts = series.map((p, i) => `${xOf(i).toFixed(1)},${yOf(p.ctl).toFixed(1)}`).join(" ");
     const atlPts = series.map((p, i) => `${xOf(i).toFixed(1)},${yOf(p.atl).toFixed(1)}`).join(" ");
-    const acwr = last.acwr;
-    let verdict = `ACWR ${acwr.toFixed(2)} · Zona ideal`;
-    let cls = "mono ass-load-verdict";
-    if (acwr > 1.35) { verdict = `ACWR ${acwr.toFixed(2)} · Risco de sobrecarga`; cls += " is-risk"; }
-    else if (acwr > 1.2) { verdict = `ACWR ${acwr.toFixed(2)} · Atenção`; cls += " is-warn"; }
-    if (verdictEl) { verdictEl.textContent = verdict; verdictEl.className = cls; }
     chartEl.innerHTML = `
       <svg class="ass-load-svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">
         <line x1="${pad}" y1="${yOf(maxVal * 0.5).toFixed(1)}" x2="${w - pad}" y2="${yOf(maxVal * 0.5).toFixed(1)}" stroke="rgba(148,163,184,0.22)" stroke-dasharray="4 4"/>
@@ -1528,9 +1455,9 @@
         <polyline fill="none" stroke="#FF4A26" stroke-width="2.5" points="${atlPts}"/>
       </svg>
       <div class="ass-load-legend mono">
-        <span><i style="background:#26C6DA"></i>CTL (Base 42d): <strong>${last.ctl.toFixed(1)}</strong></span>
-        <span><i style="background:#FF4A26"></i>ATL (Fadiga 7d): <strong>${last.atl.toFixed(1)}</strong></span>
-        <span>TSB (Forma): <strong>${last.tsb >= 0 ? "+" : ""}${last.tsb.toFixed(1)}</strong></span>
+        <span><i style="background:#26C6DA"></i>Carga média de 42 dias: <strong>${last.ctl.toFixed(1)}</strong></span>
+        <span><i style="background:#FF4A26"></i>Carga média de 7 dias: <strong>${last.atl.toFixed(1)}</strong></span>
+        <span>Diferença: <strong>${last.tsb >= 0 ? "+" : ""}${last.tsb.toFixed(1)}</strong></span>
       </div>
     `;
   }
@@ -1547,7 +1474,7 @@
     const isPersonal = a.branding?.orgMode === "personal";
     $("assPlanBadge").textContent = state.isDemo ? (isPersonal ? "Demo · Personal" : "Demo") : `${isPersonal ? "PERSONAL · " : ""}${(a.plan_tier || "solo").toUpperCase()} · até ${a.max_athletes || 5}`;
     const rosterTabBtn = document.querySelector(".ass-tab[data-tab='roster']");
-    if (rosterTabBtn) rosterTabBtn.textContent = isPersonal ? "Meus Alunos" : "Semáforo & Elenco";
+    if (rosterTabBtn) rosterTabBtn.textContent = isPersonal ? "Meus Alunos" : "Equipe";
     $("assCodePill").textContent = a.invite_code || "ASS-DEMO";
     const metaParts = [a.city_state || "Brasil"];
     if (a.cref) metaParts.push(`CREF ${a.cref}`);
@@ -1555,13 +1482,10 @@
     $("assMeta").textContent = metaParts.join(" · ");
 
     const activeCount = state.roster.length;
-    const comps = state.roster.filter((r) => r.compliance != null).map((r) => r.compliance);
-    const avgComp = comps.length ? Math.round(comps.reduce((x, y) => x + y, 0) / comps.length) : 0;
     const alerts = state.roster.filter((r) => r.traffic_light === "red" || r.traffic_light === "yellow").length;
     const pendingInbox = state.inbox.filter((f) => !f.coach_comment).length;
 
     $("kpiAthletes").textContent = String(activeCount);
-    $("kpiCompliance").textContent = comps.length ? `${avgComp}%` : "--";
     $("kpiAlerts").textContent = String(alerts);
     $("kpiInbox").textContent = String(pendingInbox);
     $("inboxCountBadge").textContent = String(pendingInbox);
@@ -1583,28 +1507,27 @@
 
     listEl.innerHTML = filtered.map((a) => {
       const meta = lightMeta(a.traffic_light);
-      const canSoften = a.traffic_light !== "green" && (a.next_workout_id || state.isDemo);
+      const canSoften = (a.traffic_light === "red" || a.traffic_light === "yellow") && (a.next_workout_id || state.isDemo);
       return `
-        <article class="ass-athlete-row ${meta.cls}" data-athlete-id="${esc(a.user_id)}">
+        <article class="ass-athlete-row ${meta.cls}" style="${meta.cls ? "" : "border-left-color:var(--line-strong)"}" data-athlete-id="${esc(a.user_id)}">
           <div class="ass-athlete-main">
             <div class="ass-athlete-avatar">${esc(initials(a.display_name))}</div>
             <div class="ass-athlete-info">
               <div class="ass-athlete-top">
                 <strong>${esc(a.display_name)}</strong>
                 <span class="ass-squad-pill">${esc(a.squad_label)}</span>
-                <span class="ass-light-pill ${meta.cls}">${meta.dot} ${esc(meta.label)}</span>
+                <span class="ass-light-pill ${meta.cls}" style="${meta.cls ? "" : "border-color:var(--line-strong);color:var(--muted)"}">${meta.dot} ${esc(meta.label)}</span>
               </div>
               <p class="ass-athlete-reason">${esc(a.reason)}</p>
             </div>
           </div>
           <div class="ass-athlete-stats">
             <div><span>Semana</span><strong>${a.weekly_km != null ? `${a.weekly_km.toFixed(1).replace(".", ",")} km` : "—"}</strong></div>
-            <div><span>Fôlego</span><strong>${a.vdot != null ? a.vdot.toFixed(1) : "—"}</strong></div>
-            <div><span>Alvo</span><strong>${a.compliance != null ? `${a.compliance}%` : "—"}</strong></div>
+            <div><span>Índice de ritmo</span><strong>${a.vdot != null ? a.vdot.toFixed(1) : "—"}</strong></div>
           </div>
           <div class="ass-athlete-actions">
             ${canSoften ? `<button class="btn btn-outline btn-sm" type="button" data-action="soften" data-athlete-id="${esc(a.user_id)}">Aliviar treino</button>` : ""}
-            <button class="btn btn-coral btn-sm" type="button" data-action="xray" data-athlete-id="${esc(a.user_id)}">Raio-X</button>
+            <button class="btn btn-coral btn-sm" type="button" data-action="xray" data-athlete-id="${esc(a.user_id)}">Ver aluno</button>
           </div>
         </article>
       `;
@@ -1748,11 +1671,10 @@
               <span class="ass-squad-pill">${esc(item.squad)}</span>
               <span class="ass-muted"> · ${esc(item.workout_title)} · ${esc(item.when)}</span>
             </div>
-            <span class="ass-light-pill ${meta.cls}">${meta.dot} ${item.compliance_percent != null ? `${item.compliance_percent}% alvo` : esc(meta.label)}</span>
+            <span class="ass-light-pill ${meta.cls}">${meta.dot} ${esc(meta.label)}</span>
           </div>
           <div class="ass-inbox-metrics mono">
-            <span>Esforço (RPE): <strong>${item.rpe != null ? `${item.rpe}/10` : "—"}</strong></span>
-            <span>Dor: <strong>${item.pain_level != null ? `${item.pain_level}/10` : "0/10"}</strong></span>
+            <span>Esforço: <strong>${item.rpe != null ? `${item.rpe}/10` : "—"}</strong></span>
             ${item.coach_comment ? `<span class="ass-replied-tag">Respondido</span>` : ""}
           </div>
           <p class="ass-inbox-comment">"${esc(item.athlete_comment)}"</p>
@@ -1815,7 +1737,7 @@
       b.classList.toggle("is-active", active);
       b.setAttribute("aria-selected", active ? "true" : "false");
     });
-    ["roster", "builder", "inbox", "health", "events", "calendar", "finance", "settings"].forEach((id) => {
+    ["roster", "builder", "inbox", "events", "calendar", "finance", "settings"].forEach((id) => {
       const p = $(`panel-${id}`);
       if (p) p.hidden = id !== tab;
     });
@@ -1827,7 +1749,6 @@
     const athlete = state.roster.find((a) => a.user_id === athleteId);
     if (!athlete) return;
     if (state.isDemo) {
-      athlete.traffic_light = "green";
       athlete.reason = "Treino suavizado para Rodagem Regenerativa Z2 (-25% volume)";
       athlete.next_workout_title = `${athlete.next_workout_title || "Treino"} (Leve)`;
       renderHeader();
@@ -1844,7 +1765,7 @@
         method: "POST",
         body: JSON.stringify({
           p_workout_id: athlete.next_workout_id,
-          p_coach_note: "Hoje reduzimos o volume e mantivemos em Z2 leve para proteger sua recuperação."
+          p_coach_note: "Hoje o treino ficou mais curto e leve."
         })
       });
       await refreshRealData();
@@ -1860,7 +1781,7 @@
     if (!athlete) return;
     state.activeModalAthlete = athlete;
     const meta = lightMeta(athlete.traffic_light);
-    $("athleteModalSquad").textContent = `Raio-X do Atleta · Turma ${athlete.squad_label}`;
+    $("athleteModalSquad").textContent = `Turma ${athlete.squad_label}`;
     $("athleteModalTitle").textContent = athlete.display_name;
     $("athleteModalSub").textContent = athlete.reason;
     const lightEl = $("athleteModalLight");
@@ -1878,9 +1799,8 @@
 
     $("athleteModalKpis").innerHTML = `
       <div><span>Semanal</span><strong>${athlete.weekly_km != null ? `${athlete.weekly_km.toFixed(1).replace(".", ",")} km` : "—"}</strong></div>
-      <div><span>Fôlego (VDOT)</span><strong>${athlete.vdot != null ? athlete.vdot.toFixed(1) : "—"}</strong></div>
+      <div><span>Índice de ritmo</span><strong>${athlete.vdot != null ? athlete.vdot.toFixed(1) : "—"}</strong></div>
       <div><span>FC Máx / Rep</span><strong>${athlete.max_hr ? `${athlete.max_hr}/${athlete.resting_hr || "--"}` : "—"}</strong></div>
-      <div><span>Aderência</span><strong>${athlete.compliance != null ? `${athlete.compliance}%` : "—"}</strong></div>
     `;
 
     $("athleteModalRuns").innerHTML = athlete.runs.length
@@ -1889,25 +1809,14 @@
           const metricStr = sm.mode === "speed" || sm.mode === "swim" || sm.mode === "hr" ? esc(r.pace) : `${esc(r.pace)}`;
           return `
           <div class="ass-modal-run-row">
-            <div><span class="sport-badge ${sm.cls}" style="margin-right:6px;">${esc(sm.label)}</span><strong>${esc(r.title)}</strong><span>${esc(r.date)} · ${esc(r.grade)}</span></div>
+            <div><span class="sport-badge ${sm.cls}" style="margin-right:6px;">${esc(sm.label)}</span><strong>${esc(r.title)}</strong><span>${esc(r.date)}</span></div>
             <div class="mono"><strong>${r.km > 0 ? `${r.km} km` : "Indoor"}</strong> · ${metricStr} · ${esc(r.hr)} bpm</div>
           </div>`;
         }).join("")
-      : `<p class="ass-muted">${athlete.consent ? "Nenhuma atividade sincronizada ainda." : "Este atleta ainda não autorizou o compartilhamento LGPD no app."}</p>`;
+      : `<p class="ass-muted">${athlete.consent ? "Nenhuma atividade sincronizada ainda." : "Este aluno ainda não autorizou você a ver os treinos."}</p>`;
 
     $("athleteModal").classList.add("open");
     renderLoadChart(athlete);
-    const hRec = state.health.find((x) => x.user_id === athlete.user_id);
-    const hBox = $("athleteModalHealth");
-    if (hBox) {
-      const meta = certBadgeMeta(hRec ? hRec.medical_cert_status : "missing");
-      hBox.innerHTML = `
-        <span><strong>PAR-Q:</strong> ${hRec?.parq_cleared ? "Liberado" : "Pendente"} · <strong>Atestado:</strong> <span class="ass-light-pill ${meta.cls}">${esc(meta.label)}</span> · <strong>Emergência:</strong> ${esc(hRec?.emergency_contact_name || "—")} ${esc(hRec?.emergency_contact_phone || "")}</span>
-        ${hRec?.medical_cert_path ? `<button class="btn btn-outline btn-sm" type="button" id="modalOpenCertBtn">Abrir atestado (60s)</button>` : ""}
-      `;
-      const btn = $("modalOpenCertBtn");
-      if (btn) btn.addEventListener("click", () => openSignedMedicalDoc(hRec.medical_cert_path));
-    }
     renderModalMap(athlete);
     if (!state.isDemo && athlete.consent && athlete.runs && athlete.runs.length > 0 && (!athlete.route || athlete.route.length < 2)) {
       const latestSessionId = athlete.runs[0].id;
@@ -1927,23 +1836,6 @@
     }
   }
 
-  async function openSignedMedicalDoc(path) {
-    if (state.isDemo) {
-      showToast("No modo real, abre o PDF/foto privado via URL assinada válida por 60 segundos.");
-      return;
-    }
-    try {
-      const data = await apiFetch(`/storage/v1/object/sign/medical-docs/${path.split("/").map(encodeURIComponent).join("/")}`, {
-        method: "POST",
-        body: JSON.stringify({ expiresIn: 60 })
-      });
-      const signed = data && data.signedURL ? `${SUPABASE_URL}/storage/v1${data.signedURL}` : null;
-      if (signed) window.open(signed, "_blank", "noopener,noreferrer");
-      else showToast("Não foi possível gerar o link temporário.", true);
-    } catch (err) {
-      showToast(`Erro ao abrir atestado: ${err.message}`, true);
-    }
-  }
 
   function renderModalMap(athlete) {
     const container = $("athleteModalMap");
@@ -2078,7 +1970,7 @@
       renderAll();
       showToast(`Treino "${title}" enviado para ${targets.length} atleta(s)!`);
     } catch (err) {
-      showToast(`Falha ao prescrever treino: ${err.message}`, true);
+      showToast(`O treino não foi enviado: ${err.message}`, true);
     }
   }
 
@@ -2319,7 +2211,7 @@
         });
         renderHeader();
         renderSettings();
-        showToast("Identidade White-Label salva!");
+        showToast("Marca guardada.");
       } catch (err) {
         showToast(`Erro ao salvar identidade: ${err.message}`, true);
       }
@@ -2386,40 +2278,6 @@
 
     if ($("evDate")) $("evDate").value = formatTodayIso(4);
 
-    $("healthList")?.addEventListener("click", async (e) => {
-      const btn = e.target.closest("[data-health-action]");
-      if (!btn) return;
-      const uid = btn.dataset.uid;
-      const rec = state.health.find((h) => h.user_id === uid);
-      if (!rec) return;
-      if (btn.dataset.healthAction === "signed-url") {
-        await openSignedMedicalDoc(rec.medical_cert_path);
-      } else if (btn.dataset.healthAction === "approve") {
-        if (state.isDemo) {
-          rec.medical_cert_status = "approved";
-          renderHealth();
-          showToast(`Atestado de ${rec.display_name} aprovado (Demo)!`);
-          return;
-        }
-        try {
-          const updated = await apiFetch(`/rest/v1/athlete_anamnesis?assessoria_id=eq.${encodeURIComponent(state.assessoria.id)}&user_id=eq.${encodeURIComponent(uid)}`, {
-            method: "PATCH",
-            headers: { Prefer: "return=representation" },
-            body: JSON.stringify({
-              medical_cert_status: "approved",
-              reviewed_by: state.session.user.id,
-              reviewed_at: new Date().toISOString()
-            })
-          });
-          if (!updated?.length) throw new Error("só o proprietário ou o head coach podem aprovar");
-          rec.medical_cert_status = "approved";
-          renderHealth();
-          showToast(`Atestado de ${rec.display_name} aprovado!`);
-        } catch (err) {
-          showToast(`Erro ao aprovar atestado: ${err.message}`, true);
-        }
-      }
-    });
 
     document.querySelectorAll("[data-quick-event]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -2512,7 +2370,7 @@
       const newSquad = $("athleteModalSquadSelect").value || "Geral";
       if (state.isDemo) {
         a.squad_label = newSquad;
-        $("athleteModalSquad").textContent = `Raio-X do Atleta · Turma ${newSquad}`;
+        $("athleteModalSquad").textContent = `Turma ${newSquad}`;
         renderRoster();
         renderCalendar();
         showToast(`Turma de ${a.display_name} atualizada para ${newSquad} (Demo).`);
@@ -2531,7 +2389,7 @@
         state.workouts.forEach((w) => {
           if (w.athlete_user_id === a.user_id) w.squad_label = newSquad;
         });
-        $("athleteModalSquad").textContent = `Raio-X do Atleta · Turma ${newSquad}`;
+        $("athleteModalSquad").textContent = `Turma ${newSquad}`;
         renderRoster();
         renderCalendar();
         showToast(`Turma de ${a.display_name} salva como ${newSquad}!`);

@@ -83,6 +83,119 @@
     return data;
   }
 
+
+  // Janela de pergunta. Devolve null em Cancelar (ou Esc), e o texto escrito em quem confirma ("" quando não há campo).
+  function ask({ title, paragraphs = [], ok, cancel = "Cancelar", field = null, check = null }) {
+    return new Promise((done) => {
+      const before = document.activeElement;
+      const make = (tag, cls, text) => {
+        const el = document.createElement(tag);
+        if (cls) el.className = cls;
+        if (text) el.textContent = text;
+        return el;
+      };
+      const box = make("div", "modal-backdrop open");
+      box.setAttribute("role", "dialog");
+      box.setAttribute("aria-modal", "true");
+      box.setAttribute("aria-label", title);
+      const card = make("div", "modal-card auth-modal-panel");
+      card.style.cssText = "max-width:460px;padding:26px 24px;display:flex;flex-direction:column;gap:12px;";
+      const head = make("h2", "auth-heading", title);
+      head.style.cssText = "font-size:1.5rem;margin:0;";
+      card.appendChild(head);
+      paragraphs.forEach((p) => card.appendChild(make("p", "auth-sub", p)).style.margin = "0");
+      let input = null;
+      if (field) {
+        const wrap = make("label", "ass-field");
+        wrap.appendChild(make("span", "", field.label));
+        input = make("textarea");
+        input.rows = 4;
+        input.maxLength = field.max;
+        input.style.cssText = "width:100%;min-height:110px;padding:10px 12px;border-radius:10px;border:1px solid var(--line-strong);background:transparent;color:inherit;font:inherit;";
+        wrap.appendChild(input);
+        card.appendChild(wrap);
+      }
+      let tick = null;
+      if (check) {
+        const wrap = make("label", "auth-check");
+        wrap.style.alignItems = "flex-start";
+        tick = make("input");
+        tick.type = "checkbox";
+        tick.style.marginTop = "2px";
+        const span = make("span");
+        span.innerHTML = check; // só texto fixo nosso
+        wrap.append(tick, span);
+        card.appendChild(wrap);
+      }
+      const go = make("button", "btn btn-coral btn-full", ok);
+      go.type = "button";
+      const back = make("button", "btn btn-outline btn-full", cancel);
+      back.type = "button";
+      card.append(go, back);
+      box.appendChild(card);
+      const allowed = () => (!tick || tick.checked) && (!input || input.value.trim().length >= (field.min || 0));
+      const sync = () => { go.disabled = !allowed(); go.style.opacity = go.disabled ? "0.45" : ""; };
+      input?.addEventListener("input", sync);
+      tick?.addEventListener("change", sync);
+      sync();
+      const close = (value) => {
+        document.removeEventListener("keydown", onKey);
+        box.remove();
+        if (before && before.focus) before.focus();
+        done(value);
+      };
+      const onKey = (e) => {
+        if (e.key === "Escape") return close(null);
+        if (e.key !== "Tab") return;
+        const stops = [...card.querySelectorAll("a[href],button:not([disabled]),input,textarea")];
+        const edge = e.shiftKey ? stops[0] : stops[stops.length - 1];
+        if (document.activeElement === edge || !card.contains(document.activeElement)) {
+          e.preventDefault();
+          (e.shiftKey ? stops[stops.length - 1] : stops[0]).focus();
+        }
+      };
+      go.addEventListener("click", () => { if (allowed()) close(input ? input.value.trim() : ""); });
+      back.addEventListener("click", () => close(null));
+      document.addEventListener("keydown", onKey);
+      document.body.appendChild(box);
+      (input || tick || go).focus();
+    });
+  }
+
+  // Aceite dos termos. A versão guardada é a do texto que está no ar.
+  const TERMS_VERSION = "2027-01-a";
+  async function saveTerms(session) {
+    const resp = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
+      method: "PUT",
+      headers: authHeaders({ Authorization: `Bearer ${session.access_token}` }),
+      body: JSON.stringify({ data: { terms_version: TERMS_VERSION, terms_accepted_at: new Date().toISOString() } })
+    });
+    const user = await resp.json().catch(() => null);
+    if (!resp.ok || !user?.id) throw new Error("Não deu para guardar agora. Tente de novo em instantes.");
+    session.user = user;
+    saveSession(session, Boolean(localStorage.getItem(STORAGE_KEY)));
+  }
+
+  // Quem ainda não aceitou o texto que está no ar, com senha ou pelo Google, vê a caixinha antes de qualquer outra tela.
+  async function ensureTerms(session) {
+    if (!session?.user) return false;
+    if (session.user.user_metadata?.terms_version === TERMS_VERSION) return true;
+    let warn = [];
+    for (;;) {
+      const answer = await ask({ title: "Antes de continuar", paragraphs: warn, check: 'Tenho 18 anos ou mais. Aceito os <a href="termos.html" target="_blank" rel="noopener">Termos de Uso</a>. Li a <a href="privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a>.', ok: "Continuar", cancel: "Não aceito. Sair da conta" });
+      if (answer === null) {
+        clearSession();
+        return false;
+      }
+      try {
+        await saveTerms(session);
+        return true;
+      } catch (err) {
+        warn = [err.message];
+      }
+    }
+  }
+
   async function signUp(fullName, email, password, redirectTo) {
     const target = redirectTo || getDashboardRedirectUrl();
     const resp = await fetch(`${SUPABASE_URL}/auth/v1/signup?redirect_to=${encodeURIComponent(target)}`, {
@@ -91,7 +204,7 @@
       body: JSON.stringify({
         email,
         password,
-        data: { full_name: fullName, display_name: fullName }
+        data: { full_name: fullName, display_name: fullName, terms_version: TERMS_VERSION, terms_accepted_at: new Date().toISOString() }
       })
     });
     const data = await resp.json().catch(() => ({}));
@@ -331,19 +444,22 @@
     const magicBtn = rootEl.querySelector("[data-magic-link-btn]");
     const backLinkWrap = rootEl.querySelector("[data-auth-back-wrap]");
 
+    const termsField = rootEl.querySelector("[data-field-terms]");
+    const termsInput = rootEl.querySelector("[data-input-terms]");
+
     let mode = "signin";
 
     const COPY = {
       signin: {
-        title: "Bem-vindo de volta ao ritmo",
-        sub: "Use a mesma conta do app Android para ver seus treinos, mapas e evolução.",
-        submit: "Entrar e sincronizar",
+        title: "Entre na sua conta",
+        sub: "Use a mesma conta do app para ver seus treinos e mapas.",
+        submit: "Entrar",
         loading: "Entrando...",
         pwAuto: "current-password"
       },
       signup: {
-        title: "Comece a correr com inteligência",
-        sub: "Crie sua conta gratuita para sincronizar celular, Galaxy Watch e Painel Web.",
+        title: "Crie sua conta",
+        sub: "Crie sua conta grátis para ver seus treinos no celular e no computador.",
         submit: "Criar conta grátis",
         loading: "Criando conta...",
         pwAuto: "new-password"
@@ -410,6 +526,7 @@
         pwInput.setAttribute("autocomplete", c.pwAuto);
       }
 
+      if (termsField) termsField.hidden = mode !== "signup";
       if (metaRow) metaRow.hidden = mode !== "signin";
       if (altWrap) altWrap.hidden = mode !== "signin";
       if (backLinkWrap) backLinkWrap.hidden = mode !== "recover";
@@ -492,6 +609,12 @@
         return;
       }
 
+      if (mode === "signup" && !termsInput?.checked) {
+        showAlert("error", "Para criar a conta, marque que tem 18 anos ou mais e que aceita os Termos de Uso.");
+        termsInput?.focus();
+        return;
+      }
+
       const c = COPY[mode];
       if (submitBtn) {
         submitBtn.disabled = true;
@@ -551,6 +674,8 @@
     updatePassword,
     deleteCloudAccount,
     consumeHashSession,
+    ask,
+    ensureTerms,
     mountAuthWidget
   };
 })();

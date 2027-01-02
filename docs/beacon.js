@@ -1,4 +1,4 @@
-// Ralmo Live Safety Beacon — Polling público anonimizado (10s) via RPC get_live_beacon_by_token
+// Página que acompanha um treino pelo link. Pede uma posição nova a cada 10 segundos.
 (function () {
   "use strict";
 
@@ -17,11 +17,15 @@
     SWIM_POOL: { label: "Natação Piscina", cls: "is-swim", mode: "swim" },
     SWIM_OPEN_WATER: { label: "Águas Abertas", cls: "is-swim", mode: "swim" },
     STRENGTH: { label: "Força", cls: "is-strength", mode: "hr" },
-    HIIT_HYROX: { label: "HIIT / Hyrox", cls: "is-strength", mode: "hr" },
-    MOBILITY_YOGA: { label: "Mobilidade", cls: "is-strength", mode: "hr" },
+    HIIT_HYROX: { label: "HIIT", cls: "is-strength", mode: "hr" },
+    MOBILITY_YOGA: { label: "Mobilidade e yoga", cls: "is-strength", mode: "hr" },
+    PILATES: { label: "Pilates", cls: "is-strength", mode: "hr" },
+    BOXING: { label: "Boxe", cls: "is-strength", mode: "hr" },
     COURT_SPORT: { label: "Quadra / Coletivo", cls: "is-other", mode: "hr" },
     TRIATHLON: { label: "Triathlon", cls: "is-other", mode: "speed" }
   };
+
+  const OTHER_SPORT = { label: "Treino", cls: "is-other", mode: "hr" };
 
   let map = null;
   let marker = null;
@@ -53,7 +57,7 @@
     $("beaconMsgDesc").textContent = desc;
     $("beaconGmapsBtn").hidden = true;
     $("beaconDot").classList.toggle("is-offline", Boolean(offline));
-    $("beaconStatusLabel").textContent = offline ? "Encerrado / Inativo" : "Aguardando";
+    $("beaconStatusLabel").textContent = offline ? "Encerrado" : "Aguardando";
     if ($("sosBanner")) $("sosBanner").hidden = true;
   }
 
@@ -79,30 +83,50 @@
     }
   }
 
+
+  // De quando é a posição. Até 2 minutos é de agora; depois disso a página diz a idade dela, nunca "ao vivo".
+  function signalAge(updatedAt) {
+    const t = updatedAt ? Date.parse(updatedAt) : NaN;
+    if (!Number.isFinite(t)) return { fresh: false, text: "Sem hora do último envio" };
+    const age = Math.max(0, Date.now() - t);
+    const hour = new Date(t).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+    if (age <= 120000) return { fresh: true, text: "Recebendo agora" };
+    if (age < 3600000) return { fresh: false, text: `Última posição há ${Math.floor(age / 60000)} min` };
+    return { fresh: false, text: `Sem sinal desde ${hour}` };
+  }
+
+  // Sem internet aqui ou erro no servidor: a última posição continua na tela, com a idade dela.
+  let lastData = null;
+  function keepLast(title, note) {
+    if (!lastData || !lastData.is_active) return showMessage(title, note, false);
+    renderBeacon(lastData);
+    $("beaconUpdatedText").textContent = `${title}. ${$("beaconUpdatedText").textContent}`;
+  }
+
   function renderBeacon(data) {
     if (!data || !data.is_active) {
       showMessage(
-        "Treino finalizado ou link expirado",
-        "Este link de acompanhamento ao vivo não está mais ativo. Peça ao atleta um novo link se ele ainda estiver treinando.",
+        "Este link fechou",
+        "O treino terminou ou o link venceu. Ficou preocupado? Ligue para a pessoa.",
         true
       );
       return;
     }
 
-    const meta = SPORT_META[data.sport_type] || SPORT_META.ROAD_RUN;
-    $("beaconDot").classList.remove("is-offline");
-    $("beaconStatusLabel").textContent = data.sos_active ? "ALERTA SOS ATIVO" : "Ao vivo";
-    $("beaconAthleteName").textContent = data.athlete_name || "Atleta Ralmo";
+    const meta = SPORT_META[data.sport_type] || OTHER_SPORT;
+    const signal = signalAge(data.updated_at);
+    const name = data.athlete_name || "Quem compartilhou";
+    const sosAt = data.sos_triggered_at ? new Date(data.sos_triggered_at).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) : "";
+    $("beaconDot").classList.toggle("is-offline", !signal.fresh);
+    $("beaconStatusLabel").textContent = data.sos_active ? `Pediu ajuda${sosAt ? ` às ${sosAt}` : ""}` : signal.text;
+    $("beaconAthleteName").textContent = name;
 
     const sosBanner = $("sosBanner");
     if (sosBanner) {
       if (data.sos_active) {
         sosBanner.hidden = false;
-        const trig = data.sos_triggered_at ? new Date(data.sos_triggered_at).toLocaleTimeString("pt-BR") : "";
-        const parts = [];
-        if (data.sos_note) parts.push(`Obs.: ${data.sos_note}`);
-        if (trig) parts.push(`Acionado às ${trig}`);
-        $("sosBannerMeta").textContent = parts.length ? parts.join(" · ") : "O atleta acionou um pedido de ajuda durante o treino.";
+        const call = data.athlete_name ? `Tente ligar para ${data.athlete_name}.` : "Tente ligar para a pessoa.";
+        $("sosBannerMeta").textContent = `${data.sos_note ? `Recado: ${data.sos_note}. ` : ""}${call} Não atendeu, ou é urgente? Ligue 192 (saúde), 190 (perigo) ou 193 (na água, ou se o 192 não atender) e passe esta posição.`;
         const sosMaps = $("sosMapsBtn");
         if (data.lat != null && data.lon != null && sosMaps) {
           sosMaps.hidden = false;
@@ -120,9 +144,7 @@
     badge.textContent = meta.label;
     badge.className = `sport-badge ${meta.cls}`;
 
-    const upd = data.updated_at ? new Date(data.updated_at) : new Date();
-    const diffSec = Math.max(0, Math.round((Date.now() - upd.getTime()) / 1000));
-    $("beaconUpdatedText").textContent = `Último sinal há ${diffSec < 60 ? `${diffSec}s` : `${Math.round(diffSec / 60)} min`} (${upd.toLocaleTimeString("pt-BR")})`;
+    $("beaconUpdatedText").textContent = data.updated_at ? `${signal.text}, às ${new Date(data.updated_at).toLocaleTimeString("pt-BR")}`.replace(/(desde \d\d:\d\d), às .*/, "$1") : signal.text;
 
     $("beaconDist").textContent = `${((Number(data.distance_meters) || 0) / 1000).toFixed(2).replace(".", ",")} km`;
     $("beaconElapsed").textContent = formatDuration(data.elapsed_ms);
@@ -136,13 +158,13 @@
       $("beaconMetricLabel").textContent = "Ritmo 100m";
       const p100 = data.pace_sec_per_km ? Math.round(data.pace_sec_per_km / 10) : null;
       $("beaconMetricVal").textContent = p100 ? `${formatPace(p100)}/100m` : "--:--";
-    } else if (meta.mode === "hr") {
-      $("beaconMetricLabel").textContent = "Esforço";
-      $("beaconMetricVal").textContent = data.heart_rate_bpm ? `${data.heart_rate_bpm} bpm` : "Indoor";
-    } else {
+    } else if (meta.mode === "pace") {
       $("beaconMetricLabel").textContent = "Ritmo";
       $("beaconMetricVal").textContent = data.pace_sec_per_km ? `${formatPace(data.pace_sec_per_km)}/km` : "--:--";
     }
+
+    $("beaconMetricVal").parentElement.hidden = meta.mode === "hr";
+    $("beaconDist").parentElement.hidden = meta.mode === "hr" && !(Number(data.distance_meters) > 0);
 
     const hasCoords = data.lat != null && data.lon != null && Number.isFinite(Number(data.lat)) && Number.isFinite(Number(data.lon));
     $("beaconMessageBox").hidden = false;
@@ -156,8 +178,8 @@
       ensureMap(data.lat, data.lon);
     } else {
       $("beaconGmapsBtn").hidden = true;
-      $("beaconMsgTitle").textContent = "Treino indoor / aguardando sinal GPS";
-      $("beaconMsgDesc").textContent = "As métricas abaixo continuam sendo atualizadas em tempo real enquanto o atleta treina.";
+      $("beaconMsgTitle").textContent = "Sem posição no mapa agora";
+      $("beaconMsgDesc").textContent = "Os números abaixo são do último envio.";
     }
   }
 
@@ -172,13 +194,14 @@
         body: JSON.stringify({ p_token: token })
       });
       if (!resp.ok) {
-        showMessage("Não foi possível consultar o sinal", `Erro temporário (${resp.status}). Tentaremos novamente em 10s.`, false);
+        keepLast("Não deu para atualizar agora", "A página tenta de novo sozinha, a cada 10 segundos.");
         return;
       }
       const data = await resp.json();
+      lastData = data;
       renderBeacon(data);
     } catch {
-      showMessage("Sem conexão no momento", "Verifique sua internet. Tentaremos reconectar automaticamente.", false);
+      keepLast("Você está sem internet", "Confira a sua conexão. A página tenta de novo sozinha, a cada 10 segundos.");
     }
   }
 
@@ -196,8 +219,8 @@
     const token = (new URLSearchParams(window.location.search).get("t") || "").trim();
     if (token.length < 24 || token.length > 128) {
       showMessage(
-        "Link de acompanhamento inválido",
-        "Abra o link completo enviado pelo atleta a partir do aplicativo Ralmo.",
+        "Este link está incompleto",
+        "Abra o link inteiro, como ele chegou para você.",
         true
       );
       $("beaconRefreshBtn").disabled = true;

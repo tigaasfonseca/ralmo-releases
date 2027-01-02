@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ralmo Live Beacon — Acompanhamento ao Vivo</title>
-  <meta name="description" content="Acompanhe em tempo real o treino de um atleta no Ralmo com mapa ao vivo, ritmo/velocidade, distância e batimento cardíaco." />
+  <title>Ralmo, acompanhar treino</title>
+  <meta name="description" content="Veja onde está quem compartilhou este treino com você." />
   <meta name="robots" content="noindex, nofollow" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://tiles.openfreemap.org; worker-src 'self' blob:; child-src 'self' blob:; connect-src 'self' https://deokorcpgmqhewqlraiu.supabase.co https://tiles.openfreemap.org; object-src 'none'; base-uri 'self'; form-action 'self'" />
@@ -51,12 +51,13 @@
   <main class="container beacon-page">
     <section class="sos-banner" id="sosBanner" hidden role="alert" aria-live="assertive">
       <div>
-        <strong class="sos-banner-title">🆘 ALERTA SOS ATIVO</strong>
-        <p id="sosBannerMeta" class="sos-banner-meta">O atleta acionou um pedido de ajuda durante o treino.</p>
+        <strong class="sos-banner-title">🆘 Pediu ajuda</strong>
+        <p id="sosBannerMeta" class="sos-banner-meta">A pessoa pediu ajuda neste treino.</p>
       </div>
       <div class="sos-banner-actions">
         <a class="btn btn-sm sos-call-btn" href="tel:192">SAMU 192</a>
         <a class="btn btn-sm sos-call-btn" href="tel:190">Polícia 190</a>
+          <a class="btn btn-sm sos-call-btn" href="tel:193">Bombeiros 193</a>
         <a class="btn btn-sm sos-maps-btn" id="sosMapsBtn" href="#" target="_blank" rel="noopener noreferrer" hidden>Abrir no Mapa</a>
       </div>
     </section>
@@ -68,8 +69,8 @@
           <span class="mono" style="font-size:0.74rem;letter-spacing:0.08em;text-transform:uppercase;" id="beaconStatusLabel">Conectando...</span>
           <span class="sport-badge is-run" id="beaconSportBadge" hidden>Corrida</span>
         </div>
-        <h1 class="cmd-name" id="beaconAthleteName" style="margin-top:6px;">Ralmo Live Beacon</h1>
-        <p class="cmd-sub" id="beaconUpdatedText">Aguardando telemetria ao vivo...</p>
+        <h1 class="cmd-name" id="beaconAthleteName" style="margin-top:6px;">Treino no Ralmo</h1>
+        <p class="cmd-sub" id="beaconUpdatedText">Procurando a última posição...</p>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
         <button class="btn btn-outline btn-sm" id="beaconRefreshBtn" type="button">Atualizar agora</button>
@@ -78,17 +79,17 @@
     </section>
 
     <section class="beacon-state-box" id="beaconMessageBox">
-      <h2 id="beaconMsgTitle">Localizando treino ao vivo...</h2>
-      <p class="cmd-sub" id="beaconMsgDesc">Se o atleta iniciou o compartilhamento de segurança no app Ralmo, o mapa aparecerá aqui em instantes.</p>
+      <h2 id="beaconMsgTitle">Procurando o treino...</h2>
+      <p class="cmd-sub" id="beaconMsgDesc">Se a pessoa ligou o link no app, o mapa aparece aqui em instantes.</p>
     </section>
 
     <section class="beacon-grid" id="beaconLiveGrid" hidden>
       <div class="beacon-map-wrap">
-        <div class="beacon-map" id="beaconMap" aria-label="Mapa ao vivo do atleta"></div>
+        <div class="beacon-map" id="beaconMap" aria-label="Mapa com a última posição"></div>
       </div>
 
       <aside class="beacon-side-card">
-        <span class="mono ass-kicker">Telemetria em Tempo Real</span>
+        <span class="mono ass-kicker">Dados do treino</span>
         <div class="beacon-stats">
           <div class="beacon-stat">
             <span>Distância</span>
@@ -108,7 +109,7 @@
           </div>
         </div>
         <p class="ass-hint" style="margin:0;">
-          Link temporário de segurança Ralmo. Atualiza automaticamente a cada 10 segundos e expira após 12 horas sem atividade ou quando o atleta finaliza o treino.
+          Esta página procura uma posição nova a cada 10 segundos. O link fecha quando o treino termina ou 12 horas depois do último envio.
         </p>
       </aside>
     </section>
@@ -116,7 +117,7 @@
 
   <footer>
     <div class="container footer-inner">
-      <span class="mono">© 2026 RALMO LIVE BEACON · SEGURANÇA EM TEMPO REAL</span>
+      <span class="mono">© 2027 Ralmo · ralmo.com.br</span>
       <div class="footer-links">
         <a href="index.html">Início</a>
         <a href="privacidade.html">Privacidade</a>

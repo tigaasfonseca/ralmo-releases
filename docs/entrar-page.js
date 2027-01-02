@@ -1,6 +1,4 @@
 (async function () {
-  const ALLOWED_APK_PREFIX = "https://github.com/tigaasfonseca/ralmo-releases/releases/download/";
-
   // Mobile drawer
   const menuBtn = document.getElementById("mobileMenuBtn");
   const drawer = document.getElementById("mobileDrawer");
@@ -31,27 +29,4 @@
     });
   }
 
-  // Auto-resolve latest direct APK download URL (with origin allowlist check)
-  const apkLinks = document.querySelectorAll("[data-apk-download]");
-  if (apkLinks.length && typeof fetch === "function") {
-    fetch("https://api.github.com/repos/tigaasfonseca/ralmo-releases/releases/latest", {
-      headers: { Accept: "application/vnd.github+json" }
-    })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((release) => {
-        const asset = release?.assets?.find(
-          (a) =>
-            a &&
-            /^ralmo-mobile-.*\.apk$/i.test(a.name || "") &&
-            typeof a.browser_download_url === "string" &&
-            a.browser_download_url.startsWith(ALLOWED_APK_PREFIX)
-        );
-        if (!asset) return;
-        apkLinks.forEach((l) => {
-          l.setAttribute("href", asset.browser_download_url);
-          l.setAttribute("title", `Download direto do APK Android (${release.tag_name || "beta"})`);
-        });
-      })
-      .catch(() => {});
-  }
 })();

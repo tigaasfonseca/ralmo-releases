@@ -1,4 +1,4 @@
-// Ralmo Web Dashboard (Strava Pro / Whoop Web) — MapLibre Lazy-Init + SVG Charts + Supabase Auth/REST
+// Painel da pessoa no computador
 (function () {
   const SUPABASE_URL = "https://deokorcpgmqhewqlraiu.supabase.co";
   const SUPABASE_KEY = "sb_publishable_NYEpc9sZaIXRX14_tidgew_wML8sw9e";
@@ -23,6 +23,12 @@
     TRIATHLON: { label: "Triathlon", cls: "is-other", mode: "speed" }
   };
   const sportMetaOf = (code) => SPORT_META[String(code || "ROAD_RUN").toUpperCase()] || SPORT_META.ROAD_RUN;
+  // De onde o treino veio, em palavra de gente, e não em código
+  const sourceName = (s) => /WATCH|WEAR/.test(s || "") ? "relógio" : /HEALTH/.test(s || "") ? "Health Connect" : /IMPORT|FILE/.test(s || "") ? "arquivo" : /PHONE|GPS/.test(s || "") ? "celular" : "";
+  const formatTime = (ms) => {
+    const min = Math.round((Number(ms) || 0) / 60000);
+    return min >= 60 ? `${Math.floor(min / 60)} h ${String(min % 60).padStart(2, "0")} min` : min > 0 ? `${min} min` : "--";
+  };
   const formatSpeedKmh = (distM, movingMs, paceSec) => {
     const ms = Number(movingMs) > 0 && Number(distM) > 0 ? Number(distM) / (Number(movingMs) / 1000) : paceSec > 0 ? 1000 / Number(paceSec) : 0;
     return ms > 0 ? `${(ms * 3.6).toFixed(1).replace(".", ",")} km/h` : "-- km/h";
@@ -74,7 +80,7 @@
       athlete: "Atleta Demo",
       initials: "AD",
       title: "Rodagem Matinal · Parque Ibirapuera",
-      dateLabel: "HOJE · 06:18 · WEAR OS",
+      dateLabel: "HOJE · 06:18 · CELULAR",
       distanceKm: 10.24,
       paceSec: 302,
       pace: "05:02/km",
@@ -108,7 +114,7 @@
       athlete: "Atleta Demo",
       initials: "AD",
       title: "Longão Progressivo · Lagoa Rodrigo de Freitas",
-      dateLabel: "DOMINGO · 06:45 · S24 GPS + CINTA BLE",
+      dateLabel: "DOMINGO · 06:45 · CELULAR + CINTA",
       distanceKm: 14.1,
       paceSec: 314,
       pace: "05:14/km",
@@ -141,7 +147,7 @@
       athlete: "Atleta Demo",
       initials: "AD",
       title: "Tempo Run · Parque Barigui",
-      dateLabel: "QUARTA · 18:40 · GARMIN · HEALTH CONNECT",
+      dateLabel: "QUARTA · 18:40 · HEALTH CONNECT",
       distanceKm: 8.0,
       paceSec: 276,
       pace: "04:36/km",
@@ -205,9 +211,6 @@
     if (el) el.style.width = `${Math.max(0, Math.min(100, pct))}%`;
   };
   setBar("weekKmBar", 81);
-  setBar("ch50Bar", 100);
-  setBar("chDiscBar", 75);
-  setBar("chElevBar", 80);
 
   // Interactive 8-Week SVG Chart with Goal Line & Tooltip
   function renderVolumeChart(weeks, goalKm = 40) {
@@ -221,8 +224,7 @@
 
     let markup = `
       <line x1="0" y1="${baseY}" x2="280" y2="${baseY}" stroke="var(--line-strong)" stroke-width="1"/>
-      <line x1="0" y1="${goalY.toFixed(1)}" x2="280" y2="${goalY.toFixed(1)}" stroke="var(--coral)" stroke-width="1" stroke-dasharray="4 4" opacity="0.65"/>
-      <text x="278" y="${(goalY - 4).toFixed(1)}" text-anchor="end" font-family="JetBrains Mono" font-size="8.5" fill="var(--coral)">META ${goalKm}KM</text>
+      ${goalKm > 0 ? `<line x1="0" y1="${goalY.toFixed(1)}" x2="280" y2="${goalY.toFixed(1)}" stroke="var(--coral)" stroke-width="1" stroke-dasharray="4 4" opacity="0.65"/><text x="278" y="${(goalY - 4).toFixed(1)}" text-anchor="end" font-family="JetBrains Mono" font-size="8.5" fill="var(--coral)">META ${goalKm}KM</text>` : ""}
     `;
     const slotW = 280 / weeks.length;
     weeks.forEach((w, i) => {
@@ -253,7 +255,7 @@
       bar.addEventListener("blur", hide);
     });
   }
-  renderVolumeChart(DEMO_WEEKS, 40);
+  renderVolumeChart(DEMO_WEEKS, 0);
 
   // Dual Pace + HR Mini-Chart SVG inside Splits Accordion
   function buildDualSplitChartSvg(splits, runId) {
@@ -409,20 +411,20 @@
 
     const runs = getFilteredRuns();
     const totalKm = runs.reduce((acc, r) => acc + r.distanceKm, 0);
-    if (countEl) countEl.textContent = `${runs.length} atividade(s) · ${totalKm.toFixed(1).replace(".", ",")} km no filtro`;
+    if (countEl) countEl.textContent = `${runs.length === 1 ? "1 treino" : `${runs.length} treinos`}${totalKm > 0 ? ` · ${totalKm.toFixed(1).replace(".", ",")} km` : ""}`;
 
     if (!runs.length) {
       feed.innerHTML = `
         <div class="dash-card">
-          <h3>Nenhuma corrida encontrada</h3>
-          <p class="cmd-sub">Ajuste os filtros ou sincronize suas corridas pelo celular (Perfil → Sincronizar agora).</p>
+          <h3>Nenhum treino aqui</h3>
+          <p class="cmd-sub">Mude o filtro, ou abra o app com internet para mandar os treinos para cá.</p>
         </div>`;
       return;
     }
 
     feed.innerHTML = runs
       .map((run) => {
-        const z = run.zoneDist || [0, 100, 0, 0, 0];
+        const z = run.zoneDist;
         const minSplit = run.splits?.length ? Math.min(...run.splits.map((s) => s.sec)) : 0;
         const maxSplit = run.splits?.length ? Math.max(...run.splits.map((s) => s.sec)) : 1;
         return `
@@ -440,11 +442,11 @@
 
         <h2 class="activity-title">${escapeHtml(run.title)}</h2>
 
-        <div class="activity-metrics">
-          <div class="act-metric"><span>Distância</span><strong>${run.distanceKm.toFixed(2).replace(".", ",")} km</strong></div>
-          <div class="act-metric"><span>${sportMetaOf(run.sportType).mode === "speed" ? "Velocidade" : sportMetaOf(run.sportType).mode === "swim" ? "Ritmo 100m" : sportMetaOf(run.sportType).mode === "hr" ? "Esforço" : "Ritmo"}</span><strong>${escapeHtml(run.pace)}</strong></div>
-          <div class="act-metric tier-gap-cell"><span>Ritmo Plano</span><strong>${escapeHtml(run.gap)}</strong></div>
-          <div class="act-metric"><span>FC Média</span><strong class="hr-val">${run.avgHr ? escapeHtml(run.avgHr) + " bpm" : "--"}</strong></div>
+        <div class="activity-metrics" style="grid-template-columns:repeat(auto-fit,minmax(88px,1fr));">
+          <div class="act-metric" ${run.distanceKm > 0 ? "" : "hidden"}><span>Distância</span><strong>${run.distanceKm.toFixed(2).replace(".", ",")} km</strong></div>
+          <div class="act-metric" ${sportMetaOf(run.sportType).mode === "hr" ? "hidden" : ""}><span>${sportMetaOf(run.sportType).mode === "speed" ? "Velocidade" : sportMetaOf(run.sportType).mode === "swim" ? "Ritmo 100m" : sportMetaOf(run.sportType).mode === "hr" ? "Batimento" : "Ritmo"}</span><strong>${escapeHtml(run.pace)}</strong></div>
+          <div class="act-metric"><span>Tempo</span><strong>${formatTime(run.timeMs || run.distanceKm * (run.paceSec || 0) * 1000)}</strong></div>
+          <div class="act-metric"><span>Batimento médio</span><strong class="hr-val">${run.avgHr ? escapeHtml(run.avgHr) + " bpm" : "--"}</strong></div>
         </div>
 
         ${
@@ -454,7 +456,7 @@
                 <button class="map-recenter-btn" data-recenter="${escapeHtml(run.id)}" type="button" title="Recentralizar rota" aria-label="Recentralizar rota">
                   <svg class="ico ico-sm"><use href="#i-crosshair"/></svg>
                 </button>
-                <div class="map-pill-legend">
+                <div class="map-pill-legend" ${z ? "" : "hidden"}>
                   <span class="zone-dot c1"><i></i>Z1</span>
                   <span class="zone-dot c2"><i></i>Z2</span>
                   <span class="zone-dot c3"><i></i>Z3</span>
@@ -465,15 +467,9 @@
             : ""
         }
 
-        <div class="zone-bar" aria-label="Distribuição por zona cardíaca">
-          <span class="seg-1" style="width:${z[0]}%"></span>
-          <span class="seg-2" style="width:${z[1]}%"></span>
-          <span class="seg-3" style="width:${z[2]}%"></span>
-          <span class="seg-4" style="width:${z[3]}%"></span>
-          <span class="seg-5" style="width:${z[4]}%"></span>
-        </div>
+        ${z ? `<div class="zone-bar" aria-label="Tempo em cada faixa de batimento">${z.map((n, i) => `<span class="seg-${i + 1}" style="width:${n}%"></span>`).join("")}</div>` : ""}
 
-        <div class="activity-coach ${run.coachCls}">
+        <div class="activity-coach ${run.coachCls}" ${run.verdict ? "" : "hidden"}>
           <svg class="ico ico-sm"><use href="#i-volume"/></svg>
           <div><strong>Coach Ralmo:</strong> ${escapeHtml(run.verdict)}</div>
         </div>
@@ -606,20 +602,16 @@
 
   let activeCloudSession = null;
   let showingDemoOverride = false;
-  const demoRankingHtml = document.getElementById("groupRankingList")?.innerHTML || "";
 
   switchDemoBtn?.addEventListener("click", () => {
     if (!activeCloudSession) return;
     if (!showingDemoOverride) {
       showingDemoOverride = true;
       allRuns = DEMO_RUNS;
-      renderVolumeChart(DEMO_WEEKS, 40);
+      renderVolumeChart(DEMO_WEEKS, 0);
       modeChip.textContent = "Modo Demo";
       modeChip.classList.remove("is-live");
       switchDemoBtn.textContent = "Voltar p/ Nuvem";
-      if (document.getElementById("groupRankingList")) {
-        document.getElementById("groupRankingList").innerHTML = demoRankingHtml;
-      }
       renderFeed();
     } else {
       showingDemoOverride = false;
@@ -709,7 +701,7 @@
     if (headerAvatarEl && avatarInput && !headerAvatarEl.dataset.avatarBound) {
       headerAvatarEl.dataset.avatarBound = "1";
       headerAvatarEl.addEventListener("click", () => {
-        if (activeCloudSession) avatarInput.click();
+        if (activeCloudSession && window.confirm("Sua foto fica guardada na sua conta. Quem tiver o link da foto consegue abrir. Escolha uma que você mostraria a qualquer pessoa. Continuar?")) avatarInput.click();
       });
       avatarInput.addEventListener("change", async () => {
         const file = avatarInput.files?.[0];
@@ -773,20 +765,6 @@
       });
     }
 
-    // Zera indicadores de Prontidão Demo para nunca misturar com conta real
-    const scoreEl = document.getElementById("readinessScore");
-    const lblEl = document.getElementById("readinessLbl");
-    const arcEl = document.getElementById("readinessArc");
-    if (scoreEl) scoreEl.textContent = "--";
-    if (lblEl) lblEl.textContent = "AGUARDANDO SYNC";
-    if (arcEl) arcEl.setAttribute("stroke-dashoffset", "228");
-    const bioSleep = document.getElementById("bioSleep");
-    const bioHrv = document.getElementById("bioHrv");
-    const bioRhr = document.getElementById("bioRhr");
-    if (bioSleep) bioSleep.textContent = "--";
-    if (bioHrv) bioHrv.textContent = "--";
-    if (bioRhr) bioRhr.textContent = "--";
-    document.getElementById("kpiReadiness").textContent = "--";
 
     document.getElementById("kpiVdot").textContent = prof?.vdot ? Number(prof.vdot).toFixed(1) : "--";
     const streak = calcWeekStreak(rawRuns);
@@ -824,12 +802,7 @@
     }
     const thisWeekKm = realWeeks[realWeeks.length - 1].km;
     const prevWeekKm = realWeeks[realWeeks.length - 2].km;
-    const targetKm = Math.max(15, Number(prof?.days_per_week || 3) * 6);
-    document.getElementById("kpiWeekKm").textContent = `${thisWeekKm.toFixed(1).replace(".", ",")} / ${targetKm}`;
-    document.getElementById("weekKmText").textContent = `${thisWeekKm.toFixed(1).replace(".", ",")} / ${targetKm} km`;
-    const pct = Math.round((thisWeekKm / targetKm) * 100);
-    document.getElementById("weekPctText").textContent = `${Math.min(999, pct)}%`;
-    setBar("weekKmBar", pct);
+    document.getElementById("kpiWeekKm").textContent = `${thisWeekKm.toFixed(1).replace(".", ",")} km`;
 
     const volDeltaEl = document.getElementById("volDelta");
     if (volDeltaEl) {
@@ -840,33 +813,8 @@
         volDeltaEl.textContent = thisWeekKm > 0 ? "NOVA" : "--";
       }
     }
-    renderVolumeChart(realWeeks, targetKm);
+    renderVolumeChart(realWeeks, 0);
 
-    // Recalcula Desafios do Mês com corridas reais do mês atual
-    const nowDate = new Date();
-    const monthRuns = rawRuns.filter((r) => {
-      const d = new Date(r.started_at_ms || 0);
-      return d.getFullYear() === nowDate.getFullYear() && d.getMonth() === nowDate.getMonth();
-    });
-    const monthKm = monthRuns.reduce((a, r) => a + (r.distance_meters || 0) / 1000, 0);
-    const monthElev = Math.round(monthRuns.reduce((a, r) => a + (r.elevation_gain_meters || 0), 0));
-    const discDone = Math.min(4, streak);
-    const ch50 = document.getElementById("ch50");
-    const chDisc = document.getElementById("chDisc");
-    const chElev = document.getElementById("chElev");
-    if (ch50) ch50.textContent = `${monthKm.toFixed(1).replace(".", ",")}/50 km`;
-    if (chDisc) chDisc.textContent = `${discDone}/4`;
-    if (chElev) chElev.textContent = `${monthElev}/300 m`;
-    setBar("ch50Bar", Math.round((monthKm / 50) * 100));
-    setBar("chDiscBar", Math.round((discDone / 4) * 100));
-    setBar("chElevBar", Math.round((monthElev / 300) * 100));
-
-    // Isola Ranking do Grupo (sem mostrar nomes falsos do demo)
-    const rankEl = document.getElementById("groupRankingList");
-    if (rankEl) {
-      rankEl.innerHTML = `<div class="rank-row me"><span>#1 ${escapeHtml(displayName)} (você)</span><span class="mono">${thisWeekKm.toFixed(1).replace(".", ",")} km</span></div>
-        <p class="cmd-sub" style="margin-top:10px;font-size:0.78rem;">Crie ou entre em um grupo no app Android para disputar o ranking semanal com seus amigos.</p>`;
-    }
 
     // Busca rotas reais (run_route_points) para as 5 corridas mais recentes
     const coordsBySession = new Map();
@@ -880,12 +828,12 @@
         );
         if (ptsRes.ok) {
           const pts = await ptsRes.json();
-          const maxHr = Number(prof?.max_hr || 190);
+          const maxHr = Number(prof?.max_hr) || 0;
           pts.forEach((p) => {
             if (p.latitude == null || p.longitude == null) return;
             const hr = p.heart_rate_bpm ? Number(p.heart_rate_bpm) : 0;
             const pctHr = maxHr > 0 && hr > 0 ? hr / maxHr : 0;
-            const z = pctHr >= 0.9 ? 5 : pctHr >= 0.8 ? 4 : pctHr >= 0.7 ? 3 : pctHr >= 0.6 ? 2 : 1;
+            const z = pctHr === 0 ? 0 : pctHr >= 0.9 ? 5 : pctHr >= 0.8 ? 4 : pctHr >= 0.7 ? 3 : pctHr >= 0.6 ? 2 : 1;
             if (!coordsBySession.has(p.session_id)) coordsBySession.set(p.session_id, []);
             coordsBySession.get(p.session_id).push([Number(p.longitude), Number(p.latitude), z]);
           });
@@ -901,9 +849,9 @@
       const gradeCls = comp == null ? "grade-ok" : comp >= 80 ? "grade-ok" : comp >= 55 ? "grade-warn" : "grade-protect";
       const coords = coordsBySession.get(r.id) || [];
       const zCounts = [0, 0, 0, 0, 0];
-      coords.forEach((c) => { zCounts[(c[2] || 2) - 1]++; });
+      coords.forEach((c) => { if (c[2]) zCounts[c[2] - 1]++; });
       const zTotal = zCounts.reduce((a, b) => a + b, 0);
-      const zoneDist = zTotal > 0 ? zCounts.map((n) => Math.round((n / zTotal) * 100)) : [0, 0, 0, 0, 0];
+      const zoneDist = zTotal > 0 ? zCounts.map((n) => Math.round((n / zTotal) * 100)) : null;
       const sm = sportMetaOf(r.sport_type);
       const primaryStr =
         sm.mode === "speed"
@@ -911,7 +859,7 @@
           : sm.mode === "swim"
           ? (r.avg_pace_sec_per_km ? formatPace(Math.round(r.avg_pace_sec_per_km / 10)).replace("/km", "/100m") : "--:--")
           : sm.mode === "hr"
-          ? (r.avg_heart_rate_bpm ? `${r.avg_heart_rate_bpm} bpm` : "Indoor")
+          ? (r.avg_heart_rate_bpm ? `${r.avg_heart_rate_bpm} bpm` : "-- bpm")
           : formatPace(r.avg_pace_sec_per_km);
       return {
         id: r.id,
@@ -922,9 +870,10 @@
         initials,
         avatarUrl: activeAvatarUrl,
         title: r.title || "Treino Ralmo",
-        dateLabel: new Date(r.started_at_ms).toLocaleDateString("pt-BR") + " · " + (r.source || "GPS"),
+        dateLabel: [new Date(r.started_at_ms).toLocaleDateString("pt-BR"), sourceName(r.source)].filter(Boolean).join(" · "),
         distanceKm: km,
         paceSec: r.avg_pace_sec_per_km,
+        timeMs: r.moving_ms || r.elapsed_ms,
         pace: primaryStr,
         gap: sm.mode === "pace" ? formatPace(r.avg_pace_sec_per_km) : "—",
         avgHr: r.avg_heart_rate_bpm,
@@ -932,7 +881,7 @@
         grade: r.guardian_grade_pt || (comp != null ? `${comp}% no alvo` : "Sincronizada"),
         gradeCls,
         coachCls: gradeCls === "grade-warn" ? "warn" : gradeCls === "grade-protect" ? "protect" : "",
-        verdict: r.guardian_verdict_pt || "Corrida restaurada da nuvem do Ralmo.",
+        verdict: r.guardian_verdict_pt || "",
         zoneDist,
         splits: [],
         coords
@@ -998,6 +947,7 @@
     window.RalmoAuth.mountAuthWidget(document.getElementById("dashAuthWidget"), {
       onSuccess: async (session) => {
         closeModal();
+        if (!(await window.RalmoAuth.ensureTerms(session))) return window.location.replace("entrar.html");
         await loadRealSupabaseData(session);
       }
     });
@@ -1013,6 +963,11 @@
       if (sessionStorage.getItem("ralmo_pending_recovery") === "1") {
         recoveryModal?.classList.add("open");
       }
+    }
+
+    if (session && !(await window.RalmoAuth.ensureTerms(session))) {
+      window.location.replace("entrar.html");
+      return;
     }
 
     if (session) {

@@ -1,4 +1,4 @@
-// Ralmo Aluno — PWA Mobile (iPhone & Android)
+// Página do aluno, no navegador do celular
 // Zero CDN externo, 100% client-side .FIT / .GPX / .TCX parser + Supabase REST
 (function () {
   const SUPABASE_URL = "https://deokorcpgmqhewqlraiu.supabase.co";
@@ -14,10 +14,9 @@
     membership: null,
     workouts: [],
     events: [],
-    anamnesis: null,
     invoice: null,
     parsedActivity: null,
-    selectedRpe: 5
+    selectedRpe: null
   };
 
   function showToast(msg, isErr) {
@@ -49,6 +48,21 @@
       throw new Error(json?.message || json?.error_description || json?.msg || `HTTP ${resp.status}`);
     }
     return json;
+  }
+
+
+  // O servidor recusa com uma palavra. Aqui ela vira frase.
+  const REFUSALS = {
+    invalid_invite_code: "Não achei esse código. Confira com a sua assessoria.",
+    assessoria_full: "Esta assessoria está sem vaga. Fale com ela.",
+    paused_by_the_team: "A equipe pausou a sua entrada. Fale com ela.",
+    not_authenticated: "Entre na sua conta de novo."
+  };
+  function say(err) {
+    const raw = String(err?.message || "");
+    const key = Object.keys(REFUSALS).find((k) => raw.includes(k));
+    if (key) return REFUSALS[key];
+    return /^(HTTP \d+|[a-z_]+)$/.test(raw) ? "Não deu certo agora. Tente de novo em instantes." : raw;
   }
 
   function switchTab(tabName) {
@@ -307,11 +321,10 @@
       state.membership = mems && mems.length ? mems[0] : null;
       if (state.membership) {
         const aid = state.membership.assessoria_id;
-        const [workouts, feedbacks, events, anam, invs] = await Promise.all([
+        const [workouts, feedbacks, events, invs] = await Promise.all([
           apiFetch(`/rest/v1/prescribed_workouts?athlete_user_id=eq.${encodeURIComponent(uid)}&assessoria_id=eq.${encodeURIComponent(aid)}&order=scheduled_date.asc&limit=20`).catch(() => []),
           apiFetch(`/rest/v1/workout_feedback?athlete_user_id=eq.${encodeURIComponent(uid)}&assessoria_id=eq.${encodeURIComponent(aid)}&order=created_at.desc&limit=20`).catch(() => []),
           apiFetch(`/rest/v1/team_events?assessoria_id=eq.${encodeURIComponent(aid)}&order=event_date.asc&limit=15`).catch(() => []),
-          apiFetch(`/rest/v1/athlete_anamnesis?assessoria_id=eq.${encodeURIComponent(aid)}&user_id=eq.${encodeURIComponent(uid)}&limit=1`).catch(() => []),
           apiFetch(`/rest/v1/athlete_invoices?assessoria_id=eq.${encodeURIComponent(aid)}&athlete_user_id=eq.${encodeURIComponent(uid)}&status=in.(pending,overdue)&order=due_date.asc&limit=1`).catch(() => [])
         ]);
         const commentMap = new Map();
@@ -322,17 +335,15 @@
         });
         state.workouts = (workouts || []).map((w) => Object.assign({}, w, { coach_comment: commentMap.get(w.id) || null }));
         state.events = events || [];
-        state.anamnesis = anam && anam.length ? anam[0] : null;
         state.invoice = invs && invs.length ? invs[0] : null;
       } else {
         state.workouts = [];
         state.events = [];
-        state.anamnesis = null;
         state.invoice = null;
       }
       renderAll();
     } catch (err) {
-      showToast(`Erro ao sincronizar: ${err.message}`, true);
+      showToast(`Erro ao sincronizar: ${say(err)}`, true);
     }
   }
 
@@ -362,13 +373,6 @@
       `).join("");
     }
 
-    // Health
-    const h = state.anamnesis;
-    $("healthStatusText").textContent = `Status do atestado: ${h?.medical_cert_status || "não enviado"}`;
-    $("parqClearedChk").checked = Boolean(h?.parq_cleared);
-    $("emgNameInput").value = h?.emergency_contact_name || "";
-    $("emgPhoneInput").value = h?.emergency_contact_phone || "";
-    $("certExpiryInput").value = h?.medical_cert_expires_at || "";
 
     // Events
     const eEl = $("eventsList");
@@ -404,7 +408,8 @@
     }
   }
 
-  function showAuthenticatedUi() {
+  async function showAuthenticatedUi() {
+    if (!(await window.RalmoAuth.ensureTerms(state.session))) return $("logoutBtn").click();
     $("loginView").hidden = true;
     $("appView").hidden = false;
     $("alunoBottomNav").hidden = false;
@@ -431,7 +436,7 @@
       state.session = data;
       showAuthenticatedUi();
     } catch (err) {
-      showToast(err.message, true);
+      showToast(say(err), true);
     } finally {
       btn.disabled = false;
     }
@@ -444,7 +449,7 @@
     const btn = e.target.closest("[data-rpe]");
     if (!btn) return;
     state.selectedRpe = Number(btn.dataset.rpe);
-    document.querySelectorAll("#importRpeRow .aluno-chip").forEach((c) => c.classList.toggle("is-active", c === btn));
+    document.querySelectorAll("#importRpeRow .aluno-chip").forEach((c) => { c.classList.toggle("is-active", c === btn); c.setAttribute("aria-pressed", String(c === btn)); });
   });
 
   $("activityFileInput").addEventListener("change", async (e) => {
@@ -467,13 +472,14 @@
     } catch (err) {
       state.parsedActivity = null;
       $("uploadParsedBtn").disabled = true;
-      showToast(`Erro ao ler arquivo: ${err.message}`, true);
+      showToast("Não deu para ler este arquivo. Use um .FIT, .GPX ou .TCX inteiro.", true);
     }
   });
 
   $("uploadParsedBtn").addEventListener("click", async () => {
     const p = state.parsedActivity;
     if (!p || !state.session) return;
+    if (state.membership?.share_telemetry_consent && !state.selectedRpe) return showToast("Marque o esforço antes de enviar.", true);
     const uid = state.session.user.id;
     const sid = (crypto.randomUUID ? crypto.randomUUID() : `pwa_${Date.now()}`);
     $("uploadParsedBtn").disabled = true;
@@ -517,9 +523,8 @@
           })))
         });
       }
-      if (state.membership) {
-        const pain = Number($("importPainSelect").value || 0);
-        const light = pain >= 2 || state.selectedRpe >= 9 ? "red" : pain === 1 || state.selectedRpe >= 8 ? "yellow" : "green";
+      const shares = Boolean(state.membership && state.membership.share_telemetry_consent);
+      if (shares) {
         await apiFetch("/rest/v1/workout_feedback?on_conflict=athlete_user_id,session_id", {
           method: "POST",
           headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
@@ -527,19 +532,17 @@
             assessoria_id: state.membership.assessoria_id,
             athlete_user_id: uid,
             session_id: sid,
-            rpe: state.selectedRpe,
-            pain_level: pain,
-            traffic_light: light
+            rpe: state.selectedRpe
           })
         });
       }
       state.parsedActivity = null;
       $("parsedPreview").hidden = true;
       $("activityFileInput").value = "";
-      showToast("Treino enviado para seu treinador!");
+      showToast(shares ? "Treino guardado. A equipe já pode ver." : "Treino guardado na sua conta. A equipe não vê.");
     } catch (err) {
       $("uploadParsedBtn").disabled = false;
-      showToast(`Erro ao enviar: ${err.message}`, true);
+      showToast(`Não foi enviado. ${say(err)}`, true);
     }
   });
 
@@ -555,45 +558,9 @@
       });
       showToast("Treino marcado como concluído!");
       loadAllData();
-    } catch (err) { showToast(err.message, true); }
+    } catch (err) { showToast(say(err), true); }
   });
 
-  $("healthForm").addEventListener("submit", async (e) => {
-    e.preventDefault();
-    if (!state.membership) return showToast("Entre em uma assessoria primeiro.", true);
-    const uid = state.session.user.id;
-    const aid = state.membership.assessoria_id;
-    try {
-      let certPath = null;
-      const file = $("certFileInput").files && $("certFileInput").files[0];
-      if (file) {
-        if (file.size > 8 * 1024 * 1024) throw new Error("Arquivo deve ter até 8 MB.");
-        const ext = file.type.includes("pdf") ? "pdf" : file.type.includes("png") ? "png" : "jpg";
-        certPath = `${aid}/${uid}/atestado.${ext}`;
-        await apiFetch(`/storage/v1/object/medical-docs/${certPath}`, {
-          method: "POST",
-          headers: { "Content-Type": file.type || "application/octet-stream", "x-upsert": "true" },
-          body: file
-        });
-      }
-      const body = {
-        assessoria_id: aid,
-        user_id: uid,
-        parq_cleared: $("parqClearedChk").checked,
-        emergency_contact_name: $("emgNameInput").value.trim() || null,
-        emergency_contact_phone: $("emgPhoneInput").value.trim() || null,
-        medical_cert_expires_at: $("certExpiryInput").value || null
-      };
-      if (certPath) { body.medical_cert_path = certPath; body.medical_cert_status = "pending"; }
-      await apiFetch("/rest/v1/athlete_anamnesis?on_conflict=assessoria_id,user_id", {
-        method: "POST",
-        headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
-        body: JSON.stringify(body)
-      });
-      showToast("PAR-Q e atestado atualizados!");
-      loadAllData();
-    } catch (err) { showToast(err.message, true); }
-  });
 
   $("checkinSubmitBtn").addEventListener("click", async () => {
     const code = $("checkinCodeInput").value.trim().toUpperCase();
@@ -606,7 +573,7 @@
       showToast(`Check-in confirmado: ${res?.title || "Evento"}!`);
       $("checkinCodeInput").value = "";
       loadAllData();
-    } catch (err) { showToast(err.message, true); }
+    } catch (err) { showToast(say(err), true); }
   });
 
   $("eventsList").addEventListener("click", async (e) => {
@@ -624,7 +591,7 @@
         })
       });
       showToast("Presença confirmada!");
-    } catch (err) { showToast(err.message, true); }
+    } catch (err) { showToast(say(err), true); }
   });
 
   $("joinAssBtn").addEventListener("click", async () => {
@@ -641,7 +608,7 @@
       });
       showToast("Conectado à assessoria!");
       loadAllData();
-    } catch (err) { showToast(err.message, true); }
+    } catch (err) { showToast(say(err), true); }
   });
 
   $("memberConsentToggle").addEventListener("change", async (e) => {
@@ -652,8 +619,9 @@
         headers: { Prefer: "return=minimal" },
         body: JSON.stringify({ share_telemetry_consent: e.target.checked })
       });
-      showToast(e.target.checked ? "Compartilhamento ativado!" : "Compartilhamento pausado.");
-    } catch (err) { showToast(err.message, true); }
+      state.membership.share_telemetry_consent = e.target.checked;
+      showToast(e.target.checked ? "A equipe pode ver seus treinos." : "Pronto. A equipe não vê mais seus treinos.");
+    } catch (err) { showToast(say(err), true); }
   });
 
   $("logoutBtn").addEventListener("click", () => {
@@ -665,11 +633,13 @@
   });
 
   // Init
-  const existing = window.RalmoAuth?.getSession();
-  if (existing && existing.access_token) {
+  (async () => {
+    const existing = window.RalmoAuth ? await window.RalmoAuth.getValidSession() : null;
+    if (!existing) {
+      $("loginView").hidden = false;
+      return;
+    }
     state.session = existing;
     showAuthenticatedUi();
-  } else {
-    $("loginView").hidden = false;
-  }
+  })();
 })();

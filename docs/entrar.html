@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Entrar — Ralmo</title>
-  <meta name="description" content="Entre ou crie sua conta gratuita no Ralmo para sincronizar treinos, mapas vetoriais e evolução entre Android, Wear OS e Painel Web." />
+  <meta name="description" content="Entre ou crie sua conta grátis no Ralmo para ver no computador os treinos que você fez no app." />
   <meta property="og:title" content="Entrar — Ralmo" />
   <meta property="og:description" content="Acesse sua conta única do Ralmo para ver treinos, mapas e evolução." />
   <meta property="og:image" content="https://ralmo.com.br/img/hero-02-coast.jpg" />
@@ -12,7 +12,7 @@
   <meta property="og:type" content="website" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://ralmo.com.br; media-src 'self' blob:; connect-src 'self' https://deokorcpgmqhewqlraiu.supabase.co https://api.github.com; object-src 'none'; base-uri 'self'; form-action 'self'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://ralmo.com.br; media-src 'self' blob:; connect-src 'self' https://deokorcpgmqhewqlraiu.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'" />
   <link rel="canonical" href="https://ralmo.com.br/entrar.html" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' rx='6' fill='%2306070a'/%3E%3Cpath d='M4 24L11 4H16L9 24H4Z' fill='%23FF4A26'/%3E%3Cpath d='M12 24L17 10C18.2 6.8 20.6 5 24 5V9.5C22.2 9.5 21.1 10.4 20.5 12L16.3 24H12Z' fill='%23ffffff'/%3E%3Cpath d='M16.5 16H24L22.5 20H15L16.5 16Z' fill='%23FF4A26'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -93,10 +93,10 @@
     <section class="auth-center" id="fullAuthWidget" aria-label="Entrar ou criar conta no Ralmo">
       <div class="auth-brand-row">
         <span class="brand-mark" aria-hidden="true"><svg><use href="#ralmo-mark"/></svg></span>
-        <span class="auth-kicker">Conta única · Android + Wear OS + Web</span>
+        <span class="auth-kicker">A mesma conta no app e no computador</span>
       </div>
 
-      <h1 class="auth-heading" data-auth-title>Bem-vindo de volta ao ritmo</h1>
+      <h1 class="auth-heading" data-auth-title>Entre na sua conta</h1>
       <p class="auth-sub" data-auth-subtitle>Use a mesma conta do app Android para ver seus treinos, mapas e evolução.</p>
 
       <div data-google-auth-wrap hidden style="margin-bottom:14px;">
@@ -164,7 +164,12 @@
           <button class="auth-link-btn" data-auth-view="recover" type="button">Esqueci minha senha</button>
         </div>
 
-        <button class="btn btn-coral btn-full auth-submit" data-auth-submit type="submit">Entrar e sincronizar</button>
+        <label class="auth-check" data-field-terms hidden style="align-items:flex-start;margin:0 0 14px;">
+          <input type="checkbox" data-input-terms style="margin-top:2px;" />
+          <span>Tenho 18 anos ou mais. Aceito os <a href="termos.html" target="_blank" rel="noopener">Termos de Uso</a>. Li a <a href="privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a>.</span>
+        </label>
+
+        <button class="btn btn-coral btn-full auth-submit" data-auth-submit type="submit">Entrar</button>
 
         <div class="auth-back-wrap" data-auth-back-wrap hidden>
           <button class="auth-link-btn" data-auth-view="signin" type="button">← Voltar para entrar</button>
@@ -186,7 +191,7 @@
 
       <p class="auth-legal">
         <svg class="ico ico-sm"><use href="#i-shield"/></svg>
-        <span>Ao continuar, você concorda com nossos <a href="termos.html">Termos de Uso</a> e <a href="privacidade.html">Política de Privacidade</a>.</span>
+        <span>Leia os <a href="termos.html">Termos de Uso</a> e a <a href="privacidade.html">Política de Privacidade</a>.</span>
       </p>
     </section>
 
@@ -227,7 +232,7 @@
           <span class="brand-mark" aria-hidden="true"><svg><use href="#ralmo-mark"/></svg></span>
           Ralmo
         </a>
-        <p>Treino de corrida e outros esportes no Android e Wear OS, com painel web.</p>
+        <p>App de treino para vários esportes, no Android, com painel no computador.</p>
       </div>
       <div class="auth-footer-cols">
         <div>
@@ -248,7 +253,7 @@
         <div>
           <h4>Suporte</h4>
           <a href="mailto:tigaasfonseca@gmail.com">tigaasfonseca@gmail.com</a>
-          <span class="mono" style="font-size:0.72rem;color:var(--muted);">© 2026 Tigaas.Dev</span>
+          <span class="mono" style="font-size:0.72rem;color:var(--muted);">© 2027 Tigaas.Dev</span>
         </div>
       </div>
     </div>

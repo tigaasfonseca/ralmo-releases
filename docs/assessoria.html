@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Ralmo Assessorias — Painel do Treinador</title>
-  <meta name="description" content="Sistema de gestão para assessorias e treinadores de corrida: semáforo automático de carga, construtor visual de treinos com envio para Android e Wear OS, caixa de feedback Inbox Zero e White-Label nos Stories." />
+  <meta name="description" content="Painel para assessorias e treinadores: monte treinos, mande para o app do aluno, veja o esforço que cada um marcou e responda aos recados." />
   <meta property="og:title" content="Ralmo Assessorias — Painel do Treinador" />
-  <meta property="og:description" content="Prescreva treinos por zona e VDOT, acompanhe o semáforo da equipe e envie recados para o aluno." />
+  <meta property="og:description" content="Monte treinos, veja o esforço que cada aluno marcou e mande recados." />
   <meta property="og:image" content="https://ralmo.com.br/img/hero-02-coast.jpg" />
   <meta property="og:url" content="https://ralmo.com.br/assessoria.html" />
   <meta property="og:type" content="website" />
@@ -79,8 +79,8 @@
     <!-- Banner de Modo Demo -->
     <div class="ass-demo-banner" id="assDemoBanner" hidden>
       <div>
-        <strong>Modo Demonstração · Cockpit do Treinador</strong>
-        <span>Explore um elenco de 6 atletas, teste o semáforo automático, monte treinos com blocos Z1–Z5 e responda feedbacks.</span>
+        <strong>Demonstração · Painel do treinador</strong>
+        <span>Explore uma equipe inventada de 6 atletas: veja o esforço de cada um, monte treinos e responda aos recados.</span>
       </div>
       <div class="ass-demo-actions">
         <button class="btn btn-outline btn-sm" id="assOpenCreateFromDemo" type="button">Criar minha Assessoria</button>
@@ -98,13 +98,13 @@
           <span class="mono ass-kicker">Ralmo Assessorias · Coach Solo Grátis</span>
           <h1 class="ass-setup-title">Monte o painel da sua assessoria em 1 minuto.</h1>
           <p class="ass-setup-sub">
-            Prescreva treinos adaptados por VDOT e Z1–Z5, envie recados para o aluno e sincronize com Android e Wear OS. Atividades de outros relógios entram por arquivo .FIT, .GPX ou .TCX.
+            Monte treinos por ritmo ou por batimento e mande recados. O aluno recebe no app. Treino de outro aparelho entra por arquivo FIT, GPX ou TCX.
           </p>
           <ul class="ass-setup-list">
-            <li><svg class="ico ico-sm"><use href="#i-check"/></svg> Semáforo automático (🟢🟡🔴) com botão 1-clique para aliviar treino</li>
-            <li><svg class="ico ico-sm"><use href="#i-check"/></svg> Consentimento LGPD Art. 11 explícito de cada aluno</li>
-            <li><svg class="ico ico-sm"><use href="#i-check"/></svg> Stories 9:16 White-Label com nome e @instagram da assessoria</li>
-            <li><svg class="ico ico-sm"><use href="#i-check"/></svg> Plano Coach Solo gratuito para até 5 atletas ativos</li>
+            <li><svg class="ico ico-sm"><use href="#i-check"/></svg> O esforço que cada aluno marcou, e um botão para deixar o treino mais leve</li>
+            <li><svg class="ico ico-sm"><use href="#i-check"/></svg> Você só vê o treino de quem autorizou</li>
+            <li><svg class="ico ico-sm"><use href="#i-check"/></svg> Cartões para os Stories com o nome e o @ da sua assessoria</li>
+            <li><svg class="ico ico-sm"><use href="#i-check"/></svg> De graça para até 5 alunos</li>
           </ul>
           <button class="btn btn-outline btn-sm" id="assSwitchToDemoBtn" type="button">Explorar Modo Demonstração</button>
         </div>
@@ -121,7 +121,7 @@
               <input id="createAssCity" type="text" maxlength="60" placeholder="São Paulo, SP" />
             </label>
             <label class="ass-field">
-              <span>CREF (opcional)</span>
+              <span>Número do CREF (opcional)</span>
               <input id="createAssCref" type="text" maxlength="32" placeholder="123456-G/SP" />
             </label>
           </div>
@@ -135,6 +135,7 @@
               <input id="createAssColor" type="color" value="#FF4A26" />
             </label>
           </div>
+          <label class="auth-check" style="align-items:flex-start;"><input id="createAssCrefOk" type="checkbox" required style="margin-top:2px;" /><span>Tenho registro no CREF e respondo pelos treinos que passar.</span></label>
           <div class="auth-alert" id="assCreateError" hidden role="alert"></div>
           <button class="btn btn-coral btn-full" id="assCreateSubmitBtn" type="submit">Criar assessoria e gerar código</button>
         </form>
@@ -157,27 +158,25 @@
         </div>
         <div class="kpi-strip">
           <div class="kpi-cell"><span>Atletas ativos</span><strong id="kpiAthletes">6</strong></div>
-          <div class="kpi-cell"><span>Aderência Z1–Z5</span><strong class="is-volt" id="kpiCompliance">86%</strong></div>
           <div class="kpi-cell"><span>Alertas</span><strong class="is-coral" id="kpiAlerts">3</strong></div>
-          <div class="kpi-cell"><span>Inbox pendente</span><strong id="kpiInbox">3</strong></div>
+          <div class="kpi-cell"><span>Para responder</span><strong id="kpiInbox">3</strong></div>
         </div>
       </section>
 
       <!-- Abas do Cockpit -->
       <nav class="ass-tabs" role="tablist" aria-label="Seções do painel do treinador">
-        <button class="ass-tab is-active" type="button" role="tab" data-tab="roster" aria-selected="true">Semáforo &amp; Elenco</button>
-        <button class="ass-tab" type="button" role="tab" data-tab="builder" aria-selected="false">Prescrever Treino</button>
+        <button class="ass-tab is-active" type="button" role="tab" data-tab="roster" aria-selected="true">Equipe</button>
+        <button class="ass-tab" type="button" role="tab" data-tab="builder" aria-selected="false">Passar treino</button>
         <button class="ass-tab" type="button" role="tab" data-tab="inbox" aria-selected="false">
-          Caixa de Feedback <span class="ass-tab-count" id="inboxCountBadge">3</span>
+          Respostas <span class="ass-tab-count" id="inboxCountBadge">3</span>
         </button>
-        <button class="ass-tab" type="button" role="tab" data-tab="health" aria-selected="false">Saúde &amp; Atestados</button>
         <button class="ass-tab" type="button" role="tab" data-tab="events" aria-selected="false">Eventos &amp; Tenda</button>
         <button class="ass-tab" type="button" role="tab" data-tab="calendar" aria-selected="false">Calendário</button>
         <button class="ass-tab" type="button" role="tab" data-tab="finance" aria-selected="false">Financeiro Pix</button>
         <button class="ass-tab" type="button" role="tab" data-tab="settings" aria-selected="false">Convite, Marca &amp; Planos</button>
       </nav>
 
-      <!-- ABA 1: Semáforo & Elenco -->
+      <!-- ABA 1: Equipe -->
       <section class="ass-panel" id="panel-roster" role="tabpanel">
         <div class="ass-toolbar">
           <div class="ass-chip-row" id="squadFilterRow">
@@ -205,7 +204,6 @@
                 <span class="mono ass-kicker">Presets Fisiológicos</span>
                 <h2 class="ass-card-title">Construtor Visual de Treino</h2>
               </div>
-              <span class="ass-watch-pill"><svg class="ico ico-sm"><use href="#i-watch"/></svg> Sync Relógios</span>
             </div>
 
             <div class="ass-chip-row ass-preset-row" id="presetRow"></div>
@@ -250,7 +248,7 @@
             </div>
 
             <div class="ass-blocks-head">
-              <span class="mono ass-kicker">Blocos do Treino (compatível 1:1 com App e Relógios)</span>
+              <span class="mono ass-kicker">Blocos do treino</span>
               <button class="btn btn-outline btn-sm" id="addBlockBtn" type="button">
                 <svg class="ico ico-sm"><use href="#i-plus"/></svg> Adicionar bloco
               </button>
@@ -276,7 +274,7 @@
 
             <label class="ass-check-row">
               <input type="checkbox" id="wbAutoVdot" checked />
-              <span>Calcular ritmos automaticamente pelo <strong>VDOT</strong> de cada aluno</span>
+              <span>Calcular o ritmo pelo <strong>índice de ritmo</strong> de cada aluno</span>
             </label>
 
             <label class="ass-field">
@@ -306,22 +304,22 @@
             </label>
 
             <button class="btn btn-coral btn-full" id="wbPublishBtn" type="button">
-              <svg class="ico ico-sm"><use href="#i-send"/></svg> Prescrever e enviar para o app
+              <svg class="ico ico-sm"><use href="#i-send"/></svg> Enviar para o app do aluno
             </button>
 
             <p class="ass-hint">
-              Quando o aluno abrir o Ralmo, o treino aparece no card <strong>"Treino do seu Treinador"</strong> e o aluno pode enviá-lo ao relógio Wear OS com um toque.
+              Quando o aluno abrir o Ralmo, o treino aparece no card <strong>"Treino do seu Treinador"</strong>.
             </p>
           </aside>
         </div>
       </section>
 
-      <!-- ABA 3: Caixa de Feedback (Inbox Zero) -->
+      <!-- ABA 3: Respostas -->
       <section class="ass-panel" id="panel-inbox" role="tabpanel" hidden>
         <div class="ass-inbox-head">
           <div>
-            <span class="mono ass-kicker">Inbox Zero · Resposta no app do aluno</span>
-            <h2 class="ass-card-title">Caixa de Feedback Pós-Treino</h2>
+            <span class="mono ass-kicker">O que você responder chega no app do aluno</span>
+            <h2 class="ass-card-title">O que os alunos contaram depois do treino</h2>
           </div>
           <div class="ass-shortcuts mono">
             <span><kbd>J</kbd> próximo</span>
@@ -332,17 +330,6 @@
         <div class="ass-inbox-list" id="inboxList"></div>
       </section>
 
-      <!-- ABA 4: Saúde, PAR-Q & Atestados Privados (Signed URL 60s) -->
-      <section class="ass-panel" id="panel-health" role="tabpanel" hidden>
-        <div class="ass-card-head" style="margin-bottom:14px;">
-          <div>
-            <span class="mono ass-kicker">LGPD Art. 11 · Cofre Privado (Signed URL 60s)</span>
-            <h2 class="ass-card-title">Saúde, PAR-Q &amp; Atestados Médicos</h2>
-          </div>
-          <div class="ass-health-kpis mono" id="healthKpis"></div>
-        </div>
-        <div class="ass-roster-list" id="healthList"></div>
-      </section>
 
       <!-- ABA 5: Eventos, Longões & Tenda com Check-in QR -->
       <section class="ass-panel" id="panel-events" role="tabpanel" hidden>
@@ -509,11 +496,11 @@
         </div>
       </section>
 
-      <!-- ABA 8: Convite, Marca White-Label & Planos -->
+      <!-- ABA 8: Convite, marca e planos -->
       <section class="ass-panel" id="panel-settings" role="tabpanel" hidden>
         <div class="ass-settings-grid">
           <div class="ass-card">
-            <span class="mono ass-kicker">Onboarding de Alunos (LGPD Opt-in)</span>
+            <span class="mono ass-kicker">Convite</span>
             <h2 class="ass-card-title">Código de Convite da Assessoria</h2>
             <p class="ass-muted">Envie este código no WhatsApp. O aluno digita no app Ralmo em <strong>Grupos → Assessoria</strong> e escolhe autorizar o compartilhamento de dados.</p>
             <div class="ass-invite-box">
@@ -527,12 +514,12 @@
             </div>
             <div class="ass-lgpd-note">
               <svg class="ico ico-sm"><use href="#i-shield"/></svg>
-              <span>Nenhum dado cardíaco ou GPS é visível até o atleta marcar explicitamente o consentimento LGPD (Art. 11) no app.</span>
+              <span>Você só vê treino, mapa e batimento de quem autorizou. A pessoa pode parar de mostrar quando quiser.</span>
             </div>
           </div>
 
           <form class="ass-card" id="assBrandingForm">
-            <span class="mono ass-kicker">White-Label nos Stories 9:16</span>
+            <span class="mono ass-kicker">A sua marca nos Stories</span>
             <h2 class="ass-card-title">Identidade da Assessoria</h2>
             <div class="ass-mode-row" role="group" aria-label="Modo de operação">
               <button class="ass-chip is-active" id="orgModeAssessoria" type="button" data-org-mode="assessoria">Assessoria / Clube</button>
@@ -573,7 +560,7 @@
               <h2 class="ass-card-title">Equipe Técnica (Staff)</h2>
             </div>
           </div>
-          <p class="ass-muted">Treinadores ativos vinculados a esta operação. Proprietário e Head Coach podem atribuir um treinador responsável no Raio-X de cada atleta.</p>
+          <p class="ass-muted">Treinadores ativos vinculados a esta operação. Proprietário e Head Coach podem atribuir um treinador responsável na ficha de treino de cada aluno.</p>
           <div class="ass-staff-list" id="staffList"></div>
         </div>
 
@@ -587,7 +574,7 @@
               <span class="price-tier">Grátis</span>
               <h3>Coach Solo</h3>
               <div class="price-num">R$ 0</div>
-              <p class="price-sub">Até 5 alunos ativos · prescrição, semáforo e Stories White-Label (@instagram · powered by RALMO).</p>
+              <p class="price-sub">Até 5 alunos ativos · treinos, esforço da equipe e cartões com o nome da sua assessoria.</p>
             </article>
             <article class="ass-plan-card">
               <span class="price-tier">Em breve</span>
@@ -600,11 +587,11 @@
     </div>
   </main>
 
-  <!-- Modal Raio-X do Atleta -->
+  <!-- Aluno -->
   <div class="modal-backdrop" id="athleteModal" role="dialog" aria-modal="true" aria-labelledby="athleteModalTitle">
     <div class="modal-card ass-athlete-modal">
       <div class="auth-modal-head">
-        <span class="auth-kicker" id="athleteModalSquad">Raio-X do Atleta</span>
+        <span class="auth-kicker" id="athleteModalSquad">Aluno</span>
         <button class="auth-close-btn" id="closeAthleteModal" type="button" aria-label="Fechar">
           <svg class="ico"><use href="#i-x"/></svg>
         </button>
@@ -638,17 +625,15 @@
       </div>
       <div class="ass-load-box" id="athleteModalLoadBox">
         <div class="ass-load-head">
-          <span class="mono ass-kicker">Carga Fisiológica · 42 dias (CTL / ATL / TSB / ACWR)</span>
-          <span class="mono ass-load-verdict" id="athleteLoadVerdict">Estável</span>
+          <span class="mono ass-kicker">Carga de treino · 42 dias</span>
         </div>
         <div id="athleteLoadChart"></div>
       </div>
-      <div class="ass-health-inline" id="athleteModalHealth"></div>
       <div class="ass-modal-map" id="athleteModalMap" aria-label="Mapa da última corrida"></div>
       <div class="ass-modal-runs" id="athleteModalRuns"></div>
       <div class="ass-modal-actions">
         <button class="btn btn-outline btn-sm" id="athleteModalSoftenBtn" type="button">Aliviar próximo treino</button>
-        <button class="btn btn-coral btn-sm" id="athleteModalPrescribeBtn" type="button">Prescrever treino</button>
+        <button class="btn btn-coral btn-sm" id="athleteModalPrescribeBtn" type="button">Passar treino</button>
       </div>
     </div>
   </div>
@@ -672,7 +657,7 @@
 
   <footer>
     <div class="container footer-inner">
-      <span class="mono">© 2026 RALMO ASSESSORIAS · TIGAAS.DEV</span>
+      <span class="mono">© 2027 Ralmo · ralmo.com.br</span>
       <div class="footer-links">
         <a href="index.html">Início</a>
         <a href="dashboard.html">Painel Web</a>
